@@ -1,0 +1,133 @@
+# =============================================================================
+# Seeed reSpeaker XVF3800: factory firmware for Skypane Voice
+#
+# formatBCE's reSpeaker firmware (https://github.com/formatBCE/Respeaker-ESPHome-integration),
+# built and published by Skypane so its speakers update from Skypane's own page.
+# The build workflow copies this file into formatBCE's config/ folder at the
+# release tag (upstream_ref), so the !include paths below are formatBCE's.
+#
+# - No secrets: Wi-Fi is set with Improv (over USB right after the install, or
+#   over Bluetooth: press Mute when asked).
+# - No encryption key in the firmware (formatBCE's core has `api: encryption:`
+#   with no key): the first controller that adds it (Skypane Voice, or Home
+#   Assistant) gives it its own key.
+# - Updates: ewt-gen adds `update: platform: http_request` pointing at
+#   https://almulder.github.io/Skypane_Project/speakers/respeaker-xvf3800/manifest.json
+#   The speaker installs an update only when someone presses Install.
+# - Wake word threshold slider (from jercoates/respeaker-xvf3800-esphome-2026),
+#   ported to the live repo's sensitivity script.
+# - Stable only: formatBCE's "Firmware channel" select is left out on purpose
+#   (it points at formatBCE's own Beta/Incubator pages).
+# =============================================================================
+
+substitutions:
+  name: respeaker-xvf3800
+  friendly_name: reSpeaker XVF3800
+  # formatBCE release this firmware is built from. The workflow sets it to its
+  # upstream_ref input; components, the XMOS DSP firmware, wake words and sounds
+  # all come from formatBCE at this tag.
+  respeaker_lite_ref: 2026.12.6
+
+packages:
+  respeaker_xvf: !include common/respeaker-xvf-satellite-base.yaml
+  # BLE and Wi-Fi share the radio. Disable BLE while Wi-Fi is up, and wait for
+  # that before the voice assistant starts (as in formatBCE's factory file).
+  va_connected_wait_for_ble:
+    voice_assistant:
+      on_client_connected:
+        - wait_until:
+            not: ble.enabled
+        - delay: 2s
+    wifi:
+      on_disconnect:
+        - ble.enable:
+
+esphome:
+  # Each speaker gets a unique name on the network (respeaker-xvf3800-a1b2c3).
+  name_add_mac_suffix: true
+  # The dropdown and the threshold slider restore their saved values at boot in
+  # no fixed order: apply them once more after both (Jeremy's fix, kept).
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute:
+            id: apply_wake_word_sensitivity
+            ringing: false
+
+wifi:
+  on_connect:
+    - delay: 5s
+    - ble.disable:
+    - script.execute: control_leds
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+
+# ota: platform http_request, http_request:, update: platform http_request and
+# dashboard_import are added by ewt-gen in the build. Don't add them here.
+
+improv_serial:
+
+esp32_ble:
+
+improv_ble:
+  authorizer: mute_button
+  on_start:
+    - lambda: id(improv_ble_in_progress) = true;
+    - script.execute: control_leds
+  on_provisioned:
+    - lambda: id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
+  on_stop:
+    - lambda: id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
+
+# -----------------------------------------------------------------------------
+# Wake word threshold slider (from jercoates/respeaker-xvf3800-esphome-2026)
+#   0      off: the "Wake word sensitivity" dropdown is in charge (default)
+#   1-99   all four wake words use this cutoff. Lower wakes more easily (and
+#          more by mistake), higher is stricter.
+# It is applied at the end of formatBCE's apply_wake_word_sensitivity script,
+# so it also holds after a timer rings or the dropdown changes. While a
+# controller verifies the wake word itself (lower "proposal" cutoffs), the
+# slider stays out of the way, as the dropdown's normal values do.
+# -----------------------------------------------------------------------------
+number:
+  - platform: template
+    id: wake_word_threshold
+    name: "Wake word threshold"
+    icon: "mdi:tune-variant"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 99
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+    on_value:
+      - script.execute:
+          id: apply_wake_word_sensitivity
+          ringing: !lambda return id(timer_ringing).state;
+
+script:
+  - id: !extend apply_wake_word_sensitivity
+    then:
+      - lambda: |-
+          if (id(va).is_wake_word_audio_active() && !ringing) {
+            return;  // a controller verifies the wake word: keep its proposal cutoffs
+          }
+          const float threshold = id(wake_word_threshold).state;
+          if (threshold >= 1.0f) {
+            // cutoffs are a quantized uint8: 0-255 maps to 0.0-1.0
+            const uint8_t cutoff = (uint8_t) (threshold * 2.55f);
+            id(okay_nabu).set_probability_cutoff(cutoff);
+            id(hey_jarvis).set_probability_cutoff(cutoff);
+            id(hey_mycroft).set_probability_cutoff(cutoff);
+            id(kenobi).set_probability_cutoff(cutoff);
+          } else {
+            // the dropdown (just applied above) sets the other three; Kenobi gets its own default back
+            id(kenobi).set_probability_cutoff(id(kenobi).get_default_probability_cutoff());
+          }
