@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Our addition to amazon-oss/local_manifests (lineage-18.1).
+     rook's device.mk needs the amzn-bcmdhd Wi-Fi driver (PRODUCT_PACKAGES += amzn-bcmdhd,
+     built from kernel/amazon/bcmdhd), but no upstream manifest lists it, and 18.1 skips
+     a missing package without failing. build.sh also checks the .ko is in the output. -->
+<manifest>
+  <project path="kernel/amazon/bcmdhd" name="android_kernel_amazon_amzn-bcmdhd" remote="amazon-oss" revision="refs/heads/lineage-18.1" />
+</manifest>

@@ -1,0 +1,5 @@
+# Skypane: Echo Spot (rook) keypad. The mute button reports KEY_POWER (116);
+# Skypane Satellite's mute key service listens for F12 and toggles the microphone.
+key 114   VOLUME_DOWN
+key 116   F12
+key 138   HELP
