@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src http: https:; base-uri 'none'; form-action 'none'">
+<title>Skypane Voice: setup wizard test (Echo Dot)</title>
+<link rel="stylesheet" href="test.css">
+</head>
+<body>
+<main class="wt-wrap">
+  <h1>Setup wizard test</h1>
+  <p class="wt-lead">A test for Skypane Voice's Echo Dot add-on: can a page on GitHub Pages reach a Dot over USB and your Voice on your home network? Nothing here changes the Dot or Voice. Open this page from Voice (Add-ons, Advanced, <b>Test the setup wizard on GitHub Pages</b>), not from a bookmark.</p>
+
+  <section class="wt-card">
+    <h2>1. This browser</h2>
+    <ul class="wt-checks" id="wt-browser"></ul>
+  </section>
+
+  <section class="wt-card">
+    <h2>2. The Dot over USB</h2>
+    <p class="wt-small">Put the Dot in TWRP (or Android with USB debugging), plug it in, close any <code>adb</code> on this computer, then press Find the Dot and pick it in Chrome's list.</p>
+    <div class="wt-btns"><button type="button" class="wt-btn wt-pri" id="wt-usb">Find the Dot</button><button type="button" class="wt-btn" id="wt-usb-any">Show every USB device</button></div>
+    <ul class="wt-devices" id="wt-devices"></ul>
+  </section>
+
+  <section class="wt-card">
+    <h2>3. Your Voice on the local network</h2>
+    <p class="wt-small">Voice: <code id="wt-voice">–</code><span id="wt-voice-state"></span>. Chrome may ask to let this site reach devices on your local network: press <b>Allow</b>. This page uses the setup code as soon as it opens (it works once, for 10 minutes); if Chrome blocked that, this button tries again.</p>
+    <div class="wt-btns"><button type="button" class="wt-btn wt-pri" id="wt-ask">Ask Voice for the Dot's controller address</button></div>
+    <pre class="wt-out" id="wt-answer" hidden></pre>
+  </section>
+
+  <section class="wt-card">
+    <h2>Result</h2>
+    <pre class="wt-out" id="wt-report">Nothing tried yet.</pre>
+    <div class="wt-btns"><button type="button" class="wt-btn" id="wt-copy">Copy the result</button><a class="wt-btn" id="wt-back" href="#" hidden>Back to Skypane Voice</a></div>
+  </section>
+  <p class="wt-small">Echo, Echo Dot and Alexa are Amazon's trademarks. EchoMuse is a separate open-source project, not made or endorsed by Amazon. This page sends nothing to GitHub: Voice's address and the code stay in this tab.</p>
+</main>
+<script src="test.js"></script>
+</body>
+</html>

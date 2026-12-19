@@ -1,0 +1,2 @@
+# The wizard bundles are checked by SHA-256: never touch their bytes
+addons/echomuse/adb/*.mjs -text

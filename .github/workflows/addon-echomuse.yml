@@ -1,0 +1,339 @@
+name: "Add-on: EchoMuse"
+
+# Builds the EchoMuse package Skypane Voice downloads when the owner turns on Echo Dot support (a29), from
+# EchoMuse's own published image pinned by digest, on the same Python base image as Voice.
+#
+# Three jobs, each with only the rights it needs:
+#   build    runs upstream code: read-only token, no secrets, no environment. Checks and packs, uploads an
+#            Actions artifact and prints the archive's sha256.
+#   release  only with publish on; needs approval in the `addons` environment (Settings -> Environments ->
+#            addons: required reviewer Albert, deployment branches: main only). Re-checks the artifact (sha256,
+#            members) without running any of its code and makes a DRAFT release addon-echomuse-<version>.
+#            Then, on Albert's PC: skypane-ai/tools/sign_addon.py addon-echomuse-<version> checks the draft, signs
+#            manifest.json offline and publishes the release.
+#   pages    on that `release: published` (or run by hand, mode pages): checks the manifest's signature with
+#            addons/echomuse/addon-keys.json and that its download answers with the right size, then copies it
+#            to gh-pages addons/echomuse/manifest.json. Mode wizard-test publishes wizard-test/ instead.
+#
+# Run by hand: Actions -> "Add-on: EchoMuse" -> Run workflow.
+#   mode             package (build, and release with publish on), pages (republish a signed manifest, after
+#                    sign_addon.py --refresh) or wizard-test (the GitHub Pages wizard test page)
+#   upstream_ref     EchoMuse's version, like 2.27.1 (its image tag)
+#   upstream_digest  that image's digest, sha256:<64 hex> (docker buildx imagetools inspect ...)
+#   build            1, or 2, 3, ... for a Skypane-only rebuild: the version is <upstream_ref>-s<build>
+#   publish          off: build and check only; on: also make the draft release (needs approval)
+#   version          for mode pages: the version whose signed manifest goes on the feed
+#
+# Every action is pinned by its full commit SHA. Published release assets are never deleted (Voice pins the first).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "package, pages or wizard-test"
+        type: choice
+        options: [package, pages, wizard-test]
+        default: package
+      upstream_ref:
+        description: "EchoMuse version to package (its image tag), like 2.27.1"
+        default: "2.27.1"
+      upstream_digest:
+        description: "That image's digest: sha256:<64 hex>"
+        default: "sha256:10fb1e32cbc763dac75280e57d66c7124ada36b2a41e189025560ce19a84f6b3"
+      build:
+        description: "Skypane build number: 1, or 2, 3, ... for a Skypane-only rebuild"
+        default: "1"
+      publish:
+        description: "Make the draft release (needs approval in the addons environment)"
+        type: boolean
+        default: false
+      version:
+        description: "Mode pages: the version to put on the feed, like 2.27.1-s1"
+        default: ""
+  release:
+    types: [published]
+
+permissions: {}
+
+env:
+  IMAGE: ghcr.io/wilbowes/echomuse-controller
+  SITE_URL: https://almulder.github.io/Skypane_Project
+  SUBDIR: addons/echomuse
+  # the checker's own libraries: wheels only, pinned by hash (addons/echomuse/requirements-check.txt)
+  CHECKER: "--only-binary :all: --require-hashes --no-deps -r ours/addons/echomuse/requirements-check.txt"
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'package'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    env:
+      REF: ${{ inputs.upstream_ref }}
+      DIGEST: ${{ inputs.upstream_digest }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - name: Check the inputs
+        id: v
+        run: |
+          echo "$REF" | grep -qE '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$' || { echo "::error::upstream_ref must be like 2.27.1"; exit 1; }
+          echo "$DIGEST" | grep -qE '^sha256:[0-9a-f]{64}$' || { echo "::error::upstream_digest must be sha256:<64 hex>"; exit 1; }
+          echo "$BUILD" | grep -qE '^[1-9][0-9]{0,3}$' || { echo "::error::build must be 1-9999"; exit 1; }
+          V="$REF-s$BUILD"
+          echo "$V" | grep -qE '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}-s[0-9]{1,4}$' || exit 1
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "Package version: $V"
+
+      - name: Refuse a version that's already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "addon-echomuse-$V" -R "$GITHUB_REPOSITORY" --json isDraft -q '.isDraft' 2>/dev/null | grep -qx false; then
+            echo "::error::addon-echomuse-$V is already published. Raise build for a Skypane-only rebuild."; exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ours
+          persist-credentials: false
+
+      - name: Copy EchoMuse out of its image (pinned by digest)
+        run: |
+          set -eu
+          docker pull "$IMAGE@$DIGEST"
+          cid=$(docker create "$IMAGE@$DIGEST")
+          mkdir -p work/pkg
+          docker cp "$cid:/app" work/pkg/app
+          docker cp "$cid:/usr/local/lib/python3.12/site-packages" work/pkg/site-packages
+          docker rm "$cid" >/dev/null
+          rm -rf work/pkg/app/data
+          docker run --rm --entrypoint python "$IMAGE@$DIGEST" -V > work/python-version.txt 2>&1
+          docker image inspect "$IMAGE@$DIGEST" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' > work/upstream-commit.txt || true
+          created=$(docker image inspect "$IMAGE@$DIGEST" --format '{{ .Created }}')
+          echo "MTIME=$(date -d "$created" +%s)" >> "$GITHUB_ENV"
+          echo "Upstream: $(cat work/python-version.txt), commit $(cat work/upstream-commit.txt), created $created"
+
+      - name: Build, byte-compile and check it on Voice's base image
+        # The same python:3.12-slim digest Voice's runtime-core uses. Upstream code runs here, so this job has a
+        # read-only token and no secrets.
+        run: |
+          set -eu
+          BASE=$(cat ours/addons/echomuse/base-image.txt)
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+          cp ours/addons/echomuse/NOTICE.md work/pkg/NOTICE.md
+          docker run --rm -v "$PWD/work:/work" -v "$PWD/ours/addons/echomuse:/tools:ro" "$BASE" sh -euc '
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends binutils >/dev/null
+            cd /work/pkg
+            python /tools/echomuse_build.py --app app --vendor /tools/adb --csp csp.json
+            find app site-packages -name "__pycache__" -type d -prune -exec rm -rf {} +
+            python -m compileall -q -f --invalidation-mode unchecked-hash app site-packages >/dev/null
+            python /tools/tool.py pyc-check app site-packages
+            missing=$(find site-packages -name "*.so*" -type f -exec ldd {} \; 2>/dev/null | grep "not found" | sort -u || true)
+            if [ -n "$missing" ]; then echo "::error::libraries missing: $missing"; exit 1; fi
+            python /tools/tool.py facts site-packages --python "$(cat /work/python-version.txt)" --out /work/facts.json
+            if [ -f app/LICENSE ]; then cp app/LICENSE LICENSE; fi
+            python /tools/tool.py licences site-packages app --models /tools/models.json --out THIRD_PARTY.md
+            chmod -R u+rwX,go+rX,go-w /work/pkg
+          '
+
+      - name: Import gate and start check, against a read-only copy
+        # upstream code runs here: no network at all (EchoMuse answers on 127.0.0.1 without it)
+        run: |
+          set -eu
+          docker run --rm --network none --read-only --tmpfs /tmp:exec -v "$PWD/work/pkg:/pkg:ro" -v "$PWD/ours/addons/echomuse:/tools:ro" "$BASE" sh -euc '
+            python -m venv --without-pip /tmp/v
+            rm -rf /tmp/v/lib/python3.12/site-packages
+            ln -s /pkg/site-packages /tmp/v/lib/python3.12/site-packages
+            cd /pkg/app
+            PYTHONDONTWRITEBYTECODE=1 /tmp/v/bin/python -X importtime /tools/tool.py loaded-check 2>/tmp/importtime.txt
+            mkdir -p /tmp/emdata/tmp
+            env -i PATH=/tmp/v/bin:/usr/bin:/bin HOME=/tmp/emdata TMPDIR=/tmp/emdata/tmp PYTHONDONTWRITEBYTECODE=1 \
+              SERVER_HOST=127.0.0.1 SERVER_IP=127.0.0.1 DB_PATH=/tmp/emdata/echomuse.db DEVICE_APPROVAL=strict \
+              REQUIRE_DEVICE_TLS=1 SERVER_PORT=18767 SERVER_TLS_PORT=18771 API_PORT=18768 EM_ESPHOME_PORT_BASE=16001 \
+              EM_OWW_RUNTIME_DIR=/pkg/app/models/oww_runtime EM_CONTROLLER_VERSION=v0.0.0 \
+              /tmp/v/bin/python -u em_controller.py > /tmp/em.log 2>&1 &
+            for i in $(seq 1 40); do
+              if /tmp/v/bin/python -c "import urllib.request,sys; urllib.request.urlopen(\"http://127.0.0.1:18768/api/system/setup-state\", timeout=1)" 2>/dev/null; then
+                echo "EchoMuse answered after $((i / 2)) s"; exit 0; fi
+              sleep 0.5
+            done
+            echo "::error::EchoMuse did not answer within 20 s"; tail -50 /tmp/em.log; exit 1
+          '
+
+      - name: Pack (same inputs, same bytes)
+        id: pack
+        run: |
+          set -eu
+          F="echomuse-$V-linux-x86_64-cp312.tar.zst"
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/addon-echomuse-$V/$F"
+          mkdir -p out
+          COMMIT=$(cat work/upstream-commit.txt)
+          cat > work/pkg/SOURCE.md <<EOT
+          EchoMuse add-on package $V, built by Skypane from:
+          - EchoMuse $REF, image $IMAGE@$DIGEST (commit ${COMMIT:-unknown}): https://github.com/wilbowes/EchoMuse
+          - Skypane's build files: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/addons/echomuse
+          - Base image: $BASE
+          - Workflow run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          EOT
+          sudo chown -R "$(id -u):$(id -g)" work
+          python3 ours/addons/echomuse/tool.py pack-tar work/pkg out/echomuse.tar --version "$V" --upstream "v$REF" --mtime "$MTIME"
+          zstd -q -19 --long=27 -T1 out/echomuse.tar -o "out/$F"
+          rm out/echomuse.tar
+          python3 ours/addons/echomuse/tool.py manifest "out/$F" --pkg work/pkg --facts work/facts.json --version "$V" \
+            --upstream "v$REF" --upstream-image "$IMAGE:$REF@$DIGEST" --base-image "$BASE" --url "$URL" \
+            --notes "EchoMuse $REF, packaged for Skypane Voice." --out out/manifest.json
+          cp work/pkg/FILES.sha256 work/pkg/SOURCE.md work/pkg/THIRD_PARTY.md out/
+          SHA=$(sha256sum "out/$F" | cut -d' ' -f1)
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "### EchoMuse $V" >> "$GITHUB_STEP_SUMMARY"
+          echo "Archive sha256: \`$SHA\` ($(stat -c %s "out/$F") bytes). Compare it with the release job and sign_addon.py." >> "$GITHUB_STEP_SUMMARY"
+          echo "Archive sha256: $SHA"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addon-echomuse-${{ steps.v.outputs.version }}
+          path: out/
+          retention-days: 14
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'package' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: addons
+    permissions:
+      contents: write
+    env:
+      V: ${{ needs.build.outputs.version }}
+      WANT: ${{ needs.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ours
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon-echomuse-${{ needs.build.outputs.version }}
+          path: out
+
+      - name: Re-check the artifact (no package code runs here)
+        run: |
+          set -eu
+          F="out/echomuse-$V-linux-x86_64-cp312.tar.zst"
+          SHA=$(sha256sum "$F" | cut -d' ' -f1)
+          echo "Archive sha256: $SHA (build job: $WANT)"
+          [ "$SHA" = "$WANT" ] || { echo "::error::the artifact changed between the jobs"; exit 1; }
+          python3 -m venv /tmp/chk && /tmp/chk/bin/pip install -q $CHECKER
+          /tmp/chk/bin/python ours/addons/echomuse/tool.py members "$F" --manifest out/manifest.json
+
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          T="addon-echomuse-$V"
+          F="out/echomuse-$V-linux-x86_64-cp312.tar.zst"
+          # again right before the upload: nothing between the check above and here may swap the archive
+          SHA=$(sha256sum "$F" | cut -d' ' -f1)
+          [ "$SHA" = "$WANT" ] || { echo "::error::the archive changed after its check"; exit 1; }
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release view "$T" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft | grep -qx true \
+              || { echo "::error::$T is already published"; exit 1; }
+            gh release upload "$T" "$F" out/manifest.json out/FILES.sha256 out/SOURCE.md out/THIRD_PARTY.md \
+              -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$T" "$F" out/manifest.json out/FILES.sha256 out/SOURCE.md out/THIRD_PARTY.md \
+              -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "EchoMuse add-on $V" \
+              --notes "EchoMuse add-on package $V for Skypane Voice. Third-party licences: THIRD_PARTY.md. Archive sha256: $WANT"
+          fi
+          SIZE=$(gh release view "$T" -R "$GITHUB_REPOSITORY" --json assets -q ".assets[] | select(.name == \"$(basename "$F")\") | .size")
+          [ "$SIZE" = "$(stat -c %s "$F")" ] || { echo "::error::the uploaded asset is $SIZE bytes"; exit 1; }
+          {
+            echo "### Draft release $T made"
+            echo "Archive sha256: \`$WANT\`."
+            echo "Next, on your PC: \`.venv\\Scripts\\python.exe tools\\sign_addon.py $T --key <your key> --key-id <key id>\`"
+            echo "It checks the draft, signs manifest.json and publishes the release; the pages job then updates the feed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  pages:
+    if: >-
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'addon-echomuse-')) ||
+      (github.event_name == 'workflow_dispatch' && (inputs.mode == 'pages' || inputs.mode == 'wizard-test'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: addons
+    permissions:
+      contents: write
+    concurrency:
+      group: speaker-pages
+      cancel-in-progress: false
+    env:
+      MODE: ${{ github.event_name == 'release' && 'pages' || inputs.mode }}
+      TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || format('addon-echomuse-{0}', inputs.version) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ours
+          persist-credentials: false
+
+      - name: Download the release's manifest
+        if: env.MODE == 'pages'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo "$TAG" | grep -qE '^addon-echomuse-[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}-s[0-9]{1,4}$' || { echo "::error::bad tag $TAG"; exit 1; }
+          mkdir -p dl && gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p manifest.json -D dl
+
+      - name: Check the signed manifest and its download
+        # no token in this step: it installs the checker (wheels pinned by hash) and runs it
+        if: env.MODE == 'pages'
+        id: m
+        run: |
+          set -eu
+          python3 -m venv /tmp/chk && /tmp/chk/bin/pip install -q $CHECKER
+          /tmp/chk/bin/python ours/addons/echomuse/tool.py verify dl/manifest.json --keys ours/addons/echomuse/addon-keys.json --version "${TAG#addon-echomuse-}"
+          URL=$(python3 -c 'import json; print(json.load(open("dl/manifest.json"))["url"])')
+          SIZE=$(python3 -c 'import json; print(json.load(open("dl/manifest.json"))["size"])')
+          case "$URL" in ("https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/"*) ;; (*) echo "::error::the manifest points outside this release: $URL"; exit 1 ;; esac
+          GOT=$(curl -sSIL -o /dev/null -w '%{http_code} %header{content-length}' "$URL" | tail -1)
+          [ "$GOT" = "200 $SIZE" ] || { echo "::error::$URL answered '$GOT', want '200 $SIZE'"; exit 1; }
+
+      - name: Update the feed (or the wizard test page) on gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" site
+          if [ "$MODE" = "pages" ]; then
+            mkdir -p "site/$SUBDIR"
+            cp dl/manifest.json "site/$SUBDIR/manifest.json"
+            MSG="EchoMuse add-on feed: ${TAG#addon-echomuse-}"
+          else
+            rm -rf site/wizard-test && mkdir -p site/wizard-test
+            cp ours/wizard-test/index.html ours/wizard-test/test.js ours/wizard-test/test.css site/wizard-test/
+            MSG="Wizard test page ($GITHUB_SHA)"
+          fi
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -q -m "$MSG"
+          git push -q origin gh-pages
+
+      - name: Reminder
+        if: env.MODE == 'pages'
+        run: |
+          EXP=$(python3 -c 'import json; print(json.load(open("dl/manifest.json"))["expires"])')
+          {
+            echo "### Feed updated: ${TAG#addon-echomuse-}"
+            echo "The signed feed expires on **$EXP**. Before then, on your PC:"
+            echo "\`tools\\sign_addon.py $TAG --key <your key> --key-id <key id> --refresh\`, then run this workflow with mode pages."
+          } >> "$GITHUB_STEP_SUMMARY"
