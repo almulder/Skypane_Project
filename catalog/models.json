@@ -1,0 +1,5719 @@
+{
+ "format": 2,
+ "serial": 0,
+ "updated": "2026-12-18",
+ "expires": "2027-03-18",
+ "min_voice": "0.3.0-dev.95",
+ "note": "Source of truth for Skypane Voice model lists (format 2). Unsigned here: tools/sign_catalog.py signs and publishes it.",
+ "withdrawn": [],
+ "tiers": {
+  "order": [
+   "llm-gpu-high",
+   "llm-gpu-mid",
+   "llm-gpu-low",
+   "llm-cpu-high",
+   "llm-cpu-mid",
+   "llm-cpu-low"
+  ],
+  "rule": "first match wins; ranges are [lo, hi) in GiB; all conditions of a tier must hold; gpu tiers use the card the page computes fits for (pick_device or the owner's 'Run on' choice); no card -> cpu tiers; llm-cpu-low is the fallback",
+  "llm-gpu-high": {
+   "device": "gpu",
+   "vram_gib": [
+    18,
+    null
+   ]
+  },
+  "llm-gpu-mid": {
+   "device": "gpu",
+   "vram_gib": [
+    9,
+    18
+   ]
+  },
+  "llm-gpu-low": {
+   "device": "gpu",
+   "vram_gib": [
+    0,
+    9
+   ]
+  },
+  "llm-cpu-high": {
+   "device": "cpu",
+   "ram_gib": [
+    96,
+    null
+   ],
+   "threads_min": 16,
+   "cpu_max_active_b": 10
+  },
+  "llm-cpu-mid": {
+   "device": "cpu",
+   "ram_gib": [
+    24,
+    null
+   ],
+   "threads_min": 8,
+   "cpu_max_active_b": 6
+  },
+  "llm-cpu-low": {
+   "device": "cpu",
+   "fallback": true,
+   "cpu_max_active_b": 5
+  },
+  "stt-gpu": {
+   "device": "gpu",
+   "free_vram_gib_after_llm": [
+    1,
+    null
+   ],
+   "by_vendor": true
+  },
+  "stt-cpu": {
+   "device": "cpu",
+   "fallback": true
+  }
+ },
+ "engines": {
+  "llama.cpp": {
+   "pinned": {
+    "commit": "d3c3e242c16b8cbf51400fad410cd69b22d64f35",
+    "build": 12464,
+    "date": "2026-11-17"
+   },
+   "recommended": {
+    "commit": "31b1a611935bdd6c2150229495b7d3f5208eefb1",
+    "build": 13397,
+    "date": "2026-12-17"
+   }
+  },
+  "whisper.cpp": {
+   "pinned": {
+    "commit": "96ec4d9823e9d0211944172da35f9f29134af990"
+   }
+  },
+  "sherpa-onnx": {
+   "pinned": "1.12.40",
+   "latest": "2.0.4",
+   "note": "Cohere Nano (#4481, merged 2026-12-12) needs the first release after 2.0.4; none yet"
+  },
+  "transcribe.cpp": {
+   "available": false,
+   "recommended": "v0.6.0",
+   "note": "only if the phase 2 spike shows llama.cpp is not enough"
+  },
+  "moonshine-voice": {
+   "available": false
+  },
+  "openvino": {
+   "available": false
+  },
+  "arcangel": {
+   "available": false
+  }
+ },
+ "labels": {
+  "quality": [
+   "best",
+   "great",
+   "good",
+   "fair"
+  ],
+  "speed": [
+   "very-fast",
+   "fast",
+   "ok",
+   "slow"
+  ],
+  "tools": [
+   "great",
+   "good",
+   "fair"
+  ],
+  "status": [
+   "runs",
+   "test",
+   "needs-update",
+   "needs-code",
+   "needs-engine"
+  ],
+  "thinking": [
+   "none",
+   "off",
+   "opt-in",
+   "on-by-default",
+   "always-low",
+   "always",
+   "cannot-off"
+  ],
+  "capabilities": [
+   "split-gguf",
+   "override-tensor",
+   "second-llama-server",
+   "streaming-stt",
+   "canary-config",
+   "sense-voice-config",
+   "whisper-cpu",
+   "parakeet-cli",
+   "onnx-external-data"
+  ]
+ },
+ "stt": [
+  {
+   "id": "parakeet-unified-en-0.6b",
+   "name": "Parakeet Unified EN 0.6B (int8)",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2026-04-07 (package 2026-04-27)",
+   "license": "NVIDIA Open Model License",
+   "engine": "sherpa-onnx",
+   "revision": null,
+   "size_bytes": 501350460,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en",
+   "quality": "great",
+   "speed_cpu": "fast",
+   "speed_gpu": null,
+   "streaming": "buffered (240/560/1120 ms packages)",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "test",
+     "note": "same nemo_transducer path as Parakeet v2; load-test on Voice's sherpa-onnx 1.12.40"
+    }
+   },
+   "requires": {},
+   "ranks": {
+    "stt-cpu": 1
+   },
+   "legacy": false,
+   "notes": "To test: loads on Voice's sherpa-onnx 1.12.40 (same nemo_transducer path as v2). 5.91 WER offline vs 6.04 for v2 (card, unpunctuated Open ASR sets).",
+   "sources": [
+    "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4133",
+    "https://localai.io/blog/parakeet-cpp-asr-on-cpu/",
+    "https://github.com/groxaxo/parakeet-tdt-0.6b-v3-fastapi-openai"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2",
+     "size": 501350460,
+     "sha256": "99f63605b3a85a54c250c0869670a687b7d6598a47bf2421515e1f839a76e150",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "cohere-transcribe-2-nano",
+   "name": "Cohere Transcribe 2 Nano (456M)",
+   "publisher": "Cohere (GGUF by ggml-org)",
+   "released": "2026-12-04",
+   "license": "Apache-2.0",
+   "engine": "llama.cpp (mtmd)",
+   "repo": "ggml-org/cohere-transcribe-2.0-nano-GGUF",
+   "revision": "5f9f904d20e6f5184dbf8458400d4782dc272b58",
+   "size_bytes": 473021024,
+   "min_vram_gb": 1.2,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "14 (en fr de it es pt el nl pl zh ja ko vi ar)",
+   "quality": "best",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "status": "needs-update"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_build_min": 13189,
+    "llama_arch": "cohere_asr_v2",
+    "capabilities": [
+     "second-llama-server"
+    ]
+   },
+   "ranks": {
+    "stt-cpu": 2,
+    "stt-gpu:nvidia": 2,
+    "stt-gpu:amd": 2,
+    "stt-gpu:intel": 1
+   },
+   "legacy": false,
+   "alt": {
+    "engine": "sherpa-onnx",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-cohere-transcribe-2.0-nano-int8.tar.bz2",
+    "size": 515904224,
+    "sha256": "9ebcb7a6e2717f685111d515e39e872bc54e9c2bd45c2b16a52e8b619b9cafb3",
+    "requires": {
+     "engine": "sherpa-onnx>2.0.4"
+    },
+    "note": "PR #4481 merged 2026-12-12, after 2.0.4 (2026-12-09); no release has it yet"
+   },
+   "notes": "llama.cpp PR #34034 (mtmd, model: support cohere-transcribe-2.0), merged 2026-12-11 (b13189). Same second llama-server path as Qwen3-ASR and Granite Speech; no new engine. Open ASR avg WER 5.77 (rank 23 overall; 7th among open-weight non-ensemble). Pass the language: auto-detect is weaker under ~4 s.",
+   "sources": [
+    "https://github.com/ggml-org/llama.cpp/pull/34034",
+    "https://huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF",
+    "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4481",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4535",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf",
+    "https://k2-fsa.github.io/sherpa/onnx/python/install.html",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0-nano.md"
+   ],
+   "files": [
+    {
+     "path": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+     "size": 89563136,
+     "sha256": "27564359d217fecf66bbc587108004176dadd4d0bfd7b7bde99013da72caba03"
+    },
+    {
+     "path": "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf",
+     "size": 383457888,
+     "sha256": "d62d82cb2613505342c83d78e0fee9d4b63aaad858f7c6d71a899e1e1f94c569"
+    }
+   ]
+  },
+  {
+   "id": "cohere-transcribe-2",
+   "name": "Cohere Transcribe 2 (2.1B)",
+   "publisher": "Cohere (GGUF by ggml-org)",
+   "released": "2026-12-04",
+   "license": "Apache-2.0",
+   "engine": "llama.cpp (mtmd)",
+   "repo": "ggml-org/cohere-transcribe-2.0-GGUF",
+   "revision": "85835b317ef5a84e574b0fc0bce3e9bb11880f84",
+   "size_bytes": 2266058336,
+   "min_vram_gb": 3.5,
+   "min_ram_gb": 3,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "14 (same as Nano)",
+   "quality": "best",
+   "speed_cpu": "slow",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "status": "needs-update"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_build_min": 13189,
+    "llama_arch": "cohere_asr_v2",
+    "capabilities": [
+     "second-llama-server"
+    ]
+   },
+   "ranks": {
+    "stt-gpu:nvidia": 1,
+    "stt-gpu:amd": 1,
+    "stt-gpu:intel": 2
+   },
+   "legacy": false,
+   "notes": "llama.cpp PR #34034 (mtmd, model: support cohere-transcribe-2.0), merged 2026-12-11 (b13189). Same second llama-server path as Qwen3-ASR and Granite Speech; no new engine. Open ASR avg WER 4.97 (rank 7 overall, 3rd among open-weight, 1st among open-weight non-ensemble). VRAM is an estimate.",
+   "sources": [
+    "https://github.com/ggml-org/llama.cpp/pull/34034",
+    "https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+    "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf",
+    "https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0.md",
+    "https://github.com/handy-computer/transcribe.cpp"
+   ],
+   "files": [
+    {
+     "path": "cohere-transcribe-2.0-Q8_0.gguf",
+     "size": 160928096,
+     "sha256": "b23eb2c2005438a5650886205076d1028e90c2a79c3cdd7f8ccb398ec9b5b477"
+    },
+    {
+     "path": "mmproj-cohere-transcribe-2.0-Q8_0.gguf",
+     "size": 2105130240,
+     "sha256": "26e7375fee38355261599fce1c478c05e1ef2e90008760121f7dfcf0a49848f0"
+    }
+   ]
+  },
+  {
+   "id": "nemotron-speech-streaming-en-0.6b",
+   "name": "Nemotron Speech Streaming EN 0.6B (560 ms)",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2026-03-13 checkpoint (package 2026-04-25)",
+   "license": "NVIDIA Open Model License",
+   "engine": "sherpa-onnx (online)",
+   "revision": null,
+   "size_bytes": 463945051,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en",
+   "quality": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": null,
+   "streaming": "cache-aware (80/160/560/1120 ms)",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "needs Voice's OnlineRecognizer path"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "streaming-stt"
+    ]
+   },
+   "ranks": {
+    "stt-cpu": 3
+   },
+   "legacy": false,
+   "notes": "7.07 WER at 560 ms (card).",
+   "sources": [
+    "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+    "https://arxiv.org/abs/2604.14493",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25.tar.bz2",
+     "size": 463945051,
+     "sha256": "78e2b79fcf7271553a74402a76b771b09ea40117a39566a79f52235b23db6358",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "moonshine-streaming-medium",
+   "name": "Moonshine Streaming Medium (245M)",
+   "publisher": "Moonshine AI",
+   "released": "2026-01-06",
+   "license": "MIT",
+   "engine": "moonshine-voice",
+   "repo": "moonshine-ai/moonshine-streaming-medium",
+   "revision": null,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en",
+   "quality": "good",
+   "speed_cpu": "very-fast",
+   "speed_gpu": null,
+   "streaming": "yes",
+   "backends": {
+    "cpu": {
+     "image": "new",
+     "status": "needs-engine"
+    }
+   },
+   "requires": {
+    "engine": "moonshine-voice"
+   },
+   "ranks": {},
+   "legacy": false,
+   "notes": "Open ASR avg 6.65 (card). Vendor latency 269 ms on Linux x86 (pre-fix build, pessimistic).",
+   "sources": [
+    "https://huggingface.co/moonshine-ai/moonshine-streaming-medium",
+    "https://github.com/moonshine-ai/moonshine",
+    "https://moonshine-voice.readthedocs.io/en/latest/using/benchmarks/",
+    "https://www.mintlify.com/moonshine-ai/moonshine/concepts/models",
+    "https://arxiv.org/html/2602.12241"
+   ],
+   "files": []
+  },
+  {
+   "id": "nemotron-3.5-asr-streaming-0.6b",
+   "name": "Nemotron 3.5 ASR Streaming 0.6B (560 ms)",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2026-06-04",
+   "license": "OpenMDW-1.1",
+   "engine": "sherpa-onnx (online)",
+   "revision": null,
+   "size_bytes": 475271763,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "40 locales (19 transcription-ready)",
+   "quality": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": null,
+   "streaming": "cache-aware",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "OnlineRecognizer path; sherpa-onnx support merged 2026-06-12 (#3671)"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "streaming-stt"
+    ]
+   },
+   "ranks": {
+    "stt-cpu": 4
+   },
+   "legacy": false,
+   "notes": "To test: which sherpa-onnx release loads it (support merged 2026-06-12, #3671). FLEURS 9.12 WER (language given) at 560 ms.",
+   "sources": [
+    "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/3671",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11.tar.bz2",
+     "size": 475271763,
+     "sha256": "c6bf5e0df765f9d5b43bc9e0536d4b4b3e7d40bdf5ecf13e45f134c51c05ae3a",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "parakeet-tdt-0.6b-v3",
+   "name": "Parakeet TDT 0.6B v3 (int8, 2026-12-14 package)",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2025-08-04 (fixed package 2026-12-14)",
+   "license": "CC-BY-4.0",
+   "engine": "sherpa-onnx",
+   "revision": null,
+   "size_bytes": 488251891,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "25 European",
+   "quality": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": null,
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {},
+   "ranks": {
+    "stt-cpu": 5
+   },
+   "legacy": false,
+   "notes": "Pin the 2026-12-14 asset; older int8 packages dropped speech (#4509). Worse than v2 for English.",
+   "sources": [
+    "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+    "https://github.com/k2-fsa/sherpa-onnx/issues/4509",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4510",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4167",
+    "https://github.com/groxaxo/parakeet-tdt-0.6b-v3-fastapi-openai"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+     "size": 488251891,
+     "sha256": "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "parakeet-tdt-0.6b-v3-whispercpp",
+   "name": "Parakeet TDT 0.6B v3 (whisper.cpp parakeet-cli)",
+   "publisher": "NVIDIA (GGUF by ggml-org)",
+   "released": "2025-08 (GGUF 2026-06-16)",
+   "license": "CC-BY-4.0",
+   "engine": "whisper.cpp parakeet-cli",
+   "repo": "ggml-org/parakeet-GGUF",
+   "revision": "35156454d1a39de06863303dd209fd2bed6ee079",
+   "min_vram_gb": 1.5,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [
+    "amd",
+    "nvidia",
+    "intel"
+   ],
+   "languages": "25 European",
+   "quality": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-code",
+     "note": "build and wrap parakeet-cli (in the pinned whisper.cpp 96ec4d98)"
+    },
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-code"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-code"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "parakeet-cli"
+    ]
+   },
+   "ranks": {
+    "stt-gpu:amd": 7
+   },
+   "legacy": false,
+   "notes": "No AMD measurement published.",
+   "sources": [
+    "https://huggingface.co/ggml-org/parakeet-GGUF",
+    "https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990/examples/parakeet-cli",
+    "https://github.com/ggml-org/whisper.cpp/pull/3904",
+    "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+    "https://huggingface.co/moondream/parakeet-ultra",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard"
+   ],
+   "files": [
+    {
+     "path": "ggml-parakeet-tdt-0.6b-v3-q8_0.bin",
+     "size": 668757119,
+     "sha256": "4d64e9e96c2792186d072fde0034df0ad670cf680a2f53069052ead827fd600e"
+    }
+   ],
+   "size_bytes": 668757119
+  },
+  {
+   "id": "parakeet-tdt-0.6b-v3-npu",
+   "name": "Parakeet TDT 0.6B v3 on Intel NPU (OpenVINO)",
+   "publisher": "NVIDIA (OV export by FluidInference)",
+   "released": "2025-10-29 (OV repo)",
+   "license": "CC-BY-4.0",
+   "engine": "openvino",
+   "repo": "FluidInference/parakeet-tdt-0.6b-v3-ov",
+   "revision": "b299728668074299b2d19208d30d28460ad81adb",
+   "min_vram_gb": 0,
+   "min_ram_gb": 2,
+   "cpu_ok": true,
+   "vendors": [
+    "intel-npu"
+   ],
+   "languages": "25 European",
+   "quality": "good",
+   "speed_cpu": null,
+   "speed_gpu": "very-fast (NPU)",
+   "streaming": "no",
+   "backends": {
+    "intel": {
+     "image": "new",
+     "status": "needs-engine",
+     "note": "Core Ultra NPU only; needs /dev/accel and the NPU driver"
+    }
+   },
+   "requires": {
+    "engine": "openvino",
+    "device": "intel-npu"
+   },
+   "ranks": {},
+   "legacy": false,
+   "notes": "cibernox's 0.18 s per command was FP32; this FP16-size IR is about 15% slower.",
+   "sources": [
+    "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-ov",
+    "https://dev.to/cibernox/running-asr-for-smart-homes-in-the-npu-of-intel-processors-2iec",
+    "https://github.com/cibernox/wyoming-parakeet-on-intel-npu",
+    "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"
+   ],
+   "files": [
+    {
+     "path": "parakeet_encoder.xml",
+     "size": 2087748,
+     "sha256": null
+    },
+    {
+     "path": "parakeet_encoder.bin",
+     "size": 1185869036,
+     "sha256": "52999e4ed1595470a80b9e0666ddcf9948c0b36f437967cb319c5c332c13e88e"
+    },
+    {
+     "path": "parakeet_decoder.xml",
+     "size": 35652,
+     "sha256": null
+    },
+    {
+     "path": "parakeet_decoder.bin",
+     "size": 23604560,
+     "sha256": "d32d703eed045f38564362b3f07a2405ff274b192001b9088d363b7b832edf8d"
+    },
+    {
+     "path": "parakeet_joint.xml",
+     "size": 13798,
+     "sha256": null
+    },
+    {
+     "path": "parakeet_joint.bin",
+     "size": 12642332,
+     "sha256": "e88f298ad8ca8d90ff50b0147281a3ca8cf677550619513c0013a3160b57f001"
+    },
+    {
+     "path": "parakeet_melspectogram.xml",
+     "size": 49228,
+     "sha256": null
+    },
+    {
+     "path": "parakeet_melspectogram.bin",
+     "size": 477078,
+     "sha256": "a20c3299f863b03ccb0b91465fd02f1d5eddd749bc44418e3674e7a6b88b1116"
+    },
+    {
+     "path": "parakeet_v3_vocab.json",
+     "size": 159315,
+     "sha256": null
+    }
+   ],
+   "size_bytes": 1224938747
+  },
+  {
+   "id": "granite-speech-5-470m-turboctc",
+   "name": "Granite Speech 5.0 470M TurboCTC (multilingual GGUF)",
+   "publisher": "IBM (GGUF by vladers)",
+   "released": "2026-10-21 (multilingual)",
+   "license": "Apache-2.0",
+   "engine": "transcribe.cpp",
+   "repo": "vladers/granite-speech-5.0-470m-turboctc-GGUF",
+   "revision": "88845afaa7beadca4b9ec545df0dd7332349ab88",
+   "size_bytes": 505663136,
+   "min_vram_gb": 1,
+   "min_ram_gb": 1.2,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "en fr de es pt it ja",
+   "quality": "good",
+   "speed_cpu": "very-fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "nvidia": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "amd": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "intel": {
+     "image": "new",
+     "status": "needs-engine",
+     "note": "iGPU gives almost no gain; run on CPU"
+    }
+   },
+   "requires": {
+    "engine": "transcribe.cpp>=0.6.0"
+   },
+   "ranks": {
+    "stt-cpu": 6,
+    "stt-gpu:amd": 5
+   },
+   "legacy": false,
+   "notes": "Kept ranked while the phase 2 spike decides if transcribe.cpp is still needed. Community GGUF (personal account, created 2026-11-04, about 1.3k downloads, ships SHA256SUMS and its conversion scripts); pinned. Corrected per verifier: the multilingual file is vladers', not handy-computer's (English-only, 5.78). IBM card: 5.51 English avg. Do not use the -nc variant.",
+   "sources": [
+    "https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc",
+    "https://huggingface.co/handy-computer/granite-speech-5.0-470m-turboctc-gguf",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/granite-speech-5.0-turboctc.md"
+   ],
+   "files": [
+    {
+     "path": "granite-speech-5.0-470m-turboctc-Q8_0.gguf",
+     "size": 505663136,
+     "sha256": "fc34cbe71f979a6aeb8bea08bfac88d5c62c1736c0bc845827e37c90f28e336c"
+    }
+   ]
+  },
+  {
+   "id": "canary-180m-flash",
+   "name": "Canary 180M Flash (int8)",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2025-03",
+   "license": "CC-BY-4.0",
+   "engine": "sherpa-onnx",
+   "revision": null,
+   "size_bytes": 153692328,
+   "min_vram_gb": 0,
+   "min_ram_gb": 0.6,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en es de fr",
+   "quality": "fair",
+   "speed_cpu": "very-fast",
+   "speed_gpu": null,
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "canary (encoder-decoder) recognizer config"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "canary-config"
+    ]
+   },
+   "ranks": {
+    "stt-cpu": 7
+   },
+   "legacy": false,
+   "notes": "Open ASR avg 7.12 (card).",
+   "sources": [
+    "https://huggingface.co/nvidia/canary-180m-flash",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8.tar.bz2",
+     "size": 153692328,
+     "sha256": "7a38ed8b13f014ad632b09ff8d22e0c6f1359dd046af9235d281dfae841b9ab9",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "moonshine-streaming-small",
+   "name": "Moonshine Streaming Small (123M)",
+   "publisher": "Moonshine AI",
+   "released": "2026-01-06",
+   "license": "MIT",
+   "engine": "moonshine-voice",
+   "repo": "moonshine-ai/moonshine-streaming-small",
+   "revision": null,
+   "min_vram_gb": 0,
+   "min_ram_gb": 0.7,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en",
+   "quality": "fair",
+   "speed_cpu": "very-fast",
+   "speed_gpu": null,
+   "streaming": "yes",
+   "backends": {
+    "cpu": {
+     "image": "new",
+     "status": "needs-engine"
+    }
+   },
+   "requires": {
+    "engine": "moonshine-voice"
+   },
+   "ranks": {},
+   "legacy": false,
+   "notes": "Open ASR avg 7.84. Vendor: 165 ms on Linux x86 (pre-fix build).",
+   "sources": [
+    "https://huggingface.co/moonshine-ai/moonshine-streaming-medium",
+    "https://huggingface.co/moonshine-ai/moonshine-streaming-small",
+    "https://www.mintlify.com/moonshine-ai/moonshine/concepts/models"
+   ],
+   "files": []
+  },
+  {
+   "id": "parakeet-tdt-0.6b-v2",
+   "name": "Parakeet TDT 0.6B v2 (int8) - current Voice default",
+   "publisher": "NVIDIA (ONNX by k2-fsa)",
+   "released": "2025-04-15",
+   "license": "CC-BY-4.0",
+   "engine": "sherpa-onnx",
+   "revision": null,
+   "size_bytes": 482440461,
+   "min_vram_gb": 0,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "en",
+   "quality": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": null,
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {},
+   "ranks": {
+    "stt-cpu": 10,
+    "stt-gpu:nvidia": 7,
+    "stt-gpu:intel": 8
+   },
+   "legacy": false,
+   "notes": "Open ASR avg 6.05 (card). Breaks down when streamed below ~2 s chunks.",
+   "sources": [
+    "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+    "https://localai.io/blog/parakeet-cpp-asr-on-cpu/",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4167",
+    "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://github.com/SoundsGoodAI/fast-gpu-asr",
+    "https://k2-fsa.github.io/sherpa/onnx/python/install.html"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+     "size": 482440461,
+     "sha256": "6fc4426b54aa549a0019b8a75b8dea59164e71790a37ac56a045ad57f915f714",
+     "archive": "tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "fluid-speech-pro",
+   "name": "Fluid Speech Pro (Parakeet v3 fine-tune)",
+   "publisher": "FluidVoice Labs",
+   "released": "2026-11",
+   "license": "CC-BY-4.0",
+   "engine": "sherpa-onnx (CUDA provider)",
+   "repo": "FluidVoice-Labs/fluid-speech-pro-onnx",
+   "revision": "fa588e9f87f1b9ad0ca2e2d8f7eaf84dc3803581",
+   "min_vram_gb": 1.5,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia"
+   ],
+   "languages": "25 European",
+   "quality": "great",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "new",
+     "status": "needs-engine",
+     "note": "needs a GPU build of sherpa-onnx (ORT-GPU + cuDNN); the image's pip wheel is CPU-only"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "external-data ONNX (.onnx + .onnx.data) and vocab.txt; Voice's loader handles neither yet"
+    }
+   },
+   "requires": {
+    "engine": "sherpa-onnx-cuda",
+    "capabilities": [
+     "onnx-external-data"
+    ]
+   },
+   "ranks": {},
+   "legacy": false,
+   "alt": {
+    "engine": "parakeet.cpp",
+    "repo": "FluidVoice-Labs/fluid-speech-pro-gguf",
+    "file": "fluid-speech-pro-q8_0.gguf",
+    "size_bytes": 940663968
+   },
+   "notes": "Unranked until a GPU sherpa-onnx build exists. Open ASR avg 6.06 with 4-beam search; greedy about 0.6% worse.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro",
+    "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-onnx",
+    "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-gguf",
+    "https://github.com/mudler/parakeet.cpp",
+    "https://k2-fsa.github.io/sherpa/onnx/python/install.html"
+   ],
+   "files": [
+    {
+     "path": "encoder-model.int8.onnx",
+     "size": 955592,
+     "sha256": "07ad77459bd3bb165c2c53e978ed1dfd64c6e129b18af2ec5ee38343be1d4451"
+    },
+    {
+     "path": "encoder-model.int8.onnx.data",
+     "size": 745971712,
+     "sha256": "d2f8bfbb1fa399f207cde85aa3fabee0d67f6730cb31cbf31832c10de69f9c3c"
+    },
+    {
+     "path": "decoder.int8.onnx",
+     "size": 4797,
+     "sha256": "0bd3e225124a8a90373e500f62516270fd85fdf42237aa569489b232d21cac08"
+    },
+    {
+     "path": "decoder.int8.onnx.data",
+     "size": 47251456,
+     "sha256": "632c3cbf59d3e52d2f7f4dda3bf8e28c045f7a3bb3dbef0f44529ba63926efaa"
+    },
+    {
+     "path": "joiner.int8.onnx",
+     "size": 2754,
+     "sha256": "c0e995b659ed5e15fc0c38408ee56cd9a03e6d3329f304c32b9d5017c8cdd381"
+    },
+    {
+     "path": "joiner.int8.onnx.data",
+     "size": 6564352,
+     "sha256": "7473427ab99417fae8cf7025ba11507cb5dcc223194bae2f79064dde0936d0af"
+    },
+    {
+     "path": "decoder_joint-model.int8.onnx",
+     "size": 8586,
+     "sha256": "59e3ff4b22b6629bc5a23e627daff7697ec232d2d4e6de50597c907f4038bd29"
+    },
+    {
+     "path": "decoder_joint-model.int8.onnx.data",
+     "size": 53817344,
+     "sha256": "3c7a1e90be06acc16d858b989700cdb51f761c6129a45b0bdc0378f2b40a28a4"
+    },
+    {
+     "path": "vocab.txt",
+     "size": 93939,
+     "sha256": null
+    },
+    {
+     "path": "config.json",
+     "size": 98,
+     "sha256": null
+    }
+   ],
+   "size_bytes": 854670630
+  },
+  {
+   "id": "thewhisper-large-v3-turbo",
+   "name": "TheWhisper large-v3-turbo (fine-tune)",
+   "publisher": "TheStage AI (GGML by cstr)",
+   "released": "2026-12-01 weights (GGML 2026-12-18)",
+   "license": "CC-BY-4.0",
+   "engine": "whisper.cpp",
+   "repo": "cstr/thewhisper-large-v3-turbo-GGML",
+   "revision": "6ca65424f45f7b73365e2808cfa74d7d62cc3be8",
+   "size_bytes": 874207906,
+   "min_vram_gb": 2,
+   "min_ram_gb": 2,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "multilingual (check card)",
+   "quality": "great",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "status": "test"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "test"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "test"
+    }
+   },
+   "requires": {},
+   "ranks": {},
+   "legacy": false,
+   "notes": "Unranked: personal account, repo created 2026-12-18 with 0 downloads. Rank only after Voice's own WER test, or convert TheStageAI's model ourselves. Leaderboard 5.65 was measured with TheStage's compressed engine, not plain weights: measure in Voice.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo",
+    "https://github.com/huggingface/open_asr_leaderboard/pull/294",
+    "https://huggingface.co/cstr/thewhisper-large-v3-turbo-GGML",
+    "https://huggingface.co/unileon-robotics/thewhisper-large-v3-turbo-GGML"
+   ],
+   "files": [
+    {
+     "path": "thewhisper-large-v3-turbo-q8_0.bin",
+     "size": 874207906,
+     "sha256": "7607eb47d5fe50ff9a5994cbbb3e585649ff77536471df29314a46cbac6aef2e"
+    }
+   ]
+  },
+  {
+   "id": "parakeet-ultra",
+   "name": "Moondream Parakeet Ultra (v3 post-train)",
+   "publisher": "Moondream",
+   "released": "2026-09-22",
+   "license": "CC-BY-4.0",
+   "engine": "transcribe.cpp",
+   "repo": "handy-computer/parakeet-ultra-gguf",
+   "revision": "a1539be1b849ea7463b88343e5277b373d0c4ea9",
+   "size_bytes": 740363168,
+   "min_vram_gb": 1.5,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "25 European",
+   "quality": "great",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "amd": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "intel": {
+     "image": "new",
+     "status": "needs-engine"
+    }
+   },
+   "requires": {
+    "engine": "transcribe.cpp>=0.6.0"
+   },
+   "ranks": {
+    "stt-gpu:nvidia": 3,
+    "stt-gpu:amd": 4,
+    "stt-gpu:intel": 4
+   },
+   "legacy": false,
+   "alt": {
+    "engine": "sherpa-onnx",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8.tar.bz2",
+    "size_bytes": 487134290,
+    "warning": "int8 package may predate the #4179 fp32-conv fix (about 2 WER worse); smoke-test or use fp32"
+   },
+   "notes": "Kept ranked while the phase 2 spike decides if transcribe.cpp is still needed. Open ASR avg 6.56 (rank 38 overall). Long audio is split by its VAD head at pauses, not cut.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/moondream/parakeet-ultra",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://huggingface.co/handy-computer/parakeet-ultra-gguf",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/parakeet.md",
+    "https://github.com/handy-computer/transcribe.cpp/issues/281",
+    "https://github.com/handy-computer/transcribe.cpp/issues/71",
+    "https://github.com/handy-computer/transcribe.cpp/issues/156"
+   ],
+   "files": [
+    {
+     "path": "parakeet-ultra-Q8_0.gguf",
+     "size": 740363168,
+     "sha256": "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59"
+    }
+   ]
+  },
+  {
+   "id": "qwen3-asr-1.7b",
+   "name": "Qwen3-ASR 1.7B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-01-28",
+   "license": "Apache-2.0",
+   "engine": "llama.cpp (mtmd)",
+   "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+   "revision": "3b2c29585c2180452ccb14d3b6b58127f352400d",
+   "min_vram_gb": 3.5,
+   "min_ram_gb": 3.5,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "30 + 22 Chinese dialects",
+   "quality": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_build_min": 12864,
+    "capabilities": [
+     "second-llama-server"
+    ]
+   },
+   "ranks": {
+    "stt-gpu:nvidia": 4,
+    "stt-gpu:amd": 9,
+    "stt-gpu:intel": 7
+   },
+   "legacy": false,
+   "notes": "Needs llama.cpp b12864+ (#32571, #32697, #33135, last merged 2026-11-30). Open ASR 6.15 (rank 37 overall). About 2x slower than Cohere 2B on the same Vulkan iGPU.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
+    "https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/qwen3-asr.md",
+    "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf",
+    "https://huggingface.co/paloik/Qwen3-ASR-1.7B-int8-ov",
+    "https://github.com/openvinotoolkit/openvino.genai/releases/tag/2026.5.0.0"
+   ],
+   "files": [
+    {
+     "path": "Qwen3-ASR-1.7B-Q8_0.gguf",
+     "size": 2165035232,
+     "sha256": "cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d"
+    },
+    {
+     "path": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+     "size": 355709376,
+     "sha256": "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883"
+    }
+   ],
+   "size_bytes": 2520744608
+  },
+  {
+   "id": "qwen3-asr-0.6b",
+   "name": "Qwen3-ASR 0.6B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-01-28",
+   "license": "Apache-2.0",
+   "engine": "llama.cpp (mtmd)",
+   "repo": "ggml-org/Qwen3-ASR-0.6B-GGUF",
+   "revision": "b98bf4381df3b400b929dcaff0dc83b6dafe221b",
+   "min_vram_gb": 1.8,
+   "min_ram_gb": 1.8,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "30 + dialects",
+   "quality": "fair",
+   "speed_cpu": "ok",
+   "speed_gpu": "fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_build_min": 12864,
+    "capabilities": [
+     "second-llama-server"
+    ]
+   },
+   "ranks": {
+    "stt-gpu:nvidia": 8,
+    "stt-gpu:amd": 6,
+    "stt-gpu:intel": 5
+   },
+   "legacy": false,
+   "alt": {
+    "engine": "openvino-genai>=2026.5",
+    "repo": "paloik/Qwen3-ASR-0.6B-int8-ov",
+    "note": "community split export"
+   },
+   "notes": "Needs llama.cpp b12864+ (#32571, #32697, #33135, last merged 2026-11-30). Open ASR 7.07 (rank 59 overall).",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
+    "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf",
+    "https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/qwen3-asr.md",
+    "https://github.com/openvinotoolkit/openvino.genai/blob/master/site/docs/supported-models/_components/speech-recognition-models-table/models.ts",
+    "https://github.com/openvinotoolkit/openvino.genai/releases/tag/2026.5.0.0"
+   ],
+   "files": [
+    {
+     "path": "Qwen3-ASR-0.6B-Q8_0.gguf",
+     "size": 804749536,
+     "sha256": "05c9e10cecb37f6fc0cac0e786195dba82f12c15021f0b8a09473dbf3b6f090d"
+    },
+    {
+     "path": "mmproj-Qwen3-ASR-0.6B-Q8_0.gguf",
+     "size": 214392544,
+     "sha256": "3b5e371a03e7d14bc1b5a66f38ff3c5eec3a99b3f96deb72b3814da9adafb16d"
+    }
+   ],
+   "size_bytes": 1019142080
+  },
+  {
+   "id": "granite-speech-5-2b",
+   "name": "Granite Speech 5.0 2B",
+   "publisher": "IBM",
+   "released": "2026-10-20",
+   "license": "Apache-2.0",
+   "engine": "llama.cpp (mtmd)",
+   "repo": "ibm-granite/granite-speech-5.0-2b-GGUF",
+   "revision": "3205b0b3adbd6c4982fb502f40503d668b63b145",
+   "min_vram_gb": 4,
+   "min_ram_gb": 4,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "en fr de es pt ja",
+   "quality": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-code",
+     "note": "needs Voice's second llama-server for speech (not built yet)"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-code",
+     "note": "needs Voice's second llama-server for speech (not built yet)"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-code",
+     "note": "needs Voice's second llama-server for speech (not built yet)"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "needs Voice's second llama-server for speech (not built yet)"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "second-llama-server"
+    ]
+   },
+   "ranks": {
+    "stt-gpu:nvidia": 5,
+    "stt-gpu:amd": 3,
+    "stt-gpu:intel": 6
+   },
+   "legacy": false,
+   "notes": "Runs on the pinned llama.cpp. Keyword list (device/room names) is prompt-based; check it works through llama-server. IBM recommends Q8_0.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/ibm-granite/granite-speech-5.0-2b",
+    "https://huggingface.co/ibm-granite/granite-speech-5.0-2b-GGUF",
+    "https://github.com/ggml-org/llama.cpp/tree/d3c3e242c/tools/mtmd/models",
+    "https://github.com/ggml-org/llama.cpp/blob/d3c3e242c/tools/server/server.cpp",
+    "https://forum.level1techs.com/t/profiling-and-tuning-llama-cpp-whisper-cpp-vulkan-shaders-on-amd-rdna-2-3-intel-arc-and-apus/261952",
+    "https://github.com/ggml-org/llama.cpp/pull/32706"
+   ],
+   "files": [
+    {
+     "path": "granite-speech-5.0-2b-Q8_0.gguf",
+     "size": 1956155104,
+     "sha256": "4972786fa455b71ee1f020e8ae1b147ca6cd2b1e5b0818048011d7f1da242790"
+    },
+    {
+     "path": "mmproj-model-f16.gguf",
+     "size": 1159354752,
+     "sha256": "c0d108e1a3cf345b22c411245fc2762319f1c6b6e56bb15bdffe748c9342ca7d"
+    }
+   ],
+   "size_bytes": 3115509856
+  },
+  {
+   "id": "whisper-large-v3-turbo",
+   "name": "Whisper large-v3-turbo - current Voice GPU default",
+   "publisher": "OpenAI",
+   "released": "2024-10",
+   "license": "MIT",
+   "engine": "whisper.cpp",
+   "repo": "ggerganov/whisper.cpp",
+   "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+   "size_bytes": 1624555275,
+   "min_vram_gb": 2,
+   "min_ram_gb": 2,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "~99",
+   "quality": "fair",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs"
+    }
+   },
+   "requires": {},
+   "ranks": {
+    "stt-gpu:nvidia": 6,
+    "stt-gpu:amd": 8,
+    "stt-gpu:intel": 3
+   },
+   "legacy": false,
+   "notes": "Open ASR 8.75 (rank 75 overall). Fallback for languages the others lack.",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/openai/whisper-large-v3-turbo",
+    "https://huggingface.co/ggerganov/whisper.cpp",
+    "https://opennmt.net/CTranslate2/quantization.html",
+    "https://github.com/OpenNMT/CTranslate2/releases",
+    "https://forum.level1techs.com/t/profiling-and-tuning-llama-cpp-whisper-cpp-vulkan-shaders-on-amd-rdna-2-3-intel-arc-and-apus/261952",
+    "https://whylucian.github.io/softab/docker/whisper-cpp/BENCHMARKS.html",
+    "https://github.com/ggml-org/whisper.cpp/issues/3806"
+   ],
+   "files": [
+    {
+     "path": "ggml-large-v3-turbo.bin",
+     "size": 1624555275,
+     "sha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
+    }
+   ]
+  },
+  {
+   "id": "cohere-transcribe-2-transcribecpp",
+   "name": "Cohere Transcribe 2 (2.1B) (transcribe.cpp)",
+   "publisher": "Cohere Labs",
+   "released": "2026-12-04",
+   "license": "Apache-2.0",
+   "engine": "transcribe.cpp",
+   "repo": "handy-computer/cohere-transcribe-2.0-gguf",
+   "revision": "c5ee570b152bafdede71a08da15a10526d889209",
+   "size_bytes": 2352361856,
+   "min_vram_gb": 3.5,
+   "min_ram_gb": 3,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "14 (same as Nano)",
+   "quality": "best",
+   "speed_cpu": "slow",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "amd": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "intel": {
+     "image": "new",
+     "status": "needs-engine"
+    }
+   },
+   "requires": {
+    "engine": "transcribe.cpp>=0.6.0"
+   },
+   "ranks": {},
+   "legacy": false,
+   "notes": "transcribe.cpp build by handy-computer (the transcribe.cpp publisher's org, over 600k downloads). Unranked: the llama.cpp build of the same model is ranked instead. ",
+   "sources": [
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+    "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf",
+    "https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0.md",
+    "https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF",
+    "https://github.com/ggml-org/llama.cpp/pull/34034",
+    "https://github.com/handy-computer/transcribe.cpp"
+   ],
+   "files": [
+    {
+     "path": "cohere-transcribe-2.0-Q8_0.gguf",
+     "size": 2352361856,
+     "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca"
+    }
+   ]
+  },
+  {
+   "id": "cohere-transcribe-2-nano-transcribecpp",
+   "name": "Cohere Transcribe 2 Nano (456M) (transcribe.cpp)",
+   "publisher": "Cohere Labs",
+   "released": "2026-12-04",
+   "license": "Apache-2.0",
+   "engine": "transcribe.cpp",
+   "repo": "handy-computer/cohere-transcribe-2.0-nano-gguf",
+   "revision": "e964315c3683c5c767418452ccce0819f455ac11",
+   "size_bytes": 527797280,
+   "min_vram_gb": 1.2,
+   "min_ram_gb": 1.5,
+   "cpu_ok": true,
+   "vendors": [
+    "nvidia",
+    "amd",
+    "intel"
+   ],
+   "languages": "14 (en fr de it es pt el nl pl zh ja ko vi ar)",
+   "quality": "best",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "streaming": "no",
+   "backends": {
+    "nvidia": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "amd": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "intel": {
+     "image": "new",
+     "status": "needs-engine"
+    },
+    "cpu": {
+     "image": "new",
+     "status": "needs-engine"
+    }
+   },
+   "requires": {
+    "engine": "transcribe.cpp>=0.6.0"
+   },
+   "ranks": {},
+   "legacy": false,
+   "notes": "transcribe.cpp build by handy-computer (the transcribe.cpp publisher's org, over 600k downloads). Unranked: the llama.cpp build of the same model is ranked instead. ",
+   "sources": [
+    "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4481",
+    "https://github.com/k2-fsa/sherpa-onnx/pull/4535",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf",
+    "https://k2-fsa.github.io/sherpa/onnx/python/install.html",
+    "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0-nano.md"
+   ],
+   "files": [
+    {
+     "path": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+     "size": 527797280,
+     "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
+    }
+   ]
+  },
+  {
+   "id": "sense-voice-small",
+   "name": "SenseVoice Small (int8)",
+   "publisher": "Alibaba FunAudioLLM (ONNX by k2-fsa)",
+   "released": "2025-09-09",
+   "license": "FunASR Model License (check)",
+   "engine": "sherpa-onnx",
+   "min_vram_gb": 0,
+   "min_ram_gb": 1,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "zh en ja ko yue",
+   "quality": "good",
+   "speed_cpu": "very-fast",
+   "speed_gpu": null,
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "OfflineRecognizer.from_sense_voice config; the pinned sherpa-onnx 1.12.40 supports the model"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "sense-voice-config"
+    ]
+   },
+   "legacy": false,
+   "notes": "Added after review: the CPU list had nothing for Chinese, Japanese or Korean.",
+   "sources": [
+    "https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models",
+    "https://huggingface.co/FunAudioLLM/SenseVoiceSmall"
+   ],
+   "files": [
+    {
+     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.tar.bz2",
+     "size": 165783878,
+     "sha256": "7305f7905bfcf77fa0b39388a313f3da35c68d971661a65475b56fb2162c8e63",
+     "archive": "tar.bz2"
+    }
+   ],
+   "size_bytes": 165783878,
+   "ranks": {
+    "stt-cpu": 8
+   }
+  },
+  {
+   "id": "whisper-small-cpu",
+   "name": "Whisper small (q8_0, processor)",
+   "publisher": "OpenAI (GGML by ggerganov)",
+   "released": "2022-09-21",
+   "license": "MIT",
+   "engine": "whisper.cpp",
+   "repo": "ggerganov/whisper.cpp",
+   "min_vram_gb": 0,
+   "min_ram_gb": 1,
+   "cpu_ok": true,
+   "vendors": [],
+   "languages": "~99",
+   "quality": "fair",
+   "speed_cpu": "ok",
+   "speed_gpu": null,
+   "streaming": "no",
+   "backends": {
+    "cpu": {
+     "image": "any",
+     "status": "needs-code",
+     "note": "whisper_stt.py refuses a non-card device today (card_index None); whisper-server can run with --no-gpu"
+    }
+   },
+   "requires": {
+    "capabilities": [
+     "whisper-cpu"
+    ]
+   },
+   "legacy": false,
+   "notes": "Added after review: a many-language option on the processor with the engine already in the image.",
+   "sources": [
+    "https://huggingface.co/ggerganov/whisper.cpp"
+   ],
+   "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+   "files": [
+    {
+     "path": "ggml-small-q8_0.bin",
+     "size": 264464607,
+     "sha256": "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"
+    }
+   ],
+   "size_bytes": 264464607,
+   "ranks": {
+    "stt-cpu": 9
+   }
+  }
+ ],
+ "llm": [
+  {
+   "id": "qwen3.5-4b",
+   "name": "Qwen3.5 4B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-02-27",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3.5-4B-GGUF",
+   "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3.5-4B-Q4_K_M.gguf",
+     "size": 2740937888,
+     "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    }
+   ],
+   "size_bytes": 2740937888,
+   "arch": "qwen35",
+   "tokenizer_pre": "qwen35",
+   "block_count": 32,
+   "kv_bytes_per_token": 32768,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 4,
+   "total_params_b": 4,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 4,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen35",
+    "tokenizer_pre": "qwen35"
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 5,
+    "llm-gpu-low:intel": 8,
+    "llm-gpu-low:nvidia": 5,
+    "llm-cpu-low": 1
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCL-v3 70.95 / Tau2 75.06 in NVIDIA's Bolt table (reasoning mode); card BFCL-V4 50.3, TAU2 79.9.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3.5-4B",
+    "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
+    "https://pocketclaw.dev/guides/local-llms-benchmark-2026",
+    "https://blog.patshead.com/2024/12/should-you-run-a-large-language-model-on-an-intel-n100-mini-pc.html",
+    "https://hearthscale.com/blog/local-ai-amd-gpu",
+    "https://github.com/ggml-org/llama.cpp/discussions/10879"
+   ]
+  },
+  {
+   "id": "granite-4.2-3b",
+   "name": "Granite 4.2 3B",
+   "publisher": "IBM",
+   "released": "2026-08-25",
+   "license": "Apache-2.0",
+   "repo": "ibm-granite/granite-4.2-3b-GGUF",
+   "revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "granite-4.2-3b-Q4_K_M.gguf",
+     "size": 2244011552,
+     "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5"
+    }
+   ],
+   "size_bytes": 2244011552,
+   "arch": "granite",
+   "tokenizer_pre": "granite-docling",
+   "block_count": 40,
+   "kv_bytes_per_token": 81920,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 3,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 3,
+   "min_ram_gb": 3.2,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "granite",
+    "tokenizer_pre": "granite-docling"
+   },
+   "ranks": {
+    "llm-cpu-low": 2
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCL v4 52.41 (IBM card).",
+   "sources": [
+    "https://huggingface.co/ibm-granite/granite-4.2-3b",
+    "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF",
+    "https://huggingface.co/ibm-granite/granite-4.1-3b",
+    "https://huggingface.co/openbmb/MiniCPM5-2B"
+   ]
+  },
+  {
+   "id": "nemotron-3.5-bolt-e4b",
+   "name": "Nemotron 3.5 Bolt E4B",
+   "publisher": "NVIDIA",
+   "released": "2026-10-23",
+   "license": "OpenMDW-1.1 (Gemma 4 base: Apache-2.0)",
+   "repo": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+   "revision": "b738967d6da3441a7d1c71fcec15e49e32e16ecd",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf",
+     "size": 5060482240,
+     "sha256": "84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6"
+    }
+   ],
+   "size_bytes": 5060482240,
+   "arch": "gemma4",
+   "tokenizer_pre": null,
+   "block_count": 42,
+   "kv_bytes_per_token": 16384,
+   "kv_swa_bytes": 41943040,
+   "expert_bytes": 0,
+   "ple_bytes": 1585446912,
+   "active_params_b": 4,
+   "total_params_b": 8,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 6.5,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {
+    "ot": [
+     "per_layer_token_embd=CPU"
+    ]
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gemma4",
+    "capabilities": [
+     "override-tensor"
+    ]
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 6,
+    "llm-gpu-low:intel": 6,
+    "llm-gpu-low:nvidia": 4,
+    "llm-gpu-mid:intel": 8,
+    "llm-gpu-mid:nvidia": 8,
+    "llm-cpu-low": 3,
+    "llm-cpu-mid": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "per_layer_token_embd is 1.59 GB in this file and stays in system memory (-ot per_layer_token_embd=CPU). Still needs a 6 GB card by the 90% rule. Fix: catalog license said 'NVIDIA Open Model License'; the card says OpenMDW-1.1. BFCL-v3 67.31 at Q4_K_M (card).",
+   "sources": [
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+    "https://openmdw.ai/license/1-1/",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+    "https://github.com/ggml-org/llama.cpp/discussions/10879",
+    "https://github.com/ggml-org/llama.cpp/discussions/23313",
+    "https://kimono-oyaji.com/en/arc-b580-mesa-update-en/"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q8_K_XL",
+     "repo": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+     "revision": "b738967d6da3441a7d1c71fcec15e49e32e16ecd",
+     "files": [
+      {
+       "path": "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q8_K_XL.gguf",
+       "size": 8192955584,
+       "sha256": "6176bd788769bd58042c165d3dc8e8c86a8ca5c90d5de188a364b31dc9560810"
+      }
+     ],
+     "size_bytes": 8192955584,
+     "expert_bytes": 0,
+     "ple_bytes": 2994733056,
+     "min_vram_gb": 8,
+     "min_ram_gb": 6.5,
+     "for": "12 GB+ cards (current catalog)"
+    },
+    {
+     "quant": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+     "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+     "revision": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
+     "files": [
+      {
+       "path": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+       "size": 6180446624,
+       "sha256": "813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514"
+      }
+     ],
+     "size_bytes": 6180446624,
+     "expert_bytes": 0,
+     "ple_bytes": 2994733056,
+     "min_vram_gb": 6,
+     "min_ram_gb": 6.5,
+     "for": "the exact build NVIDIA benchmarked"
+    }
+   ],
+   "cpu_resident_bytes": 1585446912
+  },
+  {
+   "id": "lfm3-1.7b",
+   "name": "LFM3 1.7B",
+   "publisher": "Liquid AI",
+   "released": "2026-10-24",
+   "license": "LFM Open License v1.0 (free under US$10M revenue)",
+   "repo": "LiquidAI/LFM3-1.7B-GGUF",
+   "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "LFM3-1.7B-Q4_K_M.gguf",
+     "size": 1099627808,
+     "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+    }
+   ],
+   "size_bytes": 1099627808,
+   "arch": "lfm3",
+   "tokenizer_pre": "lfm2",
+   "block_count": 24,
+   "kv_bytes_per_token": 12288,
+   "kv_swa_bytes": 7864320,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 1.7,
+   "total_params_b": 1.7,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 2,
+   "min_ram_gb": 2,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "thinking": "on-by-default",
+   "flags": {
+    "reasoning": "off"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "lfm3",
+    "tokenizer_pre": "lfm2"
+   },
+   "ranks": {
+    "llm-cpu-low": 4
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCL V4 71.39 in thinking mode (card). Liquid says enable_thinking=False 'can be inconsistent': test.",
+   "sources": [
+    "https://huggingface.co/LiquidAI/LFM3-1.7B",
+    "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+    "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+   ]
+  },
+  {
+   "id": "qwen3-4b-instruct-2507",
+   "name": "Qwen3 4B Instruct 2507",
+   "publisher": "Alibaba Qwen",
+   "released": "2025-07",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+   "revision": "a06e946bb6b655725eafa393f4a9745d460374c9",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+     "size": 2497281120,
+     "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+   ],
+   "size_bytes": 2497281120,
+   "arch": "qwen3",
+   "tokenizer_pre": "qwen2",
+   "block_count": 36,
+   "kv_bytes_per_token": 147456,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 4,
+   "total_params_b": 4,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 3.8,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen3",
+    "tokenizer_pre": "qwen2"
+   },
+   "ranks": {
+    "llm-cpu-low": 5
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Non-thinking; BFCL-v3 61.9 (card).",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "https://huggingface.co/Qwen/Qwen3.5-2B"
+   ]
+  },
+  {
+   "id": "minicpm5-2b",
+   "name": "MiniCPM5 2B",
+   "publisher": "OpenBMB",
+   "released": "2026",
+   "license": "Apache-2.0",
+   "repo": "openbmb/MiniCPM5-2B-GGUF",
+   "revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "MiniCPM5-2B-Q4_K_M.gguf",
+     "size": 1561318368,
+     "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd"
+    }
+   ],
+   "size_bytes": 1561318368,
+   "arch": "llama",
+   "tokenizer_pre": "minicpm5",
+   "block_count": 42,
+   "kv_bytes_per_token": 43008,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 2,
+   "total_params_b": 2,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 2,
+   "min_ram_gb": 2.5,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "thinking": "always",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "llama",
+    "tokenizer_pre": "minicpm5"
+   },
+   "ranks": {
+    "llm-cpu-low": 8
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCL v4 66.6 (card, thinking). No documented non-thinking switch; XML tool format may not parse in llama-server.",
+   "sources": [
+    "https://huggingface.co/openbmb/MiniCPM5-2B",
+    "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF",
+    "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+   ]
+  },
+  {
+   "id": "gemma-4-e2b",
+   "name": "Gemma 4 E2B",
+   "publisher": "Google",
+   "released": "2026-03",
+   "license": "Apache-2.0",
+   "repo": "unsloth/gemma-4-E2B-it-GGUF",
+   "revision": "0314792d7f1f7e229411f620751375812bb9faf2",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "gemma-4-E2B-it-Q4_K_M.gguf",
+     "size": 3106738272,
+     "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8"
+    }
+   ],
+   "size_bytes": 3106738272,
+   "arch": "gemma4",
+   "tokenizer_pre": null,
+   "block_count": 35,
+   "kv_bytes_per_token": 6144,
+   "kv_swa_bytes": 12582912,
+   "expert_bytes": 0,
+   "ple_bytes": 1614807040,
+   "active_params_b": 2,
+   "total_params_b": 5,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 4,
+   "cpu_ok": true,
+   "tools": "fair",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "thinking": "opt-in",
+   "flags": {
+    "ot": [
+     "per_layer_token_embd=CPU"
+    ]
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gemma4",
+    "capabilities": [
+     "override-tensor"
+    ]
+   },
+   "ranks": {
+    "llm-cpu-low": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "per_layer_token_embd is 1.61 GB and stays in system memory. Tau2 24.5 (card). 35+ languages supported.",
+   "sources": [
+    "https://huggingface.co/google/gemma-4-E2B-it",
+    "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF",
+    "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
+    "https://huggingface.co/openbmb/MiniCPM5-2B"
+   ],
+   "cpu_resident_bytes": 1614807040
+  },
+  {
+   "id": "nanbeige4.3-3b",
+   "name": "Nanbeige 4.3 3B",
+   "publisher": "Nanbeige",
+   "released": "2026-12-08",
+   "license": "Apache-2.0",
+   "repo": "Nanbeige/Nanbeige4.3-3B-GGUF",
+   "revision": "fe50591c889c2beeb957f0bc39a9bec23783846f",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Nanbeige4.3-3B-Q4_K_M.gguf",
+     "size": 2793675360,
+     "sha256": "13e6af49c47760a4f05cb438ca6d0828ff351f937e9f3fd78ae87a54b23c67d8"
+    }
+   ],
+   "size_bytes": 2793675360,
+   "arch": "nanbeige",
+   "tokenizer_pre": "default",
+   "block_count": 22,
+   "kv_bytes_per_token": 90112,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 3,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 3.8,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "nanbeige",
+    "tokenizer_pre": "default"
+   },
+   "ranks": {
+    "llm-cpu-low": 6
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Looped transformer: slower than a plain 3B. Q4_K_M tuned for q5_1 KV cache. Wins BankerToolBench, loses GDPval.",
+   "sources": [
+    "https://huggingface.co/Nanbeige/Nanbeige4.3-3B",
+    "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF"
+   ]
+  },
+  {
+   "id": "lfm2.5-8b-a1b",
+   "name": "LFM2.5 8B-A1B",
+   "publisher": "Liquid AI",
+   "released": "2026",
+   "license": "LFM Open License v1.0 (free under US$10M revenue)",
+   "repo": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+   "revision": "49c14831707011e64d70b2ebd8462ba08d608434",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+     "size": 5155564768,
+     "sha256": "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0"
+    }
+   ],
+   "size_bytes": 5155564768,
+   "arch": "lfm2moe",
+   "tokenizer_pre": "lfm2",
+   "block_count": 24,
+   "kv_bytes_per_token": 12288,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 4662755328,
+   "ple_bytes": 0,
+   "active_params_b": 1.5,
+   "total_params_b": 8,
+   "moe": true,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 6.5,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "fast",
+   "speed_gpu": "very-fast",
+   "thinking": "always",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "lfm2moe",
+    "tokenizer_pre": "lfm2"
+   },
+   "ranks": {
+    "llm-cpu-low": 9,
+    "llm-cpu-mid": 8
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCLv3 64.79/64.36 (two tables on the card); always reasons.",
+   "sources": [
+    "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
+    "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-GGUF",
+    "https://huggingface.co/unsloth/LFM2.5-8B-A1B-GGUF"
+   ]
+  },
+  {
+   "id": "lfm2.5-1.2b",
+   "name": "LFM2.5 1.2B Instruct",
+   "publisher": "Liquid AI",
+   "released": "2026",
+   "license": "LFM Open License v1.0 (free under US$10M revenue)",
+   "repo": "unsloth/LFM2.5-1.2B-Instruct-GGUF",
+   "revision": "b01cc872e5918b0fdec170003cd854851e3ed854",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+     "size": 730895584,
+     "sha256": "856aeee6d85ac684b1db8dee48795b44fc06731ecda03aee36ece682413a9b9a"
+    }
+   ],
+   "size_bytes": 730895584,
+   "arch": "lfm2",
+   "tokenizer_pre": "lfm2",
+   "block_count": 16,
+   "kv_bytes_per_token": 12288,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 1.2,
+   "total_params_b": 1.2,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 1.5,
+   "min_ram_gb": 1.2,
+   "cpu_ok": true,
+   "tools": "fair",
+   "speed_cpu": "very-fast",
+   "speed_gpu": "very-fast",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "lfm2",
+    "tokenizer_pre": "lfm2"
+   },
+   "ranks": {
+    "llm-cpu-low": 10
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Never thinks; single 'turn on X' calls only.",
+   "sources": [
+    "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
+    "https://huggingface.co/unsloth/LFM2.5-1.2B-Instruct-GGUF"
+   ]
+  },
+  {
+   "id": "qwen3.6-35b-a3b",
+   "name": "Qwen3.6 35B-A3B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-04-16",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+   "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+   "quant": "UD-Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "size": 22134528992,
+     "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+    }
+   ],
+   "size_bytes": 22134528992,
+   "arch": "qwen35moe",
+   "tokenizer_pre": "qwen35",
+   "block_count": 40,
+   "kv_bytes_per_token": 20480,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 19568525312,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 35,
+   "moe": true,
+   "house": "excellent",
+   "house_tested": true,
+   "min_vram_gb": 4,
+   "min_ram_gb": 25,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {
+    "fa": "on"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen35moe",
+    "tokenizer_pre": "qwen35"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 1,
+    "llm-gpu-high:intel": 1,
+    "llm-gpu-high:nvidia": 1,
+    "llm-gpu-low:amd": 1,
+    "llm-gpu-low:intel": 1,
+    "llm-gpu-low:nvidia": 1,
+    "llm-gpu-mid:amd": 1,
+    "llm-gpu-mid:intel": 1,
+    "llm-gpu-mid:nvidia": 1,
+    "llm-cpu-mid": 1,
+    "llm-cpu-high": 5
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Tested in a real Voice install (Nov 2026). Fix: catalog size 22.5 -> 22.13 GB. UD-Q4_K_M is Offload on a 24 GB card (20.6 GiB + KV + 1.5 GiB is over 90% of free memory); the fit picks the UD-IQ4_XS variant there to get Fits. Expert placement comes from llama.cpp --fit, not a table.",
+   "sources": [
+    "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF",
+    "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+    "https://www.arct.cloud/blog/self-hosted-llm-vps",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "https://jeanfbrito.github.io/posts/running-qwen3.6-35b-moe-rtx3060-ncmoe/",
+    "https://windowsforum.com/news/llama-cpp-n-cpu-moe-run-qwen3-35b-faster-on-8gb-rtx-laptop-gpus.449607/?amp=1",
+    "https://insiderllm.com/guides/qwen-4-35b-4gb-gpu-cpu-only/"
+   ],
+   "variants": [
+    {
+     "quant": "UD-IQ4_XS",
+     "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+       "size": 17730509792,
+       "sha256": "649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3"
+      }
+     ],
+     "size_bytes": 17730509792,
+     "expert_bytes": 15164506112,
+     "ple_bytes": 0,
+     "min_vram_gb": 4,
+     "min_ram_gb": 19,
+     "for": "12-16 GB cards, 24 GB RAM"
+    },
+    {
+     "quant": "UD-Q3_K_XL",
+     "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf",
+       "size": 16845511648,
+       "sha256": "a832b9689925f1bd335bbe985cdfb06c36bf2cf268f4f8f6eceafa3ceb515617"
+      }
+     ],
+     "size_bytes": 16845511648,
+     "expert_bytes": 14279507968,
+     "ple_bytes": 0,
+     "min_vram_gb": 4,
+     "min_ram_gb": 18,
+     "for": "12 GB cards with 16 GB RAM"
+    }
+   ]
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4 35B-A3B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-12-03",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+   "quant": "UD-IQ4_XS",
+   "files": [
+    {
+     "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+     "size": 20516282464,
+     "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+    },
+    {
+     "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+     "size": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+   ],
+   "size_bytes": 32036540704,
+   "arch": "qwen4exp",
+   "tokenizer_pre": "qwen4",
+   "block_count": 40,
+   "kv_bytes_per_token": 20480,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 18001952768,
+   "ple_bytes": 11520258048,
+   "active_params_b": 3,
+   "total_params_b": 35,
+   "moe": true,
+   "house": "excellent",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 24,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {
+    "reasoning": "off",
+    "ot": [
+     "per_layer_token_embd=CPU"
+    ],
+    "load_mode": "mmap"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": "#34491 (open) reports higher KLD on some backends; test"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen4exp",
+    "tokenizer_pre": "qwen4",
+    "llama_build_min": 12969,
+    "capabilities": [
+     "split-gguf",
+     "override-tensor"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "Unranked until llama.cpp issue #34491 (about 4x higher KLD between backends than Qwen3.6) is fixed and Voice's tool test passes on CUDA and Vulkan. total_params_b 35 excludes the per-layer token embedding table (11.52 GB in this file; llama.cpp --lazy-mode auto reads it from disk on demand). Shard 2 is the 11.52 GB n-gram (engram) table: keep it on CPU/SSD, never on the card; lazy mode needs mmap. BFCL v3 AST 0.863-0.885 at 4-8 bit with thinking ON (Unsloth); untested with thinking off.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+    "https://www.rakibulinux.com/blogs/qwen4-35b-a3b-self-host-cpu-llama-cpp",
+    "https://theforloops.com/posts/qwen4-35b-a3b-local-agent-loop-test",
+    "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF",
+    "https://en.wikipedia.org/wiki/Qwen",
+    "https://github.com/ggml-org/llama.cpp",
+    "https://github.com/ggml-org/llama.cpp/pull/33626"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q4_K_M",
+     "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+     "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+     "files": [
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+       "size": 23664328800,
+       "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
+      },
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "size_bytes": 35184587040,
+     "expert_bytes": 20703084544,
+     "ple_bytes": 11520258048,
+     "min_vram_gb": 4,
+     "min_ram_gb": 35,
+     "for": "24 GB cards"
+    },
+    {
+     "quant": "UD-Q4_K_XL",
+     "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+     "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+     "files": [
+      {
+       "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+       "size": 24719106144,
+       "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
+      },
+      {
+       "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "size_bytes": 36239364384,
+     "expert_bytes": 21944598528,
+     "ple_bytes": 11520258048,
+     "min_vram_gb": 4,
+     "min_ram_gb": 36,
+     "for": "32 GB cards"
+    },
+    {
+     "quant": "UD-Q3_K_XL",
+     "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+     "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+     "files": [
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+       "size": 19360743520,
+       "sha256": "8f74f0d5a9dda914c5dc2046249002d529cdbb84155559514921779d68b61810"
+      },
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "size_bytes": 30881001760,
+     "expert_bytes": 16592666624,
+     "ple_bytes": 11520258048,
+     "min_vram_gb": 4,
+     "min_ram_gb": 31,
+     "for": "12 GB cards"
+    }
+   ]
+  },
+  {
+   "id": "lfm2.5-24b-a2b",
+   "name": "LFM2.5 24B-A2B",
+   "publisher": "Liquid AI",
+   "released": "2026-10-09",
+   "license": "LFM Open License v1.0 (free under US$10M revenue)",
+   "repo": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+   "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+   "quant": "QAD-Q4_0",
+   "files": [
+    {
+     "path": "LFM2.5-24B-A2B-QAD-Q4_0.gguf",
+     "size": 13578190880,
+     "sha256": "d1c03f73ecaf61017d70419eec9e5dc0b05d50ae26c23d522829b934fbabf8a5"
+    }
+   ],
+   "size_bytes": 13578190880,
+   "arch": "lfm2moe",
+   "tokenizer_pre": "lfm2",
+   "block_count": 40,
+   "kv_bytes_per_token": 20480,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 12910067712,
+   "ple_bytes": 0,
+   "active_params_b": 2.45,
+   "total_params_b": 24,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 16,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "always",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "lfm2moe",
+    "tokenizer_pre": "lfm2"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 2,
+    "llm-gpu-high:intel": 3,
+    "llm-gpu-high:nvidia": 3,
+    "llm-gpu-low:amd": 8,
+    "llm-gpu-mid:amd": 4,
+    "llm-gpu-mid:intel": 6,
+    "llm-gpu-mid:nvidia": 3,
+    "llm-cpu-mid": 5
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCLv4 65.01 vs Qwen3.6 65.00 (Liquid card). Always thinks (no off switch). Pythonic tool calls; LFM2 grammar fix #32164 predates the pin.",
+   "sources": [
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/unsloth/LFM2.5-24B-A2B-GGUF",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/blob/main/LICENSE",
+    "https://www.liquid.ai/blog/lfm2-5-24b-a2b",
+    "https://note.com/hacklog_stealth/n/n2809b4d933c4?hl=en",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF",
+    "https://ai-muninn.com/en/blog/lfm25-24b-a2b-one-2080ti",
+    "https://openclawdc.com/blog/can-i-run-lfm2-5-24b-a2b-locally/"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q4_K_XL",
+     "repo": "unsloth/LFM2.5-24B-A2B-GGUF",
+     "revision": "aacc77834f6aa568c93b4dbd6d295059736be98c",
+     "files": [
+      {
+       "path": "LFM2.5-24B-A2B-UD-Q4_K_XL.gguf",
+       "size": 14876901632,
+       "sha256": "a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8"
+      }
+     ],
+     "size_bytes": 14876901632,
+     "expert_bytes": 14020509696,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 16
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "name": "Gemma 4 26B-A4B",
+   "publisher": "Google",
+   "released": "2026-04",
+   "license": "Apache-2.0",
+   "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+   "quant": "UD-IQ4_XS",
+   "files": [
+    {
+     "path": "gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+     "size": 13597177568,
+     "sha256": "babd1e389d386352f71600765d37390f7dc993fbfad6725caccf996ffe34aecf"
+    }
+   ],
+   "size_bytes": 13597177568,
+   "arch": "gemma4",
+   "tokenizer_pre": null,
+   "block_count": 30,
+   "kv_bytes_per_token": 20480,
+   "kv_swa_bytes": 314572800,
+   "expert_bytes": 11002690560,
+   "ple_bytes": 0,
+   "active_params_b": 3.8,
+   "total_params_b": 25.2,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 16,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "opt-in",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "Gemma 4 Vulkan fix #29791 (after the pin): bump to a build after 2026-11-30"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gemma4"
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 4,
+    "llm-gpu-low:intel": 5,
+    "llm-gpu-low:nvidia": 3,
+    "llm-gpu-mid:amd": 2,
+    "llm-gpu-mid:intel": 4,
+    "llm-gpu-mid:nvidia": 2
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Tau2 68.2% (Google card); BFCLv4 57.09 (Liquid). Emits empty thought tags: strip them.",
+   "sources": [
+    "https://huggingface.co/google/gemma-4-26B-A4B-it",
+    "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF",
+    "https://dev.to/mdda/running-gemma-4-26b-on-an-old-gtx-1080-with-llamacpp-4fi5",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/OpenVINO/gemma-4-26b-a4b-it-nf4-ov",
+    "https://github.com/ggml-org/llama.cpp/discussions/23313",
+    "https://forum.level1techs.com/t/intel-b70-launch-unboxed-and-tested/247873?page=8",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q3_K_XL",
+     "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+       "size": 12907280096,
+       "sha256": "90a918830420e6a36e01c0d219e563f1d0ca7f223dffd90ad4e02ef4f3253fde"
+      }
+     ],
+     "size_bytes": 12907280096,
+     "expert_bytes": 10312793088,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 15,
+     "for": "12 GB cards"
+    },
+    {
+     "quant": "UD-Q4_K_M",
+     "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+       "size": 16947541728,
+       "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+      }
+     ],
+     "size_bytes": 16947541728,
+     "expert_bytes": 14353054720,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 18,
+     "for": "iGPU / 32 GB RAM"
+    },
+    {
+     "quant": "Q4_0",
+     "repo": "ggml-org/gemma-4-26B-A4B-it-GGUF",
+     "revision": "1ca99aae748b4b01f609fa51eb23682ee5f00b85",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-Q4_0.gguf",
+       "size": 14618145824,
+       "sha256": "d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03"
+      }
+     ],
+     "size_bytes": 14618145824,
+     "expert_bytes": 12846382080,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 16,
+     "for": "AMD iGPU"
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-26b-a4b-qat",
+   "name": "Gemma 4 26B-A4B QAT",
+   "publisher": "Google",
+   "released": "2026-06 (QAT GGUF)",
+   "license": "Apache-2.0",
+   "repo": "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+   "revision": "7b92b5b28818151e8669af2e45e88d6086f490dd",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
+     "size": 14249047104,
+     "sha256": "a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891"
+    }
+   ],
+   "size_bytes": 14249047104,
+   "arch": "gemma4",
+   "tokenizer_pre": null,
+   "block_count": 30,
+   "kv_bytes_per_token": 20480,
+   "kv_swa_bytes": 314572800,
+   "expert_bytes": 12846382080,
+   "ple_bytes": 0,
+   "active_params_b": 3.8,
+   "total_params_b": 25.2,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 17,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "opt-in",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "use a build with #29791; the 9070 XT 163 t/s was UD-Q4_K_XL"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gemma4"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 3,
+    "llm-gpu-high:intel": 2,
+    "llm-gpu-high:nvidia": 4,
+    "llm-cpu-mid": 3,
+    "llm-cpu-high": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "MMLU Pro 82.6, Tau2 68.2 (Google card).",
+   "sources": [
+    "https://huggingface.co/google/gemma-4-26B-A4B-it",
+    "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/",
+    "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+    "https://github.com/ggml-org/llama.cpp/issues/33263",
+    "https://github.com/ggml-org/llama.cpp/issues/33330"
+   ],
+   "variants": [
+    {
+     "quant": "gemma-4-26B_q4_0-it.gguf",
+     "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+     "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+     "files": [
+      {
+       "path": "gemma-4-26B_q4_0-it.gguf",
+       "size": 14439363584,
+       "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+      }
+     ],
+     "size_bytes": 14439363584,
+     "expert_bytes": 12846382080,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 16,
+     "for": "AMD (Q4_0 int-dot path)"
+    }
+   ]
+  },
+  {
+   "id": "gpt-oss-20b",
+   "name": "gpt-oss 20B",
+   "publisher": "OpenAI",
+   "released": "2025-08-05",
+   "license": "Apache-2.0",
+   "repo": "ggml-org/gpt-oss-20b-GGUF",
+   "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+   "quant": "MXFP4",
+   "files": [
+    {
+     "path": "gpt-oss-20b-MXFP4.gguf",
+     "size": 12109566624,
+     "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+    }
+   ],
+   "size_bytes": 12109566624,
+   "arch": "gpt-oss",
+   "tokenizer_pre": "gpt-4o",
+   "block_count": 24,
+   "kv_bytes_per_token": 24576,
+   "kv_swa_bytes": 15728640,
+   "expert_bytes": 10178887680,
+   "ple_bytes": 0,
+   "active_params_b": 3.6,
+   "total_params_b": 21,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 14,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "always-low",
+   "flags": {
+    "reasoning_effort": "low"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gpt-oss",
+    "tokenizer_pre": "gpt-4o"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 9,
+    "llm-gpu-high:intel": 4,
+    "llm-gpu-low:amd": 3,
+    "llm-gpu-low:intel": 7,
+    "llm-gpu-low:nvidia": 6,
+    "llm-gpu-mid:amd": 3,
+    "llm-gpu-mid:intel": 2,
+    "llm-gpu-mid:nvidia": 4,
+    "llm-cpu-mid": 6,
+    "llm-cpu-high": 9
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Harmony format via --jinja. 15.7 tok/s CPU-only on a Ryzen 9 9950X (arct.cloud). tau2 47.7 (GLM-4.7-Flash card).",
+   "sources": [
+    "https://huggingface.co/openai/gpt-oss-20b",
+    "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF",
+    "https://www.arct.cloud/blog/self-hosted-llm-vps",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "https://huggingface.co/unsloth/gpt-oss-20b-GGUF",
+    "https://huggingface.co/zai-org/GLM-4.7-Flash",
+    "https://hearthscale.com/blog/local-ai-amd-gpu",
+    "https://huggingface.co/OpenVINO/gpt-oss-20b-nf4-ov"
+   ],
+   "variants": [
+    {
+     "quant": "Q4_K_M",
+     "repo": "unsloth/gpt-oss-20b-GGUF",
+     "revision": "d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4",
+     "files": [
+      {
+       "path": "gpt-oss-20b-Q4_K_M.gguf",
+       "size": 11624759488,
+       "sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f"
+      }
+     ],
+     "size_bytes": 11624759488,
+     "expert_bytes": 10178887680,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 13
+    }
+   ]
+  },
+  {
+   "id": "nemotron-3.5-lightning-30b-a3b",
+   "name": "Nemotron 3.5 Lightning 30B-A3B",
+   "publisher": "NVIDIA",
+   "released": "2026-08-11",
+   "license": "OpenMDW-1.1",
+   "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+   "revision": "75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0",
+   "quant": "Q4_0",
+   "files": [
+    {
+     "path": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+     "size": 18898091616,
+     "sha256": "b09a3de2c7459c63590e23f4ddc52670d12dc7c28fd834e71cb6c917423b133b"
+    }
+   ],
+   "size_bytes": 18898091616,
+   "arch": "nemotron_h_moe",
+   "tokenizer_pre": "pixtral",
+   "block_count": 52,
+   "kv_bytes_per_token": 6144,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 16523329536,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 30,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 21,
+   "cpu_ok": true,
+   "tools": "fair",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "Mamba-2 hybrid unproven on Vulkan (#31115)"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "avoid SYCL (#29183)"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "nemotron_h_moe",
+    "tokenizer_pre": "pixtral"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 8,
+    "llm-gpu-high:intel": 8,
+    "llm-gpu-high:nvidia": 5,
+    "llm-gpu-low:nvidia": 9,
+    "llm-gpu-mid:amd": 6,
+    "llm-gpu-mid:intel": 7,
+    "llm-gpu-mid:nvidia": 5,
+    "llm-cpu-mid": 4,
+    "llm-cpu-high": 8
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Official GGUF (not only community). BFCLv4 53.78 (Liquid table). Mamba hybrid: tiny KV cache.",
+   "sources": [
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "https://openmdw.ai/license/1-1/",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF",
+    "https://unsloth.ai/docs/models/nemotron-3.5",
+    "https://www.jetson-ai-lab.com/models/nemotron3-5-lightning"
+   ],
+   "variants": [
+    {
+     "quant": "UD-IQ4_NL",
+     "repo": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+     "revision": "f2d3fe3694501008786e81e5f20360cbf715496a",
+     "files": [
+      {
+       "path": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-IQ4_NL.gguf",
+       "size": 21235202112,
+       "sha256": "0c105fe72b1c058e201c255cec225ca60049a753054eb4c06c404d7b2cf9b82b"
+      }
+     ],
+     "size_bytes": 21235202112,
+     "expert_bytes": 18798280704,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 22
+    }
+   ]
+  },
+  {
+   "id": "qwen3-30b-a3b",
+   "name": "Qwen3 30B-A3B",
+   "publisher": "Alibaba Qwen",
+   "released": "2025-04",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+   "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3-30B-A3B-Q4_K_M.gguf",
+     "size": 18556686912,
+     "sha256": "9f1a24700a339b09c06009b729b5c809e0b64c213b8af5b711b3dbdfd0c5ba48"
+    }
+   ],
+   "size_bytes": 18556686912,
+   "arch": "qwen3moe",
+   "tokenizer_pre": "qwen2",
+   "block_count": 48,
+   "kv_bytes_per_token": 98304,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 17553162240,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 30,
+   "moe": true,
+   "house": "excellent",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 21,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen3moe",
+    "tokenizer_pre": "qwen2"
+   },
+   "ranks": {
+    "llm-cpu-mid": 2,
+    "llm-cpu-high": 6
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Original April 2025 hybrid-thinking release (not 2507). 18.3 tok/s CPU-only on a 9950X (arct.cloud).",
+   "sources": [
+    "https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF",
+    "https://www.arct.cloud/blog/self-hosted-llm-vps"
+   ]
+  },
+  {
+   "id": "inkling-2-mini",
+   "name": "Inkling 2 Mini",
+   "publisher": "Thinking Machines",
+   "released": "2026-11-20",
+   "license": "Apache-2.0 (+ Acceptable Use Policy)",
+   "repo": "unsloth/Inkling-2-Mini-GGUF",
+   "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+   "quant": "UD-Q3_K_XL",
+   "files": [
+    {
+     "path": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+     "size": 13631779296,
+     "sha256": "e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639"
+    }
+   ],
+   "size_bytes": 13631779296,
+   "arch": "inkling2_loop",
+   "tokenizer_pre": "inkling2",
+   "block_count": 24,
+   "kv_bytes_per_token": 16384,
+   "kv_swa_bytes": 125829120,
+   "expert_bytes": 12198760448,
+   "ple_bytes": 0,
+   "active_params_b": 5.4,
+   "total_params_b": 26.4,
+   "moe": true,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 8,
+   "min_ram_gb": 19,
+   "cpu_ok": true,
+   "tools": "fair",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "thinking": "cannot-off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_arch": "inkling2_loop",
+    "tokenizer_pre": "inkling2",
+    "llama_build_min": 12977
+   },
+   "ranks": {
+    "llm-gpu-mid:amd": 7,
+    "llm-cpu-mid": 9
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Looped layers: ~5.4B effective active. Set output-token limits (reasoning loops).",
+   "sources": [
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF",
+    "https://unsloth.ai/docs/models/inkling-2-mini",
+    "https://github.com/ggml-org/llama.cpp/pull/32694",
+    "https://github.com/ggml-org/llama.cpp/pull/32898"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q4_K_XL",
+     "repo": "unsloth/Inkling-2-Mini-GGUF",
+     "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+       "size": 17629760736,
+       "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"
+      }
+     ],
+     "size_bytes": 17629760736,
+     "expert_bytes": 15797866496,
+     "ple_bytes": 0,
+     "min_vram_gb": 8,
+     "min_ram_gb": 19
+    }
+   ]
+  },
+  {
+   "id": "inkling-2-mini-arcangel",
+   "name": "Inkling 2 Mini on ArcAngel (Intel Xe2)",
+   "publisher": "Thinking Machines / itstxl",
+   "released": "2026-11-24 (engine)",
+   "license": "Apache-2.0 (model), MIT (engine)",
+   "repo": "unsloth/Inkling-2-Mini-GGUF",
+   "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+   "quant": "UD-Q2_K_XL",
+   "files": [
+    {
+     "path": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+     "size": 9138716608,
+     "sha256": "b42841608ea380ddde5a3f1125081357128a3c71b80d006246de4e31292fc6c1"
+    }
+   ],
+   "size_bytes": 9138716608,
+   "arch": "inkling2_loop",
+   "tokenizer_pre": "inkling2",
+   "block_count": 24,
+   "kv_bytes_per_token": 16384,
+   "kv_swa_bytes": 125829120,
+   "expert_bytes": 7888326656,
+   "ple_bytes": 0,
+   "active_params_b": 5.4,
+   "total_params_b": 26.4,
+   "moe": true,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 10,
+   "min_ram_gb": 16,
+   "cpu_ok": false,
+   "tools": "fair",
+   "speed_cpu": null,
+   "speed_gpu": "very-fast",
+   "thinking": "cannot-off",
+   "flags": {},
+   "backends": {
+    "intel": {
+     "image": "new",
+     "status": "needs-engine",
+     "note": "Xe2 (B570/B580/B60/B70) only"
+    }
+   },
+   "requires": {
+    "engine": "arcangel",
+    "device": "intel-xe2"
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "ArcAngel's own numbers: B580 Q2_K_XL 121 t/s prose. Under 4 weeks old.",
+   "sources": [
+    "https://github.com/itstxl/arcangel",
+    "https://github.com/itstxl/arcangel/blob/main/docs/benchmarks.md",
+    "https://github.com/itstxl/arcangel/blob/main/docs/install.md",
+    "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF",
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+   ]
+  },
+  {
+   "id": "qwen3.6-35b-a3b-ov-int3",
+   "name": "Qwen3.6 35B-A3B OpenVINO INT3",
+   "publisher": "Alibaba Qwen / OpenVINO",
+   "released": "2026-11-27",
+   "license": "Apache-2.0",
+   "repo": "OpenVINO/Qwen3.6-35B-A3B-int3-ov",
+   "revision": "43f483ce8347775dfebc43c1638bf7e3a9638a28",
+   "quant": "INT3",
+   "files": [
+    {
+     "path": "chat_template.jinja",
+     "size": 7816,
+     "sha256": null
+    },
+    {
+     "path": "config.json",
+     "size": 3192,
+     "sha256": null
+    },
+    {
+     "path": "generation_config.json",
+     "size": 214,
+     "sha256": null
+    },
+    {
+     "path": "openvino_language_model.bin",
+     "size": 13655530568,
+     "sha256": "702a6cb57974bd852684aa06f2a0892da4d53c401b5ad40c7f1b237619017853"
+    },
+    {
+     "path": "openvino_language_model.xml",
+     "size": 8033910,
+     "sha256": null
+    },
+    {
+     "path": "openvino_text_embeddings_model.bin",
+     "size": 509304324,
+     "sha256": "c24dd70c161ad5e9ccd0ad4c483dde4c1fc10f3aef21982e522c0e5a26ebb59f"
+    },
+    {
+     "path": "openvino_text_embeddings_model.xml",
+     "size": 6166,
+     "sha256": null
+    },
+    {
+     "path": "openvino_vision_embeddings_merger_model.bin",
+     "size": 444197048,
+     "sha256": "365450f1364aec38124993b0fdcfd20f625743cfeb8c178b9e9d6212c0655a42"
+    },
+    {
+     "path": "openvino_vision_embeddings_merger_model.xml",
+     "size": 1425128,
+     "sha256": null
+    },
+    {
+     "path": "openvino_vision_embeddings_model.bin",
+     "size": 1777592,
+     "sha256": "83306d5c1be1ea63b52ac34a0bd6b2ec97c7174cd17ed887d9a5ddf6cce164da"
+    },
+    {
+     "path": "openvino_vision_embeddings_model.xml",
+     "size": 10240,
+     "sha256": null
+    },
+    {
+     "path": "openvino_vision_embeddings_pos_model.bin",
+     "size": 2661124,
+     "sha256": "74e9dcce9d0e20ce4a19158f4794879246ece211945f841a593ef901bb2e6767"
+    },
+    {
+     "path": "openvino_vision_embeddings_pos_model.xml",
+     "size": 7051,
+     "sha256": null
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 19989325,
+     "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 2145,
+     "sha256": null
+    }
+   ],
+   "size_bytes": 14642955843,
+   "arch": null,
+   "kv_bytes_per_token": null,
+   "active_params_b": 3,
+   "total_params_b": 35,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 16,
+   "min_ram_gb": 16,
+   "cpu_ok": false,
+   "tools": "great",
+   "speed_cpu": null,
+   "speed_gpu": "fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "intel": {
+     "image": "new",
+     "status": "needs-engine",
+     "note": "no expert offload in OpenVINO; whole model on the card"
+    }
+   },
+   "requires": {
+    "engine": "openvino-genai>=2026.5.1"
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "Marked experimental by OpenVINO; no accuracy table.",
+   "sources": [
+    "https://huggingface.co/OpenVINO/Qwen3.6-35B-A3B-int3-ov",
+    "https://huggingface.co/OpenVINO/Qwen3.6-35B-A3B-int4-ov",
+    "https://github.com/openvinotoolkit/openvino/issues/36270",
+    "https://docs.openvino.ai/2026/model-server/ovms_demos_continuous_batching.html",
+    "https://docs.openvino.ai/nightly/model-server/ovms_demos_continuous_batching_vlm.html",
+    "https://www.intel.com/content/www/us/en/developer/articles/release-notes/openvino/2025-3.html",
+    "https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENVINO.md"
+   ]
+  },
+  {
+   "id": "qwen3.8-flash-next",
+   "name": "Qwen3.8 Flash-Next 125B-A6B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-08",
+   "license": "Qwen Community License 1.0 (home self-hosting OK; MaaS needs a license)",
+   "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+   "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+     "size": 10946618,
+     "sha256": "acc44040f74d0e55fb89c3967056cce5dbda1bcc52e909c3ba6fc72b5e9c0858"
+    },
+    {
+     "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+     "size": 49720539552,
+     "sha256": "45792ae869072d8229384c51c7c73dd959e191505252b41dd71852d9746f5ce4"
+    },
+    {
+     "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+     "size": 32803030176,
+     "sha256": "8c76e79d444b16a663d9c8db54e585ed3b1da13eebd2619c37b0c355da803c82"
+    },
+    {
+     "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+     "size": 28800138432,
+     "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+    }
+   ],
+   "size_bytes": 111334654778,
+   "arch": "qwen4exp",
+   "tokenizer_pre": "qwen35",
+   "block_count": 48,
+   "kv_bytes_per_token": 24576,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 77017907200,
+   "ple_bytes": 28800138240,
+   "active_params_b": 6,
+   "total_params_b": 125,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 128,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "ok",
+   "thinking": "off",
+   "flags": {
+    "ot": [
+     "per_layer_token_embd=CPU"
+    ],
+    "load_mode": "mmap"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "bump past 2026-12-01 for context-checkpoint fixes (#28280)"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "Vulkan only (SYCL oneDNN nondeterminism #33941)"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen4exp",
+    "tokenizer_pre": "qwen35",
+    "capabilities": [
+     "split-gguf",
+     "override-tensor"
+    ]
+   },
+   "ranks": {
+    "llm-cpu-high": 1
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "qwen4exp arch is in the pinned build (MTP head needs open PR #27836). Card: SWE-bench Pro 62.5, SWE-bench Multilingual 81.0, Toolathlon Verified 73.5 (Qwen's own evals). Plus 51B n-gram embedding.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+    "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/LICENSE",
+    "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF",
+    "https://github.com/ggml-org/llama.cpp/pull/27836"
+   ],
+   "variants": [
+    {
+     "quant": "UD-IQ4_XS",
+     "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+     "files": [
+      {
+       "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+       "size": 10946618,
+       "sha256": "93ff23a08e5cd7501f24fa16f5b415d5807d0175e04edd3ed6a7a41b601a4eef"
+      },
+      {
+       "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00004.gguf",
+       "size": 49604491008,
+       "sha256": "13d5dc8b93d039e4cfade5a9af7037f10c97f7ec4e53f75bd2e9ae34aae54aeb"
+      },
+      {
+       "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00004.gguf",
+       "size": 15256783680,
+       "sha256": "f6b9b5934908a2043732269dd740155d0f921d0763a1dcdd3452246311651f87"
+      },
+      {
+       "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00004-of-00004.gguf",
+       "size": 28800138432,
+       "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+      }
+     ],
+     "size_bytes": 93672359738,
+     "expert_bytes": 60384870400,
+     "ple_bytes": 28800138240,
+     "min_vram_gb": 0,
+     "min_ram_gb": 90
+    },
+    {
+     "quant": "UD-Q2_K_XL",
+     "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+     "files": [
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+       "size": 10946618,
+       "sha256": "297e174dc185f2bf3ab1856461059cb8a05aa741bc27edf42461cde87e5420af"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+       "size": 49732486272,
+       "sha256": "a4782511810bb61bd6b3236607a0aad05b1bfa04b90356defd202bb17e7db16d"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00003-of-00004.gguf",
+       "size": 1037181344,
+       "sha256": "4dffc4a1cea7ad484f2d5c711b747840e459b040b636cc8ddaa524d01e60662e"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00004-of-00004.gguf",
+       "size": 28800138432,
+       "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+      }
+     ],
+     "size_bytes": 79580752666,
+     "expert_bytes": 46032486400,
+     "ple_bytes": 28800138240,
+     "min_vram_gb": 0,
+     "min_ram_gb": 77
+    }
+   ]
+  },
+  {
+   "id": "gpt-oss-120b",
+   "name": "gpt-oss 120B",
+   "publisher": "OpenAI",
+   "released": "2025-08-05",
+   "license": "Apache-2.0",
+   "repo": "ggml-org/gpt-oss-120b-GGUF",
+   "revision": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+   "quant": "MXFP4",
+   "files": [
+    {
+     "path": "gpt-oss-120b-MXFP4.gguf",
+     "size": 63387346208,
+     "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d"
+    }
+   ],
+   "size_bytes": 63387346208,
+   "arch": "gpt-oss",
+   "tokenizer_pre": "gpt-4o",
+   "block_count": 36,
+   "kv_bytes_per_token": 36864,
+   "kv_swa_bytes": 23592960,
+   "expert_bytes": 61073326080,
+   "ple_bytes": 0,
+   "active_params_b": 5.1,
+   "total_params_b": 117,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 80,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "fast",
+   "thinking": "always-low",
+   "flags": {
+    "reasoning_effort": "low"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gpt-oss",
+    "tokenizer_pre": "gpt-4o"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 7,
+    "llm-gpu-high:intel": 9,
+    "llm-gpu-high:nvidia": 8,
+    "llm-cpu-high": 2
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Speeds are estimates. eagle3 draft GGUFs exist in the repo.",
+   "sources": [
+    "https://huggingface.co/openai/gpt-oss-120b",
+    "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF",
+    "https://huggingface.co/unsloth/gpt-oss-120b-GGUF",
+    "https://community.frame.work/t/tracking-will-the-ai-max-395-128gb-be-able-to-run-gpt-oss-120b/73280",
+    "https://www.amd.com/en/developer/resources/technical-articles/2026/llama-cpp-on-amd-epyc.html",
+    "https://forum.level1techs.com/t/franken-strix-halo-2x-r9700s-128gb-strix-halo-unified-memory/254736",
+    "https://libreddit.winscloud.net/r/LocalLLaMA/comments/1n1oz10/gptoss120b_running_on_an_amd_7800x3d_cpu_and_a"
+   ]
+  },
+  {
+   "id": "nemotron-3.5-bolt-74b-a9b",
+   "name": "Nemotron 3.5 Bolt 74B-A9B (Q4)",
+   "publisher": "NVIDIA",
+   "released": "2026-10-15",
+   "license": "OpenMDW-1.1",
+   "repo": "unsloth/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF",
+   "revision": "34841e360524d421c564cc3ed247aa04a865473b",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "UD-Q4_K_XL/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q4_K_XL-00001-of-00003.gguf",
+     "size": 7876160,
+     "sha256": "d6f33b5e8a49ea57a0a3ae922dfd0b3033a19429993d3215fc4992f4270aa2df"
+    },
+    {
+     "path": "UD-Q4_K_XL/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q4_K_XL-00002-of-00003.gguf",
+     "size": 49524981280,
+     "sha256": "93c8485db6f9e9d26085acc368ca3b0993a36aa870e8f8b7748c1fbd174c6276"
+    },
+    {
+     "path": "UD-Q4_K_XL/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q4_K_XL-00003-of-00003.gguf",
+     "size": 686620928,
+     "sha256": "f97b7a5443b3f77150a1bf7bac6c00862411ee2f26b7bf57a599fb61dbe867df"
+    }
+   ],
+   "size_bytes": 50219478368,
+   "arch": "nemotron_h_moe",
+   "tokenizer_pre": "tekken",
+   "block_count": 88,
+   "kv_bytes_per_token": 8192,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 42641195008,
+   "ple_bytes": 0,
+   "active_params_b": 9,
+   "total_params_b": 74,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 64,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "nemotron_h_moe",
+    "tokenizer_pre": "tekken",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {
+    "llm-cpu-high": 3
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "nemotron_h_moe is in the pinned build. Vision-language; text-only use is fine.",
+   "sources": [
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16",
+    "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF",
+    "https://openmdw.ai/license/1-1/"
+   ]
+  },
+  {
+   "id": "nemotron-3.5-bolt-74b-a9b-24gb",
+   "name": "Nemotron 3.5 Bolt 74B-A9B 24GB (NVIDIA 2-bit)",
+   "publisher": "NVIDIA",
+   "released": "2026-10-15",
+   "license": "OpenMDW-1.1",
+   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+   "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
+   "quant": "24GB",
+   "files": [
+    {
+     "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+     "size": 22018326528,
+     "sha256": "91d63363e782c8a3d5f4be42816eba8e0d42dd2530bd07a7d0d2dc440599af75"
+    }
+   ],
+   "size_bytes": 22018326528,
+   "arch": "nemotron_h_moe",
+   "tokenizer_pre": "pixtral",
+   "block_count": 88,
+   "kv_bytes_per_token": 8192,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 17052794880,
+   "ple_bytes": 0,
+   "active_params_b": 9,
+   "total_params_b": 74,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 22,
+   "min_ram_gb": 16,
+   "cpu_ok": false,
+   "tools": "great",
+   "speed_cpu": null,
+   "speed_gpu": "fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": "NVIDIA lists Ada and Blackwell; Pascal long-context corruption #32375"
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "32 GB Radeons only (W6800, R9700); unofficial"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "B70 32 GB only; unproven"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "nemotron_h_moe",
+    "tokenizer_pre": "pixtral"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 4,
+    "llm-gpu-high:intel": 6,
+    "llm-gpu-high:nvidia": 2
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "22.02 GB file, 17.05 GB of it experts. On a 24 GB card it does not pass the 90% Fits rule (about 22.1 GiB needed), so it runs as Offload with a few expert layers in system memory. Verify on a real 24 GB card. NVIDIA's 28GB recipe (64K ctx, q8_0 KV) targets 32 GB+ cards; no 24 GB recipe. MCP-Atlas 52.20 vs Qwen3.6 51.20 (NVIDIA-measured).",
+   "sources": [
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16",
+    "https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/",
+    "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF",
+    "https://kingy.ai/?p=938827",
+    "https://github.com/ggml-org/llama.cpp/pull/34121",
+    "https://github.com/ggml-org/llama.cpp/pull/32916",
+    "https://github.com/ggml-org/llama.cpp/issues/33263"
+   ]
+  },
+  {
+   "id": "step-3.7-flash",
+   "name": "Step 3.7 Flash",
+   "publisher": "StepFun",
+   "released": "2026",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Step-3.7-Flash-GGUF",
+   "revision": "8dd62fe8a98f3c8994160d0c521542560b558f37",
+   "quant": "UD-Q4_K_M",
+   "files": [
+    {
+     "path": "UD-Q4_K_M/Step-3.7-Flash-UD-Q4_K_M-00001-of-00004.gguf",
+     "size": 5232064,
+     "sha256": "3ace7518df03a818243c55076e8c5b422961aa3cefe4fa8f120d4456dd2edde7"
+    },
+    {
+     "path": "UD-Q4_K_M/Step-3.7-Flash-UD-Q4_K_M-00002-of-00004.gguf",
+     "size": 49617436032,
+     "sha256": "1ff05ea5a4518c488548219ec944aadec6a1a075140a3f81ae258ec51b755a75"
+    },
+    {
+     "path": "UD-Q4_K_M/Step-3.7-Flash-UD-Q4_K_M-00003-of-00004.gguf",
+     "size": 49659364256,
+     "sha256": "47c1b36d9e6df9fcd6e05873bdaa101a54b85e56bcd775ce0a199453387c339d"
+    },
+    {
+     "path": "UD-Q4_K_M/Step-3.7-Flash-UD-Q4_K_M-00004-of-00004.gguf",
+     "size": 22808394624,
+     "sha256": "1cc54c0a491b63b86ef0ddc631950c2b881ed701de9ffb1903338d3cbf088262"
+    }
+   ],
+   "size_bytes": 122090426976,
+   "arch": "step35",
+   "tokenizer_pre": "deepseek-v3",
+   "block_count": 45,
+   "kv_bytes_per_token": 49152,
+   "kv_swa_bytes": 138412032,
+   "expert_bytes": 114944901120,
+   "ple_bytes": 0,
+   "active_params_b": 11,
+   "total_params_b": 201,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 160,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "ok",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "step35",
+    "tokenizer_pre": "deepseek-v3",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "ClawEval-1.1 67.1 (card). Own tool-call format: test parsing.",
+   "sources": [
+    "https://huggingface.co/stepfun-ai/Step-3.7-Flash",
+    "https://huggingface.co/unsloth/Step-3.7-Flash-GGUF"
+   ],
+   "variants": [
+    {
+     "quant": "UD-IQ4_XS",
+     "repo": "unsloth/Step-3.7-Flash-GGUF",
+     "revision": "8dd62fe8a98f3c8994160d0c521542560b558f37",
+     "files": [
+      {
+       "path": "UD-IQ4_XS/Step-3.7-Flash-UD-IQ4_XS-00001-of-00003.gguf",
+       "size": 5232064,
+       "sha256": "66e3cb3e83d977d286038198fde50c3df95c76813202bbddf68741ed617bdf1f"
+      },
+      {
+       "path": "UD-IQ4_XS/Step-3.7-Flash-UD-IQ4_XS-00002-of-00003.gguf",
+       "size": 49445739520,
+       "sha256": "eb3bf0d78b6654529c5c940d31717a67ba5a93a7fe382eefb387872bd194e8cf"
+      },
+      {
+       "path": "UD-IQ4_XS/Step-3.7-Flash-UD-IQ4_XS-00003-of-00003.gguf",
+       "size": 45885038624,
+       "sha256": "91c8b4b93bf9aeb4c754bf4ca21cb614af67ce3cbc2f2a4e2a84fc75a02986a1"
+      }
+     ],
+     "size_bytes": 95336010208,
+     "expert_bytes": 88190484480,
+     "ple_bytes": 0,
+     "min_vram_gb": 0,
+     "min_ram_gb": 91
+    }
+   ]
+  },
+  {
+   "id": "mimo-v2.5",
+   "name": "MiMo V2.5",
+   "publisher": "Xiaomi",
+   "released": "2026",
+   "license": "MIT",
+   "repo": "unsloth/MiMo-V2.5-GGUF",
+   "revision": "f7aff7868d5f79da58b505f84626d7a807393c37",
+   "quant": "UD-Q4_K_M",
+   "files": [
+    {
+     "path": "UD-Q4_K_M/MiMo-V2.5-UD-Q4_K_M-00001-of-00005.gguf",
+     "size": 5953760,
+     "sha256": "4f5b5d2b1a769c452971f23a3f82c75663076af05e749ef6325a477f72b455cc"
+    },
+    {
+     "path": "UD-Q4_K_M/MiMo-V2.5-UD-Q4_K_M-00002-of-00005.gguf",
+     "size": 49536229344,
+     "sha256": "6ac68ca212686b63948fbbc7a25978bd6d482196a84f3059b266b9f0842a0c7d"
+    },
+    {
+     "path": "UD-Q4_K_M/MiMo-V2.5-UD-Q4_K_M-00003-of-00005.gguf",
+     "size": 49712224288,
+     "sha256": "f855c3f04b08adcd12bcf9d913996c4cb0d0df41b30e48506b5cb3da379ebdf8"
+    },
+    {
+     "path": "UD-Q4_K_M/MiMo-V2.5-UD-Q4_K_M-00004-of-00005.gguf",
+     "size": 49162786976,
+     "sha256": "807b453c4b545770d014d567144ba2060447fb562afd0cd3ddc1b130862ac57d"
+    },
+    {
+     "path": "UD-Q4_K_M/MiMo-V2.5-UD-Q4_K_M-00005-of-00005.gguf",
+     "size": 42499904672,
+     "sha256": "50bbc6729dca14c43529f7ccf38039c5329321117f3f58878a929276474ea3b4"
+    }
+   ],
+   "size_bytes": 190917099040,
+   "arch": "mimo2",
+   "tokenizer_pre": "qwen2",
+   "block_count": 48,
+   "kv_bytes_per_token": 23040,
+   "kv_swa_bytes": 127795200,
+   "expert_bytes": 183509188608,
+   "ple_bytes": 0,
+   "active_params_b": 15,
+   "total_params_b": 310,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 256,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "ok",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "mimo2",
+    "tokenizer_pre": "qwen2",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "mimo2 arch in the pinned build.",
+   "sources": [
+    "https://huggingface.co/XiaomiMiMo/MiMo-V2.5",
+    "https://huggingface.co/unsloth/MiMo-V2.5-GGUF"
+   ],
+   "variants": [
+    {
+     "quant": "UD-IQ4_XS",
+     "repo": "unsloth/MiMo-V2.5-GGUF",
+     "revision": "f7aff7868d5f79da58b505f84626d7a807393c37",
+     "files": [
+      {
+       "path": "UD-IQ4_XS/MiMo-V2.5-UD-IQ4_XS-00001-of-00004.gguf",
+       "size": 5953760,
+       "sha256": "b1894b0d8c11607396bee76eb75f8706656187c3918d22d1a49bc2eb300877b3"
+      },
+      {
+       "path": "UD-IQ4_XS/MiMo-V2.5-UD-IQ4_XS-00002-of-00004.gguf",
+       "size": 49698731680,
+       "sha256": "506cf1857f32262214ce45095e479ea71fb9b80b1679f3fc352d2e14e3d3c52d"
+      },
+      {
+       "path": "UD-IQ4_XS/MiMo-V2.5-UD-IQ4_XS-00003-of-00004.gguf",
+       "size": 49872991392,
+       "sha256": "b12e06a162558926ae86813830f72b8620d31b0078b9ff982c9b5441f78e5bea"
+      },
+      {
+       "path": "UD-IQ4_XS/MiMo-V2.5-UD-IQ4_XS-00004-of-00004.gguf",
+       "size": 49866144160,
+       "sha256": "3a9646928bd7c4a84fa0f4e33a6db22b06366ebe86f17cd4cb51c990cccee97f"
+      }
+     ],
+     "size_bytes": 149443820992,
+     "expert_bytes": 142035910656,
+     "ple_bytes": 0,
+     "min_vram_gb": 0,
+     "min_ram_gb": 142
+    }
+   ]
+  },
+  {
+   "id": "glm-5.3-flash",
+   "name": "GLM-5.3 Flash",
+   "publisher": "Z.ai",
+   "released": "2026",
+   "license": "MIT",
+   "repo": "unsloth/GLM-5.3-Flash-GGUF",
+   "revision": "a38483c8cd5df544f53d70fb281afe97369d5ab6",
+   "quant": "UD-IQ4_XS",
+   "files": [
+    {
+     "path": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00001-of-00005.gguf",
+     "size": 9429984,
+     "sha256": "c2f3b6ab98d3df844f322ea376059202d2eaeedcee1f0eff455345b86a137dbd"
+    },
+    {
+     "path": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00002-of-00005.gguf",
+     "size": 49989334176,
+     "sha256": "7d64cf0395672c4322012841abec502ea7e20518299bb5e3069003f06f9e6de9"
+    },
+    {
+     "path": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00003-of-00005.gguf",
+     "size": 49607025280,
+     "sha256": "7c2c63c9c30f8060428fdf2ac935dbf2ee9ad8f771d62b6ae47a7f7f2c1520e7"
+    },
+    {
+     "path": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00004-of-00005.gguf",
+     "size": 49486530144,
+     "sha256": "06c90f191871317c92dd9d25a353b687aed44c50f3ac6c713e9fe410bc2d26dd"
+    },
+    {
+     "path": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00005-of-00005.gguf",
+     "size": 7729791616,
+     "sha256": "66ebf9ec85e04d3f44af674ae4f694acbc89cc53db75e42f2f4d3646bf321c0d"
+    }
+   ],
+   "size_bytes": 156822111200,
+   "arch": "glm5-next",
+   "tokenizer_pre": "glm4",
+   "block_count": 45,
+   "kv_bytes_per_token": 22528,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 147125698560,
+   "ple_bytes": 0,
+   "active_params_b": 18,
+   "total_params_b": 320,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 192,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "slow",
+   "speed_gpu": "ok",
+   "thinking": "always-low",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "glm5-next",
+    "tokenizer_pre": "glm4",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "glm5-next arch is in the pinned build; MTP PR #27917 open. Use the UD-IQ4_XS/ path, not Shard_Rewrite/.",
+   "sources": [
+    "https://huggingface.co/zai-org/GLM-5.3-Flash",
+    "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF",
+    "https://github.com/ggml-org/llama.cpp/pull/27754",
+    "https://github.com/ggml-org/llama.cpp/pull/27917"
+   ]
+  },
+  {
+   "id": "qwen3-235b-a22b-2507",
+   "name": "Qwen3 235B-A22B Instruct 2507",
+   "publisher": "Alibaba Qwen",
+   "released": "2025-07",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF",
+   "revision": "437d6915c5c512869e4cf8b16b840bbe3fb172bc",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "UD-Q4_K_XL/Qwen3-235B-A22B-Instruct-2507-UD-Q4_K_XL-00001-of-00003.gguf",
+     "size": 49850101376,
+     "sha256": "d1eba29c9bfc59dadacd44a549ce26c5b492492b004a9df32b34c8465cb3ac63"
+    },
+    {
+     "path": "UD-Q4_K_XL/Qwen3-235B-A22B-Instruct-2507-UD-Q4_K_XL-00002-of-00003.gguf",
+     "size": 49842402496,
+     "sha256": "c59e712763b7f8e97ce2f2e1a0c2fb71b0bbac7baf5e4a9f5155895375440369"
+    },
+    {
+     "path": "UD-Q4_K_XL/Qwen3-235B-A22B-Instruct-2507-UD-Q4_K_XL-00003-of-00003.gguf",
+     "size": 34636867520,
+     "sha256": "ce803af9fa77cd2da07d9c6d2c88f784ff96fcfab5967f84c65cb9b67eb4e7c3"
+    }
+   ],
+   "size_bytes": 134329371392,
+   "arch": "qwen3moe",
+   "tokenizer_pre": "qwen2",
+   "block_count": 94,
+   "kv_bytes_per_token": 192512,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 129352335360,
+   "ple_bytes": 0,
+   "active_params_b": 22,
+   "total_params_b": 235,
+   "moe": true,
+   "house": "excellent",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 160,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "slow",
+   "speed_gpu": "ok",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen3moe",
+    "tokenizer_pre": "qwen2",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "Non-thinking; same Qwen tool format as today.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "https://huggingface.co/unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF",
+    "https://bestllmfor.com/best/cpu-server-amd-epyc/",
+    "https://github.com/ggml-org/llama.cpp/discussions/11733"
+   ]
+  },
+  {
+   "id": "minimax-m2.7",
+   "name": "MiniMax M2.7",
+   "publisher": "MiniMax",
+   "released": "2026",
+   "license": "MiniMax M2.7 Non-Commercial License (personal self-hosting allowed)",
+   "repo": "unsloth/MiniMax-M2.7-GGUF",
+   "revision": "d2a05ccf69491b03db0cc40b335aec14bdaf7198",
+   "quant": "UD-IQ4_XS",
+   "files": [
+    {
+     "path": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00001-of-00004.gguf",
+     "size": 8237824,
+     "sha256": "3c8f7a8561f7f6b08e14c71a3b651c7ab29cfb00e732a8b72da0a4d861c57839"
+    },
+    {
+     "path": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00002-of-00004.gguf",
+     "size": 49638761280,
+     "sha256": "484f7cf194ec4d78527b3681cad459109cf3764470d5a01415704fac8383a006"
+    },
+    {
+     "path": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00003-of-00004.gguf",
+     "size": 49598675552,
+     "sha256": "0d8015d0398c7425b68c62e6bea1ba8c6a99c2ebc376b6e1cc2441bc95309197"
+    },
+    {
+     "path": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00004-of-00004.gguf",
+     "size": 9168106656,
+     "sha256": "4b567fec7084d4c9ca4ae7892630125e1b925e87b56d0509ff3bc8f7e49996f9"
+    }
+   ],
+   "size_bytes": 108413781312,
+   "arch": "minimax-m2",
+   "tokenizer_pre": "minimax-m2",
+   "block_count": 62,
+   "kv_bytes_per_token": 253952,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 104148762624,
+   "ple_bytes": 0,
+   "active_params_b": 10,
+   "total_params_b": 229,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 128,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "ok",
+   "speed_gpu": "ok",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "minimax-m2",
+    "tokenizer_pre": "minimax-m2",
+    "capabilities": [
+     "split-gguf"
+    ],
+    "license_accept": true
+   },
+   "ranks": {},
+   "hidden_by_default": true,
+   "verified": false,
+   "legacy": false,
+   "notes": "Keep off the default list; show the license.",
+   "sources": [
+    "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+    "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/blob/main/LICENSE",
+    "https://huggingface.co/unsloth/MiniMax-M2.7-GGUF"
+   ]
+  },
+  {
+   "id": "deepseek-v4.1-flash",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "publisher": "DeepSeek",
+   "released": "2026-12-14",
+   "license": "MIT",
+   "repo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+   "revision": "d84dcdef7b153330554f89c54070152486b12b8f",
+   "quant": "UD-Q2_K_XL",
+   "files": [
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00001-of-00007.gguf",
+     "size": 5782365,
+     "sha256": "e26321148a0e05090dd88e49c97b002ab4eb4f1549430bdbc8f5198eb8dd4af2"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00002-of-00007.gguf",
+     "size": 48556572320,
+     "sha256": "318e9ebce04fa2311b245caf8b9ed8ff5109bb2d391728210e3925e455d1dad5"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00003-of-00007.gguf",
+     "size": 49676109472,
+     "sha256": "d1dc03f318e59c99fe8e914aca71167ed054ff2fcdba9640e108aa55297225d5"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00004-of-00007.gguf",
+     "size": 49739174048,
+     "sha256": "7b39913467f8da6fa0e40c40d06bae14af3473ef0445be823fc0590becc77408"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00005-of-00007.gguf",
+     "size": 49896202912,
+     "sha256": "56f1a7b5dba8d7eb872da03682d05229ee0e3a820c83c713857b21f90f11151a"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00006-of-00007.gguf",
+     "size": 1747692448,
+     "sha256": "fa9f09c83bb866e6a3eb503503cbed295bdc7fd338880090bdb8deac2b6a8b89"
+    },
+    {
+     "path": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00007-of-00007.gguf",
+     "size": 135172021792,
+     "sha256": "375dbff362ece43a40ff6254868857764fc7d6e496b8eab825a55649e674f1ef"
+    }
+   ],
+   "size_bytes": 334793555357,
+   "arch": "deepseek41",
+   "tokenizer_pre": "joyai-llm",
+   "block_count": 40,
+   "kv_bytes_per_token": 81920,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 191138365440,
+   "ple_bytes": 135172021600,
+   "active_params_b": 16,
+   "total_params_b": 552,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 0,
+   "min_ram_gb": 384,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "slow",
+   "speed_gpu": "slow",
+   "thinking": "none",
+   "flags": {
+    "load_mode": "mmap"
+   },
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "deepseek41",
+    "tokenizer_pre": "joyai-llm",
+    "capabilities": [
+     "split-gguf"
+    ]
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": false,
+   "notes": "deepseek41 arch in the pinned build; KV-cache PR #34996 open. Parallel tool calls.",
+   "sources": [
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+    "https://build.nvidia.com/deepseek-ai/deepseek-v4.1-flash/modelcard",
+    "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash",
+    "https://github.com/ggml-org/llama.cpp/pull/34996"
+   ]
+  },
+  {
+   "id": "qwen3.8-27b",
+   "name": "Qwen3.8 27B (dense)",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-08-05",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3.8-27B-GGUF",
+   "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+   "quant": "UD-Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "size": 16564259744,
+     "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+    }
+   ],
+   "size_bytes": 16564259744,
+   "arch": "qwen35",
+   "tokenizer_pre": "qwen35",
+   "block_count": 64,
+   "kv_bytes_per_token": 65536,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 27,
+   "total_params_b": 27,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 16,
+   "min_ram_gb": 24,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "ok",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "Vulkan only (DeltaNet SYCL bug #29167)"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen35",
+    "tokenizer_pre": "qwen35"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 5,
+    "llm-gpu-high:intel": 7,
+    "llm-gpu-high:nvidia": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Dense 27B: only ranked for 18 GB+ cards (slow when half on a 12-16 GB card, 2-4 tok/s on a processor). IFBench 79.5 (card). RTX 4090: 49.8 tok/s, 87.1 with MTP (ComputingForgeeks). Dense: never partially offload.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF",
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "https://forum.level1techs.com/t/llama-cpp-on-a-gtx-1080-ti-vulkan-decoded-faster-than-cuda-on-every-model-tested-and-cuda-ran-near-cpu-speed/262067",
+    "https://forums.developer.nvidia.com/t/mtp-llama-cpp-a-look-at-qwen3-6-27b/370298",
+    "https://github.com/ggml-org/llama.cpp/discussions/21043",
+    "https://community.frame.work/t/qwen3-8-please-share-your-t-s-any-quant/84405",
+    "https://github.com/ggml-org/llama.cpp/pull/27471"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q3_K_XL",
+     "repo": "unsloth/Qwen3.8-27B-GGUF",
+     "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q3_K_XL.gguf",
+       "size": 13146393504,
+       "sha256": "7b20f0679da6f5c6ec7971e241630f44fe1e123e5c99bfea90c433268b355723"
+      }
+     ],
+     "size_bytes": 13146393504,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 16,
+     "min_ram_gb": 24,
+     "for": "16 GB cards"
+    },
+    {
+     "quant": "UD-Q5_K_M",
+     "repo": "unsloth/Qwen3.8-27B-GGUF",
+     "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q5_K_M.gguf",
+       "size": 19870878624,
+       "sha256": "e2771d4c10c6b77141552ea7a21631067271f17baf918f46a3cba78495f92e1e"
+      }
+     ],
+     "size_bytes": 19870878624,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 23,
+     "min_ram_gb": 24,
+     "for": "24-32 GB"
+    }
+   ]
+  },
+  {
+   "id": "qwen3.5-9b",
+   "name": "Qwen3.5 9B",
+   "publisher": "Alibaba Qwen",
+   "released": "2026-02",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3.5-9B-GGUF",
+   "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3.5-9B-Q4_K_M.gguf",
+     "size": 5680522464,
+     "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    }
+   ],
+   "size_bytes": 5680522464,
+   "arch": "qwen35",
+   "tokenizer_pre": "qwen35",
+   "block_count": 32,
+   "kv_bytes_per_token": 32768,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 9,
+   "total_params_b": 9,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 7,
+   "min_ram_gb": 8,
+   "cpu_ok": true,
+   "tools": "great",
+   "speed_cpu": "slow",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen35",
+    "tokenizer_pre": "qwen35"
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 2,
+    "llm-gpu-low:intel": 2,
+    "llm-gpu-low:nvidia": 2
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "BFCL-V4 66.1, TAU2 79.1 (card, thinking on). Speeds are estimates (llmrun.dev estimates 36.2 tok/s on an RX 7600).",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3.5-9B",
+    "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+    "https://huggingface.co/OpenVINO/Qwen3.5-9B-int4-ov",
+    "https://llamaperf.com/gpu/intel-arc-b580-12gb",
+    "https://insiderllm.com/guides/intel-arc-b580-local-llm/",
+    "https://github.com/ggml-org/llama.cpp/discussions/23313",
+    "https://github.com/ggml-org/llama.cpp/discussions/10879",
+    "https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/SYCL.md"
+   ],
+   "variants": [
+    {
+     "quant": "IQ4_XS",
+     "repo": "unsloth/Qwen3.5-9B-GGUF",
+     "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-IQ4_XS.gguf",
+       "size": 5168653536,
+       "sha256": "7e918aeca06c52bcb528ea6b04b4ec957e75ee8c0a73138854c0dfcf371ea429"
+      }
+     ],
+     "size_bytes": 5168653536,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 8,
+     "min_ram_gb": 8,
+     "for": "6 GB cards"
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-12b",
+   "name": "Gemma 4 12B",
+   "publisher": "Google",
+   "released": "2026-05",
+   "license": "Apache-2.0",
+   "repo": "unsloth/gemma-4-12b-it-GGUF",
+   "revision": "fc034cfff751157913579611efad8462ac1be606",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "gemma-4-12b-it-Q4_K_M.gguf",
+     "size": 7121861440,
+     "sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+    }
+   ],
+   "size_bytes": 7121861440,
+   "arch": "gemma4",
+   "tokenizer_pre": null,
+   "block_count": 48,
+   "kv_bytes_per_token": 16384,
+   "kv_swa_bytes": 503316480,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 12,
+   "total_params_b": 12,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 8,
+   "min_ram_gb": 8,
+   "cpu_ok": false,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "thinking": "opt-in",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "gemma4"
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 7,
+    "llm-gpu-low:intel": 4,
+    "llm-gpu-low:nvidia": 8,
+    "llm-gpu-mid:amd": 5,
+    "llm-gpu-mid:intel": 3,
+    "llm-gpu-mid:nvidia": 6
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Tau2 69.0% (Google card). Pascal: prefer the Vulkan image.",
+   "sources": [
+    "https://huggingface.co/google/gemma-4-12B-it",
+    "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF",
+    "https://github.com/castlen3/rx6600-llamacpp-vulkan-guide",
+    "https://huggingface.co/OpenVINO/gemma-4-12B-it-int4-ov",
+    "https://github.com/ggml-org/llama.cpp/discussions/23313",
+    "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "https://forum.level1techs.com/t/llama-cpp-on-a-gtx-1080-ti-vulkan-decoded-faster-than-cuda-on-every-model-tested-and-cuda-ran-near-cpu-speed/262067",
+    "https://llmhardware.io/guides/rtx-4060-ti-16gb-llm-guide"
+   ],
+   "variants": [
+    {
+     "quant": "IQ4_XS",
+     "repo": "unsloth/gemma-4-12b-it-GGUF",
+     "revision": "fc034cfff751157913579611efad8462ac1be606",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-IQ4_XS.gguf",
+       "size": 6375734080,
+       "sha256": "b0037d0e0de0290177045ca214b2a0fb1079d18bde57842b3ca32f5b0cd76774"
+      }
+     ],
+     "size_bytes": 6375734080,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 9,
+     "min_ram_gb": 8,
+     "for": "8 GB cards (tight)"
+    },
+    {
+     "quant": "Q6_K",
+     "repo": "unsloth/gemma-4-12b-it-GGUF",
+     "revision": "fc034cfff751157913579611efad8462ac1be606",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-Q6_K.gguf",
+       "size": 9786022720,
+       "sha256": "6f394336500bb5409bd68c31aa9d75097b5e6104f6cf30c82a09a7b64df41faf"
+      }
+     ],
+     "size_bytes": 9786022720,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 13,
+     "min_ram_gb": 8,
+     "for": "12-16 GB"
+    }
+   ]
+  },
+  {
+   "id": "glm-4.7-flash",
+   "name": "GLM-4.7 Flash",
+   "publisher": "Z.ai",
+   "released": "2026-01",
+   "license": "MIT",
+   "repo": "unsloth/GLM-4.7-Flash-GGUF",
+   "revision": "0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
+   "quant": "UD-Q4_K_XL",
+   "files": [
+    {
+     "path": "GLM-4.7-Flash-UD-Q4_K_XL.gguf",
+     "size": 17520169312,
+     "sha256": "b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f"
+    }
+   ],
+   "size_bytes": 17520169312,
+   "arch": "deepseek2",
+   "tokenizer_pre": "glm4",
+   "block_count": 47,
+   "kv_bytes_per_token": 102272,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 15904800768,
+   "ple_bytes": 0,
+   "active_params_b": 3,
+   "total_params_b": 30,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 32,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": "MLA on Vulkan: weak prefill, decode drops with depth (7900 XTX, #19255)"
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "deepseek2",
+    "tokenizer_pre": "glm4"
+   },
+   "ranks": {
+    "llm-gpu-low:amd": 9,
+    "llm-gpu-low:intel": 9,
+    "llm-gpu-low:nvidia": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "tau2 79.5 with Preserved Thinking on (card); lower with thinking off. English/Chinese.",
+   "sources": [
+    "https://huggingface.co/zai-org/GLM-4.7-Flash",
+    "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF",
+    "https://forum.level1techs.com/t/intel-b70-launch-unboxed-and-tested/247873?page=8"
+   ],
+   "variants": [
+    {
+     "quant": "UD-Q3_K_XL",
+     "repo": "unsloth/GLM-4.7-Flash-GGUF",
+     "revision": "0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
+     "files": [
+      {
+       "path": "GLM-4.7-Flash-UD-Q3_K_XL.gguf",
+       "size": 13782004064,
+       "sha256": "582728c0f6931a1cf734d5a7cf60ec73522fb79811e004cbc12476dd69b033bf"
+      }
+     ],
+     "size_bytes": 13782004064,
+     "expert_bytes": 12178685952,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 15,
+     "for": "24 GB RAM"
+    }
+   ]
+  },
+  {
+   "id": "minicpm5-15b-a2.5b",
+   "name": "MiniCPM5 15B-A2.5B",
+   "publisher": "OpenBMB",
+   "released": "2026-11-18",
+   "license": "Apache-2.0",
+   "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+   "revision": "8af4eab0f09d09d81cfcaaa5b6e6b85be3ee128a",
+   "quant": "IQ4_XS",
+   "files": [
+    {
+     "path": "MiniCPM5-15B-A2.5B-IQ4_XS.gguf",
+     "size": 8630564128,
+     "sha256": "4419482e9db71bd039420acef4249937321e772ab299e8a1e30e30a44b1ed290"
+    }
+   ],
+   "size_bytes": 8630564128,
+   "arch": "minicpm5_moe",
+   "tokenizer_pre": "minicpm5",
+   "block_count": 28,
+   "kv_bytes_per_token": 28672,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 7219445760,
+   "ple_bytes": 0,
+   "active_params_b": 2.5,
+   "total_params_b": 15,
+   "moe": true,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 6,
+   "min_ram_gb": 16,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "needs-update",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "needs-update"
+    }
+   },
+   "requires": {
+    "llama_arch": "minicpm5_moe",
+    "tokenizer_pre": "minicpm5",
+    "llama_build_min": 12847
+   },
+   "ranks": {
+    "llm-gpu-low:intel": 3
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Fits a 12-16 GB Arc whole. No measured Arc number.",
+   "sources": [
+    "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "https://huggingface.co/bartowski/MiniCPM5-15B-A2.5B-GGUF",
+    "https://huggingface.co/OpenVINO/MiniCPM5-15B-A2.5B-int4-ov",
+    "https://github.com/ggml-org/llama.cpp/releases/tag/b12847",
+    "https://github.com/OpenBMB/MiniCPM/blob/main/docs/deployment/minicpm5-15b-a2.5b/llama_cpp.md"
+   ],
+   "variants": [
+    {
+     "quant": "Q4_K_M",
+     "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+     "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+     "files": [
+      {
+       "path": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+       "size": 9115883936,
+       "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523"
+      }
+     ],
+     "size_bytes": 9115883936,
+     "expert_bytes": 8206417920,
+     "ple_bytes": 0,
+     "min_vram_gb": 6,
+     "min_ram_gb": 11
+    }
+   ]
+  },
+  {
+   "id": "ministral-3-14b",
+   "name": "Ministral 3 14B Instruct 2512",
+   "publisher": "Mistral AI",
+   "released": "2025-12-02",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+   "revision": "9b948841b705cc11285ff274b84ba6c885908b19",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+     "size": 8239067840,
+     "sha256": "76ce697c065f2e40f1e8e958118b02cab38e2c10a6015f7d7908036a292dc8c8"
+    }
+   ],
+   "size_bytes": 8239067840,
+   "arch": "mistral3",
+   "tokenizer_pre": "tekken",
+   "block_count": 40,
+   "kv_bytes_per_token": 163840,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 14,
+   "total_params_b": 14,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 10,
+   "min_ram_gb": 8,
+   "cpu_ok": false,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "fast",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "mistral3",
+    "tokenizer_pre": "tekken"
+   },
+   "ranks": {
+    "llm-gpu-mid:amd": 8,
+    "llm-gpu-mid:intel": 5,
+    "llm-gpu-mid:nvidia": 7
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "Non-reasoning instruct: no thinking delay. No BFCL/tau score published.",
+   "sources": [
+    "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512",
+    "https://huggingface.co/unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+    "https://llmhardware.io/guides/rtx-4060-ti-16gb-llm-guide",
+    "https://runaihome.com/blog/intel-arc-b580-local-ai-2026/"
+   ],
+   "variants": [
+    {
+     "quant": "Q6_K",
+     "repo": "unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+     "revision": "9b948841b705cc11285ff274b84ba6c885908b19",
+     "files": [
+      {
+       "path": "Ministral-3-14B-Instruct-2512-Q6_K.gguf",
+       "size": 11088409280,
+       "sha256": "4052c1aa81dee9151efc51ccdc90de584e926bac487b5098f296fb440d990c73"
+      }
+     ],
+     "size_bytes": 11088409280,
+     "expert_bytes": 0,
+     "ple_bytes": 0,
+     "min_vram_gb": 15,
+     "min_ram_gb": 8
+    }
+   ]
+  },
+  {
+   "id": "muse-glimmer-1.5-30b",
+   "name": "Muse Glimmer 1.5 30B (dense)",
+   "publisher": "Meta",
+   "released": "2026-12-10",
+   "license": "Apache-2.0 + Muse Glimmer 1.5 Usage Policy",
+   "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+   "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+   "quant": "INT4-Q4_K",
+   "files": [
+    {
+     "path": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+     "size": 15686273440,
+     "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+    }
+   ],
+   "size_bytes": 15686273440,
+   "arch": "muse-glimmer",
+   "tokenizer_pre": "inkling2",
+   "block_count": 52,
+   "kv_bytes_per_token": 13312,
+   "kv_swa_bytes": 102236160,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 29.6,
+   "total_params_b": 29.6,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 20,
+   "min_ram_gb": 8,
+   "cpu_ok": false,
+   "tools": "good",
+   "speed_cpu": null,
+   "speed_gpu": "ok",
+   "thinking": "always-low",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "test",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "test",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "test",
+     "note": "dense attention: SYCL-safe in #29183, but stay on Vulkan"
+    },
+    "cpu": {
+     "image": "any",
+     "status": "test"
+    }
+   },
+   "requires": {
+    "llama_arch": "muse-glimmer",
+    "tokenizer_pre": "inkling2"
+   },
+   "ranks": {
+    "llm-gpu-high:amd": 6,
+    "llm-gpu-high:intel": 5,
+    "llm-gpu-high:nvidia": 6
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "To test: loads on the pin (muse-glimmer arch is in d3c3e242c); reasoning split (#27475 open). AA Intelligence Index 34 (Meta card). Q4_K is near-lossless, not lossless (Meta: INT4 ~2.0% avg loss). SWA KV PR #35154 open.",
+   "sources": [
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "https://github.com/ggml-org/llama.cpp/pull/35154",
+    "https://github.com/ggml-org/llama.cpp/pull/27475",
+    "https://github.com/ggml-org/llama.cpp/discussions/21043",
+    "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF",
+    "https://github.com/ggml-org/llama.cpp/issues/29183",
+    "https://github.com/ggml-org/llama.cpp/discussions/23313"
+   ]
+  },
+  {
+   "id": "ornith-1.5-122b",
+   "name": "Ornith 1.5 122B-A10B",
+   "publisher": "Ornith AI",
+   "released": "2026-10-16",
+   "license": "MIT",
+   "repo": "unsloth/Ornith-1.5-122B-GGUF",
+   "revision": "745bd742473a6cdddb1c6f78fb9a3b3a9293bd41",
+   "quant": "UD-Q2_K_XL",
+   "files": [
+    {
+     "path": "Ornith-1.5-122B-UD-Q2_K_XL.gguf",
+     "size": 44533952768,
+     "sha256": "93fb32cfb1c31b34df426b4a41d961bdaffcddbbd217d850262136cf3689ba66"
+    }
+   ],
+   "size_bytes": 44533952768,
+   "arch": "qwen35moe",
+   "tokenizer_pre": "qwen35",
+   "block_count": 48,
+   "kv_bytes_per_token": 24576,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 39982202880,
+   "ple_bytes": 0,
+   "active_params_b": 10,
+   "total_params_b": 122,
+   "moe": true,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 8,
+   "min_ram_gb": 48,
+   "cpu_ok": false,
+   "tools": "good",
+   "speed_cpu": null,
+   "speed_gpu": "ok",
+   "thinking": "off",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen35moe",
+    "tokenizer_pre": "qwen35"
+   },
+   "ranks": {
+    "llm-cpu-high": 4
+   },
+   "verified": false,
+   "legacy": false,
+   "notes": "44.53 GB at Q2_K_XL, 39.98 GB experts, 10B active. Moved from the GPU high list (needed a 48 GB card) to the processor high list. Coding-agent model; 'deep answer' only. Toolathlon-Verified 70.8 (card). Keep Whisper off that card.",
+   "sources": [
+    "https://huggingface.co/unsloth/Ornith-1.5-122B-GGUF",
+    "https://huggingface.co/ornith-ai/Ornith-1.5-122B"
+   ]
+  },
+  {
+   "id": "qwen3-8b",
+   "name": "Qwen3 8B",
+   "publisher": "Alibaba Qwen",
+   "released": "2025-04",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3-8B-GGUF",
+   "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3-8B-Q4_K_M.gguf",
+     "size": 5027784512,
+     "sha256": "120307ba529eb2439d6c430d94104dabd578497bc7bfe7e322b5d9933b449bd4"
+    }
+   ],
+   "size_bytes": 5027784512,
+   "arch": "qwen3",
+   "tokenizer_pre": "qwen2",
+   "block_count": 36,
+   "kv_bytes_per_token": 147456,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 8,
+   "total_params_b": 8,
+   "moe": false,
+   "house": "good",
+   "house_tested": false,
+   "min_vram_gb": 7,
+   "min_ram_gb": 8,
+   "cpu_ok": true,
+   "tools": "good",
+   "speed_cpu": "slow",
+   "speed_gpu": "very-fast",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen3",
+    "tokenizer_pre": "qwen2"
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": true,
+   "notes": "Superseded by Qwen3.5 9B.",
+   "sources": [
+    "https://huggingface.co/unsloth/Qwen3-8B-GGUF",
+    "https://huggingface.co/Qwen/Qwen3.5-9B"
+   ]
+  },
+  {
+   "id": "qwen3-4b",
+   "name": "Qwen3 4B",
+   "publisher": "Alibaba Qwen",
+   "released": "2025-04",
+   "license": "Apache-2.0",
+   "repo": "unsloth/Qwen3-4B-GGUF",
+   "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
+   "quant": "Q4_K_M",
+   "files": [
+    {
+     "path": "Qwen3-4B-Q4_K_M.gguf",
+     "size": 2497281312,
+     "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a"
+    }
+   ],
+   "size_bytes": 2497281312,
+   "arch": "qwen3",
+   "tokenizer_pre": "qwen2",
+   "block_count": 36,
+   "kv_bytes_per_token": 147456,
+   "kv_swa_bytes": 0,
+   "expert_bytes": 0,
+   "ple_bytes": 0,
+   "active_params_b": 4,
+   "total_params_b": 4,
+   "moe": false,
+   "house": "ok",
+   "house_tested": false,
+   "min_vram_gb": 4,
+   "min_ram_gb": 3.8,
+   "cpu_ok": true,
+   "tools": "fair",
+   "speed_cpu": "ok",
+   "speed_gpu": "very-fast",
+   "thinking": "none",
+   "flags": {},
+   "backends": {
+    "nvidia": {
+     "image": "cuda",
+     "also": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "amd": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "intel": {
+     "image": "vulkan",
+     "status": "runs",
+     "note": ""
+    },
+    "cpu": {
+     "image": "any",
+     "status": "runs"
+    }
+   },
+   "requires": {
+    "llama_arch": "qwen3",
+    "tokenizer_pre": "qwen2"
+   },
+   "ranks": {},
+   "verified": false,
+   "legacy": true,
+   "notes": "Superseded twice (Qwen3-4B-2507, Qwen3.5-4B).",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "https://huggingface.co/unsloth/Qwen3-4B-GGUF"
+   ]
+  }
+ ]
+}

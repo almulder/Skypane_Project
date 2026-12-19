@@ -1,0 +1,57 @@
+name: "Catalog: check"
+# Checks catalog/models.json (Skypane Voice's model lists) on every pull request and push that changes it, and every
+# week. No secrets: it reads public Hugging Face and GitHub APIs only (the workflow's own read-only token is used for
+# GitHub's rate limit).
+#   rules   the schema and list rules (catalog/check.py rules): types, files as objects, unique ids, TOP 10 numbering,
+#           license and source, pinned revision + sha256 for ranked entries, closed requires/flags, status vs the
+#           pinned engines, CPU speed limits, GPU tier bounds
+#   files   each file at its pinned revision: the Hugging Face tree (path, exact size, LFS sha256) or the GitHub
+#           release asset (size, digest). On a pull request only the entries it changes; weekly all of them, so a
+#           re-uploaded k2-fsa asset is caught before Voice downloads fail.
+# Signing is not done here: Albert signs offline with tools/sign_catalog.py (Skypane Voice repo).
+
+on:
+  pull_request:
+    paths: ["catalog/**"]
+  push:
+    branches: [main]
+    paths: ["catalog/**"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Rules
+        run: python3 catalog/check.py rules catalog/models.json
+
+      - name: Files at their pinned revision
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -eu
+          if [ -n "$BASE" ] && git show "$BASE:catalog/models.json" > /tmp/base.json 2>/dev/null; then
+            python3 catalog/check.py remote catalog/models.json --changed-only /tmp/base.json
+          else
+            python3 catalog/check.py remote catalog/models.json
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Catalog check"
+            echo "After merging, sign and publish on your PC: \`tools\\sign_catalog.py --key <your key> --key-id catalog-2026a\`."
+          } >> "$GITHUB_STEP_SUMMARY"
