@@ -1,0 +1,187 @@
+name: "Speaker firmware: reSpeaker XVF3800"
+
+# Builds formatBCE's reSpeaker XVF3800 firmware (at a formatBCE release tag) with
+# Skypane's factory file Speakers/respeaker-xvf3800/skypane-xvf3800.yaml, so the
+# speakers update from Skypane's own page:
+#   https://almulder.github.io/Skypane_Project/speakers/respeaker-xvf3800/
+# That page has the USB installer (ESP Web Tools + Improv Wi-Fi) and manifest.json.
+#
+# Run it by hand (Actions -> this workflow -> Run workflow):
+#   upstream_ref  formatBCE's release tag to build, like 2026.12.6
+#   build         1 for the first build of that tag; 2, 3, ... for a Skypane-only fix
+#                 (the version becomes 2026.12.6-s2, so speakers see it as an update)
+#   publish       off: build and check only (download the artifact to test)
+#                 on:  also make a GitHub release and update the page, so every
+#                      speaker shows "update available" (installs only on a press)
+#
+# Never change SITE_URL or SUBDIR: speakers follow that address after an update.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "formatBCE release tag to build (like 2026.12.6)"
+        required: true
+      build:
+        description: "Build number of that tag: 1, or 2, 3, ... for a Skypane-only fix"
+        default: "1"
+      publish:
+        description: "Publish: make the release and update the install page and update feed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: speaker-pages
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: formatBCE/Respeaker-ESPHome-integration
+  SITE_URL: https://almulder.github.io/Skypane_Project
+  SUBDIR: speakers/respeaker-xvf3800
+  OUR_YAML: Speakers/respeaker-xvf3800/skypane-xvf3800.yaml
+  TITLE: reSpeaker XVF3800 (Skypane)
+  # Build tools: raise on purpose, so a release is reproducible.
+  ESPHOME_VERSION: "2026.12.1"
+  EWT_GEN_VERSION: "1.6.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REF: ${{ inputs.upstream_ref }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - name: Check the version
+        # The firmware version is formatBCE's tag (build 1) or tag-sN (a Skypane-only rebuild).
+        run: |
+          echo "$REF" | grep -qE '^[0-9]{4}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$' \
+            || { echo "::error::upstream_ref must be a stable release tag like 2026.12.6, not $REF"; exit 1; }
+          echo "$BUILD" | grep -qE '^[1-9][0-9]?$' || { echo "::error::build must be 1-99, not $BUILD"; exit 1; }
+          if [ "$BUILD" = 1 ]; then V="$REF"; else V="$REF-s$BUILD"; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "Firmware version: $V"
+
+      - uses: actions/checkout@v4
+        with:
+          path: ours
+
+      - name: Get formatBCE's firmware at the tag
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: ${{ inputs.upstream_ref }}
+          path: upstream
+
+      - name: Refuse a version that's already published
+        # Already live on the page: refuse. A release without the page (an earlier run stopped) may be redone.
+        if: inputs.publish
+        run: |
+          LIVE=$(curl -fsSL "$SITE_URL/$SUBDIR/manifest.json" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+          if [ "$LIVE" = "$V" ]; then echo "::error::$V is already published. Raise build for a Skypane-only fix."; exit 1; fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the build tools
+        # ewt-gen uses the esphome on PATH, so this pins the ESPHome version.
+        run: pip install uv "esphome==$ESPHOME_VERSION"
+
+      - name: Put our factory file next to formatBCE's
+        run: |
+          cp "ours/$OUR_YAML" upstream/config/skypane-xvf3800.yaml
+          sed -i -E "s/^(  respeaker_lite_ref:).*/\1 $REF/" upstream/config/skypane-xvf3800.yaml
+          grep -qE "^  respeaker_lite_ref: $REF\$" upstream/config/skypane-xvf3800.yaml
+
+      - name: Build the factory and OTA firmware, and the install page
+        working-directory: upstream
+        run: |
+          uvx "ewt-gen@$EWT_GEN_VERSION" config/skypane-xvf3800.yaml \
+            --output ../dist \
+            --title "$TITLE" \
+            --publish-url "$SITE_URL/$SUBDIR" \
+            --fw-version "$V" \
+            --import-url "github://$UPSTREAM/config/common/respeaker-xvf-satellite-base.yaml@$REF" \
+            --release-url "https://github.com/$GITHUB_REPOSITORY/releases/tag/respeaker-xvf3800-$V" \
+            --release-summary "reSpeaker XVF3800 $V (formatBCE firmware $REF, built by Skypane)"
+          ls -la ../dist/
+
+      - name: Check the update source
+        # Speakers follow this URL after an update: a wrong value strands them.
+        run: |
+          F=upstream/config/skypane-xvf3800.factory.yaml
+          WANT="$SITE_URL/$SUBDIR/manifest.json"
+          grep -qxF "    source: $WANT" "$F" || { echo "::error::The update source is not $WANT."; cat "$F"; exit 1; }
+
+      - name: Check the manifest
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          v = os.environ["V"]
+          m = json.loads(pathlib.Path("dist/manifest.json").read_text())
+          assert m["version"] == v, f"manifest version {m['version']} is not {v}"
+          b = m["builds"][0]
+          for part in b["parts"]:
+              assert pathlib.Path("dist", part["path"]).is_file(), part
+          assert "ota" in b, "manifest has no ota entry, so speakers cannot update"
+          assert pathlib.Path("dist", b["ota"]["path"]).is_file(), b["ota"]
+          print(json.dumps(m, indent=2))
+          PY
+
+      - name: Add the source notice
+        # GPLv3: say where the source of this exact build is.
+        run: |
+          cat > dist/SOURCE.md <<EOT
+          reSpeaker XVF3800 firmware $V, built by Skypane from:
+          - formatBCE/Respeaker-ESPHome-integration at tag $REF: https://github.com/$UPSTREAM/tree/$REF (GPLv3 / MIT, see its LICENSE)
+          - Skypane's factory file: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/$OUR_YAML
+          - ESPHome $ESPHOME_VERSION, ewt-gen $EWT_GEN_VERSION
+          The XMOS DSP firmware inside comes from formatBCE's repository at the same tag.
+          EOT
+
+      - name: Keep the build (test it before publishing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: respeaker-xvf3800-${{ env.V }}
+          path: dist/
+
+      - name: Update the install page and the update feed
+        # Only this speaker's folder on the gh-pages branch changes; other speakers keep theirs.
+        if: inputs.publish
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_branch: gh-pages
+          publish_dir: dist
+          destination_dir: ${{ env.SUBDIR }}
+          keep_files: false
+          commit_message: "reSpeaker XVF3800 ${{ env.V }}"
+
+      - name: Make the release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="respeaker-xvf3800-$V"
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$T" dist/*.bin dist/manifest.json dist/SOURCE.md -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$T" dist/*.bin dist/manifest.json dist/SOURCE.md \
+              -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "reSpeaker XVF3800 $V" --notes-file dist/SOURCE.md
+          fi
+
+      - name: Check the page serves the new version
+        # Needs GitHub Pages on (Settings -> Pages -> Deploy from a branch: gh-pages, / root).
+        if: inputs.publish
+        run: |
+          for i in $(seq 1 20); do
+            LIVE=$(curl -fsSL "$SITE_URL/$SUBDIR/manifest.json?run=$GITHUB_RUN_ID-$i" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+            [ "$LIVE" = "$V" ] && { echo "Live: $V"; exit 0; }
+            sleep 30
+          done
+          echo "::warning::$SITE_URL/$SUBDIR/manifest.json doesn't show $V yet. Is GitHub Pages on (branch gh-pages)?"
