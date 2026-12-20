@@ -76,9 +76,9 @@
  "engines": {
   "llama.cpp": {
    "pinned": {
-    "commit": "d3c3e242c16b8cbf51400fad410cd69b22d64f35",
-    "build": 12464,
-    "date": "2026-11-17"
+    "commit": "31b1a611935bdd6c2150229495b7d3f5208eefb1",
+    "build": 13397,
+    "date": "2026-12-17"
    },
    "recommended": {
     "commit": "31b1a611935bdd6c2150229495b7d3f5208eefb1",
@@ -231,19 +231,19 @@
    "backends": {
     "nvidia": {
      "image": "cuda",
-     "status": "needs-update"
+     "status": "test"
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update"
+     "status": "test"
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update"
+     "status": "test"
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -322,19 +322,19 @@
    "backends": {
     "nvidia": {
      "image": "cuda",
-     "status": "needs-update"
+     "status": "test"
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update"
+     "status": "test"
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update"
+     "status": "test"
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -601,7 +601,7 @@
     ]
    },
    "ranks": {
-    "stt-gpu:amd": 7
+    "stt-gpu:amd": 6
    },
    "legacy": false,
    "notes": "No AMD measurement published.",
@@ -758,7 +758,7 @@
    },
    "ranks": {
     "stt-cpu": 6,
-    "stt-gpu:amd": 5
+    "stt-gpu:amd": 4
    },
    "legacy": false,
    "notes": "Kept ranked while the phase 2 spike decides if transcribe.cpp is still needed. Community GGUF (personal account, created 2026-11-04, about 1.3k downloads, ships SHA256SUMS and its conversion scripts); pinned. Corrected per verifier: the multilingual file is vladers', not handy-computer's (English-only, 5.78). IBM card: 5.51 English avg. Do not use the -nc variant.",
@@ -888,8 +888,8 @@
    "requires": {},
    "ranks": {
     "stt-cpu": 10,
-    "stt-gpu:nvidia": 7,
-    "stt-gpu:intel": 8
+    "stt-gpu:nvidia": 6,
+    "stt-gpu:intel": 7
    },
    "legacy": false,
    "notes": "Open ASR avg 6.05 (card). Breaks down when streamed below ~2 s chunks.",
@@ -1119,7 +1119,7 @@
    },
    "ranks": {
     "stt-gpu:nvidia": 3,
-    "stt-gpu:amd": 4,
+    "stt-gpu:amd": 3,
     "stt-gpu:intel": 4
    },
    "legacy": false,
@@ -1174,22 +1174,22 @@
     "nvidia": {
      "image": "cuda",
      "also": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -1200,8 +1200,8 @@
    },
    "ranks": {
     "stt-gpu:nvidia": 4,
-    "stt-gpu:amd": 9,
-    "stt-gpu:intel": 7
+    "stt-gpu:amd": 8,
+    "stt-gpu:intel": 6
    },
    "legacy": false,
    "notes": "Needs llama.cpp b12864+ (#32571, #32697, #33135, last merged 2026-11-30). Open ASR 6.15 (rank 37 overall). About 2x slower than Cohere 2B on the same Vulkan iGPU.",
@@ -1254,22 +1254,22 @@
     "nvidia": {
      "image": "cuda",
      "also": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -1279,8 +1279,8 @@
     ]
    },
    "ranks": {
-    "stt-gpu:nvidia": 8,
-    "stt-gpu:amd": 6,
+    "stt-gpu:nvidia": 7,
+    "stt-gpu:amd": 5,
     "stt-gpu:intel": 5
    },
    "legacy": false,
@@ -1340,23 +1340,23 @@
     "nvidia": {
      "image": "cuda",
      "also": "vulkan",
-     "status": "needs-code",
-     "note": "needs Voice's second llama-server for speech (not built yet)"
+     "status": "test",
+     "note": ""
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-code",
-     "note": "needs Voice's second llama-server for speech (not built yet)"
+     "status": "test",
+     "note": ""
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-code",
-     "note": "needs Voice's second llama-server for speech (not built yet)"
+     "status": "test",
+     "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-code",
-     "note": "needs Voice's second llama-server for speech (not built yet)"
+     "status": "test",
+     "note": ""
     }
    },
    "requires": {
@@ -1364,19 +1364,15 @@
      "second-llama-server"
     ]
    },
-   "ranks": {
-    "stt-gpu:nvidia": 5,
-    "stt-gpu:amd": 3,
-    "stt-gpu:intel": 6
-   },
+   "ranks": {},
    "legacy": false,
    "notes": "Runs on the pinned llama.cpp. Keyword list (device/room names) is prompt-based; check it works through llama-server. IBM recommends Q8_0.",
    "sources": [
     "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
     "https://huggingface.co/ibm-granite/granite-speech-5.0-2b",
     "https://huggingface.co/ibm-granite/granite-speech-5.0-2b-GGUF",
-    "https://github.com/ggml-org/llama.cpp/tree/d3c3e242c/tools/mtmd/models",
-    "https://github.com/ggml-org/llama.cpp/blob/d3c3e242c/tools/server/server.cpp",
+    "https://github.com/ggml-org/llama.cpp/tree/31b1a611/tools/mtmd/models",
+    "https://github.com/ggml-org/llama.cpp/blob/31b1a611/tools/server/server.cpp",
     "https://forum.level1techs.com/t/profiling-and-tuning-llama-cpp-whisper-cpp-vulkan-shaders-on-amd-rdna-2-3-intel-arc-and-apus/261952",
     "https://github.com/ggml-org/llama.cpp/pull/32706"
    ],
@@ -1434,8 +1430,8 @@
    },
    "requires": {},
    "ranks": {
-    "stt-gpu:nvidia": 6,
-    "stt-gpu:amd": 8,
+    "stt-gpu:nvidia": 5,
+    "stt-gpu:amd": 7,
     "stt-gpu:intel": 3
    },
    "legacy": false,
@@ -3475,7 +3471,9 @@
    "speed_cpu": "slow",
    "speed_gpu": "fast",
    "thinking": "cannot-off",
-   "flags": {},
+   "flags": {
+    "reasoning_effort": "none"
+   },
    "backends": {
     "nvidia": {
      "image": "cuda",

@@ -35,7 +35,7 @@ REQUIRE_KEYS = {"llama_build_min", "llama_arch", "tokenizer_pre", "voice_min", "
                 "license_accept"}
 CAPABILITIES = {"split-gguf", "override-tensor", "second-llama-server", "streaming-stt", "canary-config",
                 "sense-voice-config", "whisper-cpu", "parakeet-cli", "onnx-external-data"}
-FLAGS = {"fa": {"on", "off", "auto"}, "reasoning": {"on", "off"}, "reasoning_effort": {"low", "medium", "high"},
+FLAGS = {"fa": {"on", "off", "auto"}, "reasoning": {"on", "off"}, "reasoning_effort": {"none", "low", "medium", "high"},
          "ot": {"per_layer_token_embd=CPU", "exps=CPU"}, "load_mode": {"auto", "mmap"}}
 STATUS = {"runs", "test", "needs-update", "needs-code", "needs-engine"}
 SIDECAR_ONLY = ("moonshine-voice", "openvino", "arcangel", "sherpa-onnx (cuda", "sherpa-onnx-cuda")
