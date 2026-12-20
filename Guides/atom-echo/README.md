@@ -8,7 +8,7 @@ self-hosted voice assistant that runs in one Docker container. You don't need Ho
 Take it one step at a time. Each step says what you should see before you move on. Anything we haven't
 checked on a real device is marked **(unconfirmed)**.
 
-You need **Skypane Voice 0.3.0-dev.91 or newer**. Older versions don't have the guided setup, the
+You need **Skypane Voice 1.0 or newer**. Older test versions may not have the guided setup, the
 "Is this your speaker?" check, or the Atom Echo in the model list.
 
 ---
@@ -17,15 +17,15 @@ You need **Skypane Voice 0.3.0-dev.91 or newer**. Older versions don't have the 
 
 | Speaker | Works with Voice today? | How Voice adds it |
 |---|---|---|
-| **Atom Echo** (the original small cube, also sold as **Atom Voice**) | **Yes** | Without encryption. You tick **Allow without encryption**. |
-| **Atom VoiceS3R** (formerly Atom EchoS3R) | **In the model list from dev.92 (not yet tested end to end).** See [its own guide](../m5stack-atom-voices3r/README.md) | Depends on the firmware you install: see its guide |
-| **Voice Pyramid base** (formerly Echo Pyramid) **with an AtomS3R** on top | **In the model list from dev.92 (untested).** See [its own guide](../m5stack-voice-pyramid/README.md) | See its guide |
+| **Atom Echo** (the original small cube, also sold as **Atom Voice**) | **Supported, not yet tested by us on a real Atom Echo** | Without encryption. You tick **Allow without encryption**. |
+| **Atom VoiceS3R** (formerly Atom EchoS3R) | **In the model list, but not yet tested end to end with Voice.** See [its own guide](../m5stack-atom-voices3r/README.md) | Depends on the firmware you install: see its guide |
+| **Voice Pyramid base** (formerly Echo Pyramid) **with an AtomS3R** on top | **In the model list, but untested with Voice.** See [its own guide](../m5stack-voice-pyramid/README.md) | See its guide |
 
-> **Newer models have their own guides now.** Skypane Voice 0.3.0-dev.92 adds the Atom VoiceS3R and the
-> Voice Pyramid + AtomS3R to its model list. For those, follow
+> **Newer models have their own guides now.** Skypane Voice has the Atom VoiceS3R and the
+> Voice Pyramid + AtomS3R in its model list. For those, follow
 > [M5Stack Atom VoiceS3R](../m5stack-atom-voices3r/README.md) and
-> [M5Stack Voice Pyramid + AtomS3R](../m5stack-voice-pyramid/README.md). Section 10 describes
-> them as they were before dev.92.
+> [M5Stack Voice Pyramid + AtomS3R](../m5stack-voice-pyramid/README.md). Section 10 is older
+> background on them, from before Voice listed them.
 
 Most of this guide covers the **Atom Echo**. The newer models have their own guides (linked above).
 [Section 10](#10-the-newer-models-atom-voices3r-and-voice-pyramid--atoms3r) keeps the older notes about them.
@@ -75,7 +75,7 @@ or [Home Assistant Voice PE](../voice-pe/README.md)).
 - A **computer with Chrome or Edge** for the firmware install. A phone, an iPad, or Safari won't work
   here.
 - Your **2.4 GHz Wi-Fi** name and password. The Atom Echo can't join a 5 GHz-only network.
-- Skypane Voice running and reachable from your network, version 0.3.0-dev.91 or newer, with its
+- Skypane Voice running and reachable from your network, version 1.0 or newer, with its
   **Voice URL** set (`SKYPANE_VOICE_URL`). The speaker fetches its replies from that address. Voice will
   tell you if it's missing.
 - Optional but recommended: a **fixed address** (a DHCP reservation) for the speaker in your router, so it
@@ -129,7 +129,8 @@ The easiest way to start is inside Voice:
 
 1. Open Voice and go to the **Speakers** page.
 2. Scroll down to **Add a speaker**, to the box **Set up a new speaker**.
-3. Under **Which speaker is it?**, press **M5Stack Atom Echo**.
+3. Under **Which speaker is it?**, press **M5Stack Atom Echo** (in **Boards you build into a speaker**). The
+   **Guide ↗** link beside it opens this guide.
 4. Under **Where is your speaker now?**, choose **New, wiped, or set up with something else**.
 5. Voice shows the steps, a yellow note about encryption, and a button **Open the installer ↗**. Press it.
    It opens ESPHome's **Ready-Made Projects** page (<https://esphome.io/projects/>) in a new tab.
@@ -215,8 +216,9 @@ Voice **can't** update an Atom Echo, because it has no encryption. To update it:
 1. Plug it into a computer with the data cable.
 2. Open ESPHome's Ready-Made Projects page (<https://esphome.io/projects/>), choose the Atom Echo,
    **Connect**, and **Install**, as in [section 5](#5-install-the-firmware-usb-one-time).
-3. It should keep its Wi-Fi **(unconfirmed)**. Voice should find it again by itself, as long as its IP
-   address hasn't changed. If it has, remove it on the Speakers page and add it again.
+3. It should keep its Wi-Fi **(unconfirmed)**. Voice should find it again by itself. If its IP address
+   changed, Voice looks for it by its MAC address and shows **Moved to a new address**. If it still shows
+   **offline**, remove it on the Speakers page and add it again.
 
 Update only when something isn't working or a new ESPHome release fixes something you need.
 
@@ -224,15 +226,16 @@ Update only when something isn't working or a new ESPHome release fixes somethin
 
 ## 9. Settings worth knowing
 
-Click the speaker on Voice's **Speakers** page to open its panel. What you see there comes from the speaker
+On Voice's **Speakers** page, press **Settings** on the speaker's row to open its panel. What you see there comes from the speaker
 itself. These are the ones that matter on the Atom Echo:
 
 - **Wake word engine location:** keep it on **On device**. The other choice, **In Home Assistant**, sends
   audio to a server to listen for the wake word. Voice doesn't listen for wake words itself, so in that
   mode the speaker won't work properly: it may react to anything it hears, or not at all. **(unconfirmed:
   which of the two happens.)**
-- **Wake word:** the firmware includes **Okay Nabu**, **Hey Jarvis** and **Hey Mycroft**. Whether Voice
-  shows a choice for it on this speaker is **(unconfirmed)**. The firmware starts with Okay Nabu.
+- **Wake word:** the firmware includes **Okay Nabu**, **Hey Jarvis** and **Hey Mycroft**. If the firmware
+  offers the list, Voice shows a **Wake word** choice; if not, it shows **Listens for** with the word it uses.
+  Which one you see on the Atom Echo is **(unconfirmed)**. The firmware starts with Okay Nabu.
 - **Use listen light:** a soft white light while it's waiting for the wake word. Turn it off for a dark
   bedroom.
 - **Follow-up:** how long Voice keeps listening after an answer, so you can reply without the wake word.
@@ -259,12 +262,12 @@ Those belong to other speakers.
 
 ## 10. The newer models: Atom VoiceS3R and Voice Pyramid + AtomS3R
 
-> Since Skypane Voice 0.3.0-dev.92 these have their own guides:
+> Skypane Voice 1.0 has their own guides:
 > [Atom VoiceS3R](../m5stack-atom-voices3r/README.md) and
 > [Voice Pyramid + AtomS3R](../m5stack-voice-pyramid/README.md). Use those. The notes below are kept for older
 > versions of Voice.
 
-**Before dev.92, these weren't in Voice's model list.** Voice's guided setup doesn't offer them, and nobody has tested
+**Older test versions of Voice didn't list these.** Voice's guided setup doesn't offer them, and nobody has tested
 them with Voice. Everything in this section is **(unconfirmed)**.
 
 What they are:
@@ -335,8 +338,11 @@ If you try one, please open an issue on this repository with what worked, so it 
 **"A speaker with the same MAC address is already added without encryption."**
 - It's already on the Speakers page, maybe under another name or address. Remove the old one first.
 
-**Voice says a different device answers at that address**
-- Your router gave its address to something else. Press **Find new speakers** again and confirm the right
+**Voice says a different device answers at that address** (the **different device** pill)
+- Your router gave its address to something else. Voice looks for the speaker by its MAC address and moves
+  it to its new address by itself if it finds it.
+- **Set up again** isn't for the Atom Echo: it's only for speakers with encryption. If it doesn't come back,
+  remove it and add it again. Press **Find new speakers** again and confirm the right
   speaker. Give it a fixed address in your router so it doesn't happen again.
 
 **It doesn't wake up**
@@ -349,8 +355,9 @@ If you try one, please open an issue on this repository with what worked, so it 
 - Check the Voice URL is set and reachable from the speaker's network.
 
 **It worked, then stopped after a router restart**
-- Its IP address probably changed. Give it a fixed address in your router, then remove and add it again in
-  Voice.
+- Its IP address probably changed. Voice looks for it by its MAC address and shows **Moved to a new
+  address** (or **Found at a new address**) when it finds it. If it stays **offline**, remove it and add it
+  again. Give it a fixed address in your router so it doesn't happen again.
 
 ---
 

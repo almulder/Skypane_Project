@@ -5,18 +5,18 @@ This guide covers Amazon Echo devices converted with [echo-dot-assist](https://g
 [Back to the Guides index](../README.md)
 
 > **Status: should work, but not yet tested with Voice.** You need Skypane Voice
-> **0.3.0-dev.92 or newer**, which adds this model to the speaker list. Nobody has
-> yet run a converted Echo end to end with Voice. That means the private key
-> setup, the voice pipeline, and reply playback are all untested on real
-> hardware. Please report what you find. Three things to know before you start:
+> **1.0 or newer**. Nobody has yet run a converted Echo end to end with Voice.
+> That means the private key setup, the voice pipeline, and reply playback are
+> all untested on real hardware. Please report what you find. Three things to
+> know before you start:
 >
 > - The default port is **26053**, not the usual 6053, so you type
->   `<SPEAKER_IP>:26053` when you add it.
-> - Do **not** tick "Allow without encryption". The Echo sets its clock only
->   from a link made with its own private key. Without a key, timers and the
->   "Next timer" time are wrong.
-> - Voice's automatic "find it again after its IP changes" search does not check
->   port 26053 yet. Give the Echo a fixed IP address in your router.
+>   `<SPEAKER_IP>:26053` when you add it. **Find new speakers** also checks
+>   port 26053.
+> - Voice always adds it with its own private key, never without encryption.
+>   The Echo sets its clock only from a link made with its own private key.
+>   Without a key, timers and the "Next timer" time are wrong.
+> - Giving the Echo a fixed IP address in your router is still a good idea.
 
 ## What it is
 
@@ -86,7 +86,7 @@ be D9N29T, not C78MP8. On a Dot 3 (donut), Fire OS must also be version 6574.1.
   - **Soldering to test pads:** Dot 4, Dot 5, and Echo 4.
 - A 2.4/5 GHz Wi-Fi network that is WPA2 or open. Enterprise Wi-Fi and captive
   portal networks do not work.
-- Skypane Voice 0.3.0-dev.92 or newer.
+- Skypane Voice 1.0 or newer.
 
 **Warning:** the install wipes the Echo and can brick it.
 
@@ -119,8 +119,9 @@ soldering. Follow the project's notes for those models.
 - You can also set up Wi-Fi from a phone with the Home Assistant app over
   Bluetooth (Improv). See the project's "Setting up from a phone" wiki page.
 - Keep only one Wi-Fi profile on the Echo.
-- Give the Echo a fixed IP address in your router. Voice can't find it again on
-  port 26053 if the address changes.
+- Give the Echo a fixed IP address in your router. If the address changes,
+  Voice looks for the Echo at its new address by its MAC address, but a fixed
+  address is more reliable.
 
 ## Reset, and removing it from Home Assistant first
 
@@ -141,25 +142,35 @@ Assistant set the key, and Voice can't get in.
 - **To clear only the key:** run `adb shell rm /data/local/hassmic/state/api_key`,
   then reboot the Echo.
 
+If you reset an Echo that is already added in Voice, it no longer takes its old
+key. When its row on the **Speakers** page shows **different speaker**, press
+**Set up again**. Voice removes the old entry (its old key is deleted) and adds
+the Echo at the same address with a new key. The name and room stay; its
+settings and permissions start fresh. If Set up again doesn't work, remove it
+on the Speakers page and add it again.
+
 Don't add the Echo to both Home Assistant and Voice. Only one of them can hold
 the key.
 
 ## Adding it in Voice
 
-1. Open the **Speakers** page.
+1. Open the **Speakers** page. Under **Add a speaker** > **Converted Echos**,
+   the tile **Echo converted with echo-dot-assist** has a **Guide ↗** link to
+   this page.
 2. Do one of these:
    - Type the address as `<SPEAKER_IP>:26053`. Use a plain IPv4 address,
      because a port other than 6053 needs one.
    - Or put the IP in the address box and `26053` in Advanced > Port.
-   - Or try **Find new speakers**. The Echo advertises itself over mDNS on
-     port 26053, but it may not show up in the list yet (unconfirmed). If it
-     doesn't, type the address.
+   - Or press **Find new speakers**. Voice checks port 26053 on your network
+     and lists an Echo that is waiting for its key. Press **Add** on it. If it
+     doesn't show up (for example, it is on another network or VLAN), type the
+     address.
 3. Press **Test (optional)**. It should say it found the Echo and that it's
    ready for Voice to give it a private key.
 4. Press **Add speaker**. When Voice shows **Is this your speaker?**, check the
    model (for example "Echo Dot 3 (donut)") and press **Yes, add it**.
-5. **Do not** tick **Allow without encryption**. Without a key, the clock never
-   gets set, so timers are wrong and online updates fail.
+5. Voice never adds this Echo without encryption. Without a key, the clock
+   never gets set, so timers are wrong and online updates fail.
 
 Voice gives the Echo its own private key over a protected link. From then on,
 only Voice can connect to it.
@@ -184,15 +195,18 @@ only Voice can connect to it.
 - **"Plaintext connection refused" or a key error:** something else already gave
   the Echo a key, usually Home Assistant. Remove it there or reset it (see
   above), then add it again in Voice.
+- **The row shows "different speaker" after a reset or reinstall:** press
+  **Set up again** on the Speakers page (see the reset section above).
 - **Timers show the wrong time, or updates fail with a certificate error:** the
-  Echo's clock isn't set. Make sure it was added with a key, not with "Allow
-  without encryption". It is unconfirmed whether Voice answers the Echo's time
+  Echo's clock isn't set. Make sure it was added with a key and its row shows
+  **online**. It is unconfirmed whether Voice answers the Echo's time
   request.
 - **It hears you but no reply plays:** the Echo downloads the reply over HTTP.
   It must be able to reach and resolve the address Voice sends. Check your
   network and DNS. This is not yet tested with Voice.
-- **The Echo dropped off after a router restart:** its IP changed. Give it a
-  fixed IP address, then edit the address on the Speakers page.
+- **The Echo dropped off after a router restart:** its IP changed. Voice looks
+  for it at the new address by its MAC address after a couple of minutes. If it
+  doesn't come back, give it a fixed IP address in your router.
 - **Echo Input is silent:** it has no speaker. Plug in a speaker through the
   audio jack or pair a Bluetooth speaker.
 - For anything else, check the Echo's settings page at
@@ -201,8 +215,7 @@ only Voice can connect to it.
 ## Known limits
 
 - Not yet tested end to end with Skypane Voice on a real Echo.
-- The port is 26053. Voice's search for a moved speaker doesn't cover it yet, so
-  use a fixed IP address.
+- The port is 26053, not 6053. Use a fixed IP address to be safe.
 - The install is manual. You need a Linux PC, and some models need the case
   opened and soldering. It can brick the device.
 - Echo Spot 1st gen is not usable yet. Echo Dot 4, Dot 5, and Echo 4 are

@@ -4,7 +4,7 @@ This guide covers the **FutureProofHomes Satellite1.1 Smart Speaker** and the **
 
 [Back to the Guides index](../README.md)
 
-**Status:** Supported from **Skypane Voice 0.3.0-dev.92** (it adds the Satellite1 to the Speakers page list). You use the maker's official firmware, and you don't need a special Skypane build. Nobody has tested it with Voice on a real speaker yet, so see [Known limits](#known-limits).
+**Status:** Supported in **Skypane Voice 1.0 or newer** (the Satellite1 is on the Speakers page list). You use the maker's official firmware, and you don't need a special Skypane build. Nobody has tested it with Voice on a real speaker yet, so see [Known limits](#known-limits).
 
 ---
 
@@ -32,7 +32,7 @@ The Satellite1.1 was backordered and sold out in mid-December 2026. Check the st
 
 ## What you need
 
-- Skypane Voice **0.3.0-dev.92 or newer**.
+- Skypane Voice **1.0 or newer**.
 - A **30 W USB-C PD power supply**. Plug it into the HAT's **CORE/ESP** USB-C port. The **XMOS/SNDCARD** port does not power the amplifier, so the speaker will be quiet or silent if you power it from that port.
 - A **2.4 GHz** Wi-Fi network. The speaker can't use 5 GHz. Ethernet is optional: add the PoE/W5500 module and the speaker finds it on its own.
 - To install or reinstall firmware: a computer with **Chrome or Edge** (not a phone, Safari or Firefox) and a USB-C cable that **carries data**.
@@ -79,6 +79,8 @@ Reset the speaker if it was in Home Assistant, if you need to clear its Wi-Fi, o
 
 After the reset the speaker has no Wi-Fi, and Bluetooth Wi-Fi setup is turned on again.
 
+**Already added in Voice?** A reset (or a reinstall with **Erase**) also clears the key Voice gave it. Once the speaker is back on Wi-Fi at the same address, its row on the **Speakers** page shows **different speaker**. Press **Set up again** there (on the speaker's row, or in the **Find new speakers** list). Voice removes the old entry and adds the speaker again with a new key. Its name and room stay; its settings and permissions start fresh. You can also remove it and add it again ([Step 5](#step-5-add-it-in-skypane-voice)).
+
 ## Step 4: Put it on Wi-Fi
 
 Choose one:
@@ -93,10 +95,11 @@ Give the speaker a fixed IP address (a DHCP reservation) in your router so Voice
 ## Step 5: Add it in Skypane Voice
 
 1. In Voice, open the **Speakers** page.
-2. Under **Set up a new speaker**, pick **Satellite1** where it asks which speaker it is. The steps shown there match this guide.
-3. Click **Find new speakers**. The speaker shows up as `satellite1-XXXXXX`. Click **Add** next to it. If it isn't listed, type its IP address in the form instead (`<SPEAKER_IP>`, port 6053). Your router can show you the address.
-4. Voice connects and asks **"Is this your speaker?"** It shows the model (Satellite1), the name, the address, the MAC and the firmware version. Check that the MAC matches your speaker.
-5. Click **Yes, add it**. Voice gives the speaker its own private key. After that, only Voice can talk to it.
+2. Under **Set up a new speaker**, pick **FutureProofHomes Satellite1** where it asks **Which speaker is it?** A **Guide ↗** link next to it opens this guide.
+3. Under **Where is your speaker now?**, choose **Already on my Wi-Fi**. (Choose **New, wiped, or set up with something else** to get the installer link from [Step 2](#step-2-install-the-firmware-only-if-needed), or **Has the firmware but isn't on Wi-Fi** for [Step 4](#step-4-put-it-on-wi-fi).)
+4. Click **Find new speakers**. The speaker shows up as `satellite1-XXXXXX`. Click **Add** next to it. If it isn't listed, type its IP address in the form instead (`<SPEAKER_IP>`, port 6053). Your router can show you the address.
+5. Voice connects and asks **"Is this your speaker?"** It shows the model (Satellite1), the name, the address, the MAC and the firmware version. Check that the MAC matches your speaker.
+6. Click **Yes, add it**. Voice gives the speaker its own private key. After that, only Voice can talk to it.
 
 **The first connection can be slow.** After a flash or a reset, the speaker holds back audio until its XMOS check finishes. If it has to re-flash the XMOS, that takes minutes. It also waits for its network and a short delay before it accepts a voice connection. If the add seems to hang, wait until the LED ring settles and try again. Don't unplug or restart the speaker while the blue ring is moving.
 
@@ -117,9 +120,10 @@ You will **not** see the "Allow without encryption" box for this speaker. If you
 | No sound, or very quiet | Power it from the HAT's **CORE/ESP** port with a 30 W USB-C PD supply, not from the XMOS/SNDCARD port. |
 | Voice can't find it | Make sure it's on 2.4 GHz Wi-Fi (or Ethernet) on the same network as Voice. Type `<SPEAKER_IP>` by hand. Check that nothing blocks port 6053. |
 | Add hangs or times out right after a flash or reset | The XMOS check or re-flash is still running. Wait until the LED ring stops, then try again. |
-| Voice says the speaker already has a key | It still has Home Assistant's key or another key. Remove it from Home Assistant ([Step 1](#step-1-if-it-was-in-home-assistant-remove-it-there-first)), then reset it ([Step 3](#step-3-reset-to-factory-if-needed)) or reinstall with **Erase**. |
+| Voice says the speaker still has a key from before | It still has Home Assistant's key or another key. Remove it from Home Assistant ([Step 1](#step-1-if-it-was-in-home-assistant-remove-it-there-first)), then reset it ([Step 3](#step-3-reset-to-factory-if-needed)) or reinstall with **Erase**. |
+| Speakers page shows **different speaker** after a reset or reinstall | The speaker no longer has Voice's key. Press **Set up again** on its row (or in **Find new speakers**) to give it a new key. If Voice says it has a key of its own, reset it, wait until it's back on Wi-Fi, then press **Set up again**. See [Step 3](#step-3-reset-to-factory-if-needed). |
 | Voice shows "Allow without encryption" | It's running a custom build with no key settings. Reinstall the official firmware with the web installer. |
-| Voice doesn't recognize the model | Make sure you're on Voice 0.3.0-dev.92 or newer and that the speaker runs FutureProofHomes firmware. The speaker must report `FutureProofHomes.Satellite1`. |
+| Voice doesn't recognize the model | Make sure you're on Voice 1.0 or newer and that the speaker runs FutureProofHomes firmware. The speaker must report `FutureProofHomes.Satellite1`. |
 | No update offered in Voice | Dashboard (adopted) builds have no update feed. Reinstall from the web installer to get updates. |
 | Web installer finds no port | Use a data cable on the CORE/ESP32 port, or use the BOOT-button method in [Step 2](#step-2-install-the-firmware-only-if-needed). |
 | Reset or install fails partway | Separate the Core from the HAT, hold BOOT while plugging in, release after 3 seconds, and re-flash. |

@@ -73,8 +73,8 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
 | `usb_driver_r13-windows.zip` | r13 | 8,682,039 | `360b01d3dfb6c41621a3a64ae570dfac2c9a40cca1b5a1f136ae90d02f5e9e0b` | https://developer.android.com/studio/run/win-usb |
 | `mtk-kpd.kl` (mute key layout) | 2026-11-29 | 211 | `7ffea4dca6322592641331abf0c0b11fa5852fd7564d03cb7ccd944695265708` | Built into our ROM; source copy in [`Speakers/echo-spot-gen1-rook/build/scripts/files/rook/`](../../Speakers/echo-spot-gen1-rook/build/scripts/files/rook/mtk-kpd.kl); also in the Skypane USB setup kit (not published yet) |
 | `SkypaneNoBarsRook.apk` (no-bars overlay) | 1.0 | 8,538 | `93cd9916303b5131bbdde91169339718cbe27f951fe6151dcac66c8cc7f6e275` | Skypane USB setup kit (**not published yet**, so section 10.3 can't be done from this guide alone) |
-| `SkypaneSatellite-0.7.0.apk` (current Satellite) | 0.7.0 (code 23) | 41,581,159 | `01e7b7ae914e9bedaf4f5ada557d4bac19c57f4f9cb48f2427a9876714b7d86d` | Bundled in Skypane Voice; Voice installs it |
-| `SkypaneSatellite-0.6.7.apk` (setup kit copy) | 0.6.7 | 39,898,898 | `ea58d06999a12d0cebae5e4148894c906593125ce276cbe1ba33082b7db75f2b` | Skypane USB setup kit (not published yet); use the 0.7.0 that Voice installs instead |
+| `SkypaneSatellite-0.7.1.apk` (current Satellite) | 0.7.1 (code 24) | 40,911,871 | `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice 1.0; Voice installs it |
+| `SkypaneSatellite-0.6.7.apk` (setup kit copy) | 0.6.7 | 39,898,898 | `ea58d06999a12d0cebae5e4148894c906593125ce276cbe1ba33082b7db75f2b` | Skypane USB setup kit (not published yet); use the 0.7.1 that Voice installs instead |
 | `freekiosk-v2.1.0-beta.4.apk` (used at first; later replaced by Satellite's own panel) | 2.1.0-beta.4 | 31,109,542 | `5bf429d1d6bc1fad49393b7cf3e2bdad18518b6ef7889073108b3a44d0e7f99e` | https://github.com/RushB-fr/freekiosk/releases |
 | Setup kit scripts `1-...` to `5-...ps1`, `SkypaneSetup.psm1` | setup kit main | small | | Skypane USB setup kit (**not published yet**; use 11A) |
 
@@ -340,7 +340,8 @@ signed with your own keys, so it needs Format Data the first time too.
 
 ## 10. Spot-specific tweaks
 
-Order: do 10.1 and 10.3 now; do **10.2 after section 11** (it needs Satellite installed).
+Order: do 10.1 and 10.3 now. 10.2 needs Satellite installed (section 11); Skypane Voice 1.0 or newer does it for you
+when it installs Satellite, so 10.2 is only a fallback.
 
 ### 10.1 Mute key layout
 The mute button reports `KEY_POWER` (scancode 116). Our key layout maps it to **F12**, which Skypane
@@ -374,12 +375,17 @@ adb shell settings put secure accessibility_enabled 1
 (If other accessibility services are already listed, append ours with `:` instead of replacing; script 4
 does that.) Then wait a few seconds, `adb shell sync`, and only then reboot: an immediate reboot once lost
 the setting. Force-stopping Satellite also clears it, and Android can drop it when Satellite is updated
-(Voice re-enables it on Update if it was on) [ECHO-SETTINGS.md, echoshow.py]. Check:
+[ECHO-SETTINGS.md, echoshow.py]. Check:
 `adb shell "dumpsys accessibility | grep -m1 'Bound services'"` should mention the mute service.
 Test with a **real** button press: `input keyevent F12` does not reach the service.
 
-Voice's "Add Echo Show" does **not** run the mute step for rook (only cronos/checkers), so on a Spot run the
-command above yourself [echoshow.py MUTE_CODENAMES].
+**Skypane Voice 1.0 or newer does this for you** on a Spot: when it adds the Spot, and on every Update or
+Reinstall in the Spot's settings (Firmware), it runs a **Mute button** step. It only turns on MuteKeyService
+(keeping any other accessibility services), then checks that Android bound it. No Rooted debugging and no
+restart are needed, because our 20261214 ROM already has the key layout (10.1) [echoshow.py]. If that step
+says it was skipped (for example "Android didn't turn the mute button's service on"), open the Spot's
+settings in Voice > Firmware > **Reinstall**, or run the command above yourself. Older Voice versions did
+not run this step on a Spot.
 
 ### 10.3 No-bars overlay (status and navigation bars removed)
 The round screen cuts off Android's bars, and FreeKiosk's immersive mode left them stuck. Our static overlay
@@ -414,14 +420,23 @@ Two ways. Our Spot was first set up by USB with the setup kit (2026-11-29), late
 1. On the Spot: Developer options > **Wireless debugging** on > **Pair device with pairing code**.
 2. In Skypane Voice: Speakers > Add a speaker > **Echo Show or Echo Spot (LineageOS)**. Type the pairing
    code (6 digits) and IP:port shown on the Spot. Voice pairs, reads the model (`rook` = Echo Spot), and
-   installs Skypane Satellite (bundled 0.7.0 as of Voice dev.89), grants the mic, overlay, settings and
-   no-battery-saving, turns the lock screen off, and optionally sets up the panel (Satellite's built-in
-   Skypane panel, the default since 0.6.0, or FreeKiosk) with your PIN, page, panel id and MQTT
-   [echoshow.py, project notes].
-3. Leave "Turn Wireless debugging off" ticked unless you'll do more adb work.
-4. Then, over USB or `adb connect <SPOT_IP>:<port>`: run the MuteKeyService command (10.2) and push the
-   no-bars overlay (10.3, needs the unpublished setup kit) if you have not already. Voice does neither
-   on a Spot.
+   installs Skypane Satellite (bundled 0.7.1 as of Voice 1.0), grants the mic, overlay, settings and
+   no-battery-saving, turns the lock screen off, turns on the mute button (the **Mute button** step, see
+   10.2), and optionally sets up the panel (Satellite's built-in Skypane panel, the default since 0.6.0, or
+   FreeKiosk) with your PIN, page, panel id and MQTT [echoshow.py, project notes].
+   **New IP address:** our ROM gives the Spot its own MAC address, so your router gives it a new IP address
+   (Voice reminds you of this under the pairing fields). Find the new IP (Wireless debugging shows it, or
+   look in your router) and type that before you pair.
+3. Leave "Turn Wireless debugging off when done" ticked unless you'll do more adb work.
+4. Then, over USB or `adb connect <SPOT_IP>:<port>`: push the no-bars overlay (10.3, needs the unpublished
+   setup kit) if you have not already. Voice does not do that on a Spot. With Voice 1.0 or newer you don't
+   need the MuteKeyService command (10.2) unless the **Mute button** step was skipped.
+
+**Updating Satellite later:** when Voice brings a newer Satellite than the Spot runs, the Spot's row on the
+Speakers page shows **Update**. Turn on **Wireless debugging** on the Spot first, then open its settings in
+Voice > Firmware > **Update** (the button says **Reinstall** when it already has the version that came with
+Voice). A Spot on Satellite 0.7.0 that dropped off and reconnected about every minute is fixed by Voice 1.0
+by itself; Update to 0.7.1 as well [echoshow.py].
 
 ### 11B. By USB with the setup kit (as on 2026-11-29)
 The setup kit is **not published yet**, so use 11A. This is how our Spot was first set up.
@@ -484,7 +499,7 @@ Run over USB (`adb root` first where needed):
 | Bootloop / boots into TWRP after our build | In TWRP **Restore** the backup from section 7 (push it back first: `adb push <BACKUP_DIR>\rook-<SPOT_SERIAL>\twrp /data/media/0/TWRP`), or Format Data + sideload v0.3, or sideload our zip again [rom-rook-install.md]. |
 | Wi-Fi turns itself off a minute after connecting | That was the HAL crash in the 20261212 build; use 20261214 or later. |
 | Second Spot cannot join Wi-Fi (`ASSOC-REJECT status_code=30`) | It is on v0.3 (shared MAC). Move it to our build. Temporary: as root `echo -n <SPOT_WIFI_MAC> > /sys/module/amzn_bcmdhd/parameters/iface_wlan0_mac`, toggle Wi-Fi (lost on reboot). |
-| Mute button does nothing | MuteKeyService off: run 10.2; check the key layout (10.1). |
+| Mute button does nothing | MuteKeyService off: in Voice, the Spot's settings > Firmware > **Reinstall** (Wireless debugging on first), or run 10.2; check the key layout (10.1). |
 | Status/nav bars back after an update | Re-push the overlay (10.3). |
 | FreeKiosk device owner fails | Remove all accounts in Settings > Accounts. Reset FreeKiosk: `adb root`, delete `/data/data/com.freekiosk/{shared_prefs,databases,files}/*`, reboot (`pm clear` is refused for a device owner). |
 | Screen stays on all night after switching panels | Device owner set `stay_on_while_plugged_in=7`; undo with `adb shell settings put global stay_on_while_plugged_in 0` [project notes]. |
@@ -514,7 +529,7 @@ All of these come from the unlock thread; we have not tried this.
 | Mute key layout | in the ROM (`/vendor/usr/keylayout/mtk-kpd.kl`) |
 | MuteKeyService | on (set by adb) |
 | No-bars overlay | `/vendor/overlay/SkypaneNoBarsRook.apk` (unconfirmed still present after the 2026-12-14 clean install) |
-| Skypane Satellite | 0.6.x or 0.7.0 (unconfirmed; Voice bundles 0.7.0 since 2026-12-17) |
+| Skypane Satellite | 0.6.x or 0.7.0 (unconfirmed; Voice bundled 0.7.0 from 2026-12-17, and Voice 1.0 bundles 0.7.1) |
 | Panel | Satellite's built-in panel or FreeKiosk 2.1.0-beta.4 (unconfirmed which) |
 
 A Spot still on v0.3 has the shared MAC; move it to our build (8B).

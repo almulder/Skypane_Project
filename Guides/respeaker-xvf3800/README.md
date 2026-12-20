@@ -8,8 +8,8 @@ self-hosted voice assistant that runs in one Docker container. You don't need Ho
 Go through the steps in order. Each one says what you should see when it worked.
 
 > **Version needed:** the Speakers page features in this guide (Set up a new speaker, Find new speakers,
-> "Is this your speaker?", firmware updates and the reSpeaker settings) need **Skypane Voice 0.3.0-dev.91 or
-> newer**.
+> "Is this your speaker?", Set up again, firmware updates and the reSpeaker settings) need **Skypane Voice 1.0
+> or newer**.
 
 ---
 
@@ -59,7 +59,7 @@ The reSpeaker XVF3800 comes in two versions:
   (step 4), try another cable.
 - **A power supply** for the speaker's everyday use: any good USB power adapter with a USB-C cable.
 - **Your 2.4 GHz Wi-Fi name and password.** The ESP32-S3 can't use 5 GHz Wi-Fi.
-- **Skypane Voice 0.3.0-dev.91 or newer**, running on a machine on the **same network** as the speaker.
+- **Skypane Voice 1.0 or newer**, running on a machine on the **same network** as the speaker.
 
 Throughout this guide, `<VOICE_ADDRESS>` means the address you open Skypane Voice at (for example
 `http://<VOICE_IP>:8770`), and `<SPEAKER_IP>` means the speaker's IP address on your network.
@@ -256,6 +256,11 @@ To cancel, let go before the second sound. You hear a cancel sound and nothing i
 
 After a reset, put it back on Wi-Fi (section 5) and add it in Voice again (section 6).
 
+**Reset it without removing it from Voice first?** (Or installed the firmware again, section 4.) Then its row
+in **Speakers** shows **different speaker**, and **Find new speakers** lists it as **different or reset**. Put it
+back on Wi-Fi first, then press **Set up again** (on its row or in the list). Voice removes the old entry and adds
+the speaker with a new key. Its name and room stay, but its settings and permissions start fresh.
+
 ---
 
 ## 9. Firmware updates
@@ -296,6 +301,12 @@ jack). Still nothing? Hold the XIAO's **BOOT** button while you plug it in. Use 
 from before"**.
 It still has a key from another system. Delete it there (section 3), factory reset it (section 8), wait until
 it's back on Wi-Fi, then search or press **Test** again.
+
+**Its row says "different speaker" ("A different or reset speaker answers at this address").**
+The speaker was reset or got new firmware while it was still in Voice, or another device now has its address.
+If it's your reSpeaker, press **Set up again** (section 8). If Voice says the speaker "has a key of its own",
+it still has a key from another system: reset it (section 8), wait until it's back on Wi-Fi, then press **Set up
+again**. If it's a different device, press **Remove** and add your reSpeaker again (section 6).
 
 **Voice says "The speaker turned Voice away."**
 If you reset it a while ago, its setup window may have closed. Unplug it for a few seconds, plug it back in,

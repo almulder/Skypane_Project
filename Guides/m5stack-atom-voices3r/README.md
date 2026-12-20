@@ -9,13 +9,14 @@ in one Docker container. You don't need Home Assistant.
 Take it one step at a time. Each step says what you should see before you move on. Anything we haven't
 checked on a real device is marked **(unconfirmed)**.
 
-You need **Skypane Voice 0.3.0-dev.92 or newer**. That version adds the Atom VoiceS3R to Voice's speaker list.
+You need **Skypane Voice 1.0 or newer**. Voice lists the Atom VoiceS3R on its Speakers page, with a **Guide ↗**
+link back to this page.
 
 ---
 
 ## Status: read this first
 
-Skypane Voice 0.3.0-dev.92 lists the Atom VoiceS3R, but it has not been tested end to end on a real unit
+Skypane Voice 1.0 lists the Atom VoiceS3R, but it has not been tested end to end on a real unit
 yet **(unconfirmed)**. How Voice adds it, and how safe the connection is, depends on the firmware you put on it:
 
 | Firmware | Encryption | How Voice adds it |
@@ -75,7 +76,7 @@ Make sure you buy the **Atom VoiceS3R / Atom EchoS3R (C126)**. The original **At
 - A computer with **Google Chrome or Microsoft Edge** (the web flasher needs Web Serial, which Firefox and
   Safari don't have).
 - Your **2.4 GHz Wi-Fi** name and password. The ESP32-S3 can't join 5 GHz-only networks.
-- Skypane Voice **0.3.0-dev.92 or newer**, running and reachable from your computer.
+- Skypane Voice **1.0 or newer**, running and reachable from your computer.
 - Optional, but recommended: a way to give the speaker a **fixed IP address** in your router (a "DHCP
   reservation"). Voice talks to speakers by IP address.
 - Only for [section 4B](#4b-safer-way-build-the-encrypted-firmware-yourself): a computer with **Docker** (or
@@ -203,6 +204,12 @@ reflash it (section 4) or factory reset it (below). Voice can't read a key that 
 - **Hold the button for at least 10 seconds.** This runs the firmware's factory reset: it erases the saved
   Wi-Fi details and any saved encryption key. Afterwards, set up Wi-Fi again (section 5) and add it to Voice
   again (section 7).
+- **Encrypted build that was already in Voice:** after a factory reset or a reflash at the same IP address,
+  its row on the **Speakers** page shows **different speaker**. Press **Set up again** (on that row, or in the
+  **Find new speakers** list) within 15 minutes of the speaker powering on. Voice removes the old entry and
+  adds the speaker again with a new key. The name and room stay; its settings and permissions start fresh.
+  **Set up again** is only for the encrypted build: with the no-encryption firmware, remove the speaker in
+  Voice and add it again.
 - A **short press** of the button stops a ringing timer.
 - **Unplugging and plugging it back in** does not erase anything. On the encrypted build it reopens the
   15-minute key window (only useful before Voice has given it a key).
@@ -214,7 +221,10 @@ If the speaker won't boot properly, reflash it over USB (section 4). That always
 ## 7. Add it in Skypane Voice
 
 1. Open Skypane Voice and go to the **Speakers** page.
-2. Press **Find new speakers**. Voice looks for ESPHome speakers on your network.
+2. Press **Find new speakers**. Voice looks for ESPHome speakers on your network (this can take up to about a
+   minute). In the list it shows, press **Add without encryption** for the no-encryption firmware, or **Add**
+   for the encrypted build. If it shows an **unplug, replug** note instead, the encrypted build's 15-minute
+   window has closed: unplug the speaker, plug it back in, and search again.
    - If it isn't found, type `<SPEAKER_IP>` in the address box instead (the IP address, not a name like
      `atom-voices3r-xxxxxx.local`). Leave the port empty (it uses the normal **6053**).
 3. Voice shows **Is this your speaker?** with what the speaker reports about itself. Check that it is your
@@ -246,8 +256,10 @@ fixed key written into the YAML (`api: encryption: key:`), which this guide does
   - if you build the firmware yourself (section 4B), update it over the network with ESPHome
     (`esphome run ... --device <SPEAKER_IP>`). On the encrypted build, ESPHome then needs the key Voice gave
     the speaker, which Voice doesn't show, so **reflashing over USB is simpler (unconfirmed)**.
-- After a reflash with the encrypted build, the speaker may need its key again. If Voice can't reach it,
-  remove it from Voice, power-cycle the speaker, and add it again within 15 minutes.
+- After a reflash with the encrypted build, the speaker may need its key again. If its row shows
+  **different speaker**, power-cycle the speaker and press **Set up again** within 15 minutes (see
+  [section 6](#factory-reset)). Or remove it from Voice, power-cycle the speaker, and add it again within
+  15 minutes.
 - When M5Stack publishes a release with an encrypted Atom VoiceS3R file, you can switch from section 4B to
   that file.
 
@@ -262,6 +274,7 @@ fixed key written into the YAML (`api: encryption: key:`), which this guide does
 | The M5Stack docs YAML link gives "not found" | The folder was renamed to `examples/voice-assistant/` (dash). Use section 4B or the prebuilt file instead. |
 | Speaker isn't found by **Find new speakers** | Type its IP address instead. Make sure Voice and the speaker are on the same network and that nothing blocks port 6053. |
 | Encrypted build: Voice can't connect, or the speaker drops the connection right away | The 15-minute window has probably closed. Unplug the speaker for 5 seconds, plug it back in, and press **Find new speakers** again right away. |
+| The speaker's row shows **different speaker** after a reset or reflash (encrypted build) | Unplug it for 5 seconds, plug it back in, and press **Set up again** within 15 minutes. If Voice says the speaker has a key of its own, factory reset it first. |
 | Voice says the speaker needs a key | The speaker already has a key from somewhere else (for example Home Assistant). Factory reset it (hold the button 10 seconds) or reflash it, then add it again. |
 | Voice asks you to tick **Allow without encryption** but you expected encryption | The speaker is running a prebuilt file without encryption. Flash your own build (section 4B) if you want encryption. |
 | It hears you poorly | Move it closer to where you talk, away from fans and TVs. This is a small, single-module speaker. |

@@ -27,6 +27,7 @@ guide first.
 - [Echo Show 5 (1st gen, 2019, "checkers")](echo-show5-gen1-checkers/README.md)
 - [Echo Show 5 (2nd gen, 2021, "cronos")](echo-show5-gen2-cronos/README.md)
 - [Echo Show 8 (1st gen, 2019, "crown")](echo-show8-gen1-crown/README.md)
+- [Echo Show 8 (2nd gen, 2021, "athena")](echo-show8-gen2-athena/README.md) (untested by us)
 - [Echo Spot (1st gen, 2017, "rook")](echo-spot-gen1-rook/README.md)
 
 Skypane does not host unlock tools or exploit files. The Echo guides link to the original public pages for

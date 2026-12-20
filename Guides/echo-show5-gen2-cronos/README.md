@@ -54,7 +54,7 @@ We do not host the unlock kit or the ROM. Download them from their original page
 | `lineage-18.1-20261101-UNOFFICIAL-cronos.zip` | LineageOS 18.1 (Android 11), tag **`lineage-18.1-cronos-v0.6`**, published 2026-11-01 | 485,219,984 | `45f5464ca6ec8b518a66d916de87d8865b73f03c77a487d21155cadcdfe9fa22` | https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-cronos-v0.6 (size and hash from the release page) |
 | cronos unlock kit (amonet for cronos, includes TWRP) | exact file name and version **(unconfirmed)** | | | First post of the XDA cronos unlock thread **4772596** (XDA login needed), see section 13 |
 | `gpio-privacy-button.kl` | `key 116 F12` | 600 | `729d4c12b9b3ce7a57c245c0279a73a825fbf3eac736dbbb06ffb118c5f35bca` | Skypane USB setup kit `files\` (kit not published yet). Not needed for the Wi-Fi path: Voice writes the same line itself. The key mapping it holds is the single line `key 116 F12`, so you can create the file by hand if you need to |
-| Skypane Satellite APK | 0.7.0 is what Skypane Voice dev.89 installs; 0.5.6 and 0.6.0 were the versions installed on our Show earlier | 0.7.0: 41,581,159 | 0.7.0: `01e7b7ae914e9bedaf4f5ada557d4bac19c57f4f9cb48f2427a9876714b7d86d` | Bundled in Skypane Voice; Voice installs it for you (section 8) |
+| Skypane Satellite APK (`SkypaneSatellite-0.7.1.apk`) | 0.7.1 is what Skypane Voice 1.0 installs; 0.5.6, 0.6.0 and 0.7.0 were the versions installed on our Show earlier | 0.7.1: 40,911,871 | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it for you (section 8) |
 | FreeKiosk APK (only if you choose FreeKiosk over the built-in panel) | 2.1.0 (Voice) | 31,109,562 | `fd576edb1a19f87e8b5378e8452669cc3312aa07ec8cb0996cd8b9623ad83112` | https://github.com/RushB-fr/freekiosk/releases |
 
 **Which ROM build we tested:** our Show reported LineageOS `18.1-20261101-UNOFFICIAL-cronos`, build type `userdebug`. The only amazon-oss cronos release with that file name is **v0.6** (2026-11-01; v0.5 was 2026-10-14), so it runs **v0.6**. The sha256 above is the published one, not one taken from our own download.
@@ -168,24 +168,25 @@ Note: `2-Install-LineageOS.ps1` in the USB setup kit does **not** know cronos (i
 
 ## 8. Add it in Skypane Voice
 
-The USB setup scripts 3 and 5 refuse a cronos (`Assert-SupportedEcho` allows only crown, checkers, rook). The cronos path is **Voice's "Echo Show or Echo Spot (LineageOS)"** Wi-Fi setup (Voice dev.59+, cronos tested in dev.61/62). This is how our Show was added on 2026-12-08.
+The USB setup scripts 3 and 5 refuse a cronos (`Assert-SupportedEcho` allows only crown, checkers, rook). The cronos path is **Voice's "Echo Show or Echo Spot (LineageOS)"** Wi-Fi setup (Voice dev.59+, cronos tested in dev.61/62; use **Skypane Voice 1.0 or newer**, which installs Satellite 0.7.1). This is how our Show was added on 2026-12-08.
 
 1. On the Show: Developer options > **Wireless debugging** on and **Rooted debugging** on. Open **Pair device with pairing code**; leave that screen open.
-2. In Voice `<VOICE_URL>`: **Speakers > Add a speaker**, section **Echo Show or Echo Spot**. Type the pairing address (`<SHOW5G2_IP>:<pair port>`) and the 6-digit code. Voice finds the connect port by scanning the Show's IP (ports 32768-60999); if not, type the **IP address & Port** from the top of the Wireless debugging screen.
+2. In Voice `<VOICE_URL>`: **Speakers > Add a speaker**, group **Converted Echos**, tile **Echo Show or Echo Spot (LineageOS)** (a **Show 5 (2nd gen) guide ↗** link to this page sits beside it). Type the pairing address from the pairing screen (`<SHOW5G2_IP>:<pair port>`) in **IP address & Port** and the 6-digit code in **Wi-Fi pairing code**, then press **Pair**. **Connect address** is optional: Voice finds the connect port by scanning the Show's IP (ports 32768-60999); if it can't, type the IP address & Port from the top of the Wireless debugging screen there.
 3. Voice checks the model: `cronos` shows as **"Echo Show 5 (2nd gen)"**.
 4. Pick the **Panel app on this Show**: built-in Skypane panel (Satellite 0.6.0+, the default), FreeKiosk, or none. For FreeKiosk, Voice asks for the kiosk PIN, Skypane page, panel id and MQTT login (kept encrypted in Voice).
-5. Leave **Turn Wireless debugging off** ticked (default).
-6. Install. Voice runs these steps in order:
+5. Leave **Turn Wireless debugging off when done** ticked (default).
+6. Press **Install Skypane Satellite**. Voice runs these steps in order:
    1. `ava`: disables the old `com.example.ava` app if present.
-   2. `install`: `adb install -r` Skypane Satellite (dev.89 bundles 0.7.0).
+   2. `install`: `adb install -r` Skypane Satellite (Voice 1.0 bundles 0.7.1).
    3. `grants`: `pm grant com.skypane.satellite android.permission.RECORD_AUDIO`, `appops set ... SYSTEM_ALERT_WINDOW allow`, `appops set ... WRITE_SETTINGS allow`, `dumpsys deviceidle whitelist +com.skypane.satellite`, `locksettings set-disabled true`.
    4. `start`: starts Satellite, waits until it listens on **6056** (`:17A8` in `/proc/net/tcp`).
-   5. `speaker`: adds it as a speaker without encryption (pairing counts as the OK).
+   5. `speaker`: adds it to your speakers. Satellite 0.7.0 and newer get their own encryption key here.
    6. `freekiosk` / `panel`: the chosen panel app, device owner.
    7. **`mutekey`** (cronos and checkers only, last; section 9).
    8. `off`: Wireless debugging off (`adb_wifi_enabled 0`), or "The restart turns it off" when `mutekey` restarts the Show.
 7. If Voice says **Rooted debugging** is off: turn it on, then Voice > the Show > **Firmware > Reinstall**.
-8. Later updates: Voice > Speakers > the Show > **Firmware > Update / Reinstall**. Wireless debugging is off after the restart, so turn it on again on the Show first.
+8. Later updates: Voice > Speakers > the Show > **Settings > Firmware**, row **Skypane Satellite**. The button says **Update** when the Show runs an older Satellite than the one that came with Voice (the Speakers row then also shows an **Update** pill), and **Reinstall** when it is already current. Wireless debugging is off after the restart, so turn it on again on the Show first (no new code needed: the Show is already paired), and also turn on Rooted debugging so the mute step can run again.
+9. **Coming from Satellite 0.7.0:** with 0.7.0 every Show dropped and reconnected about once a minute. Voice 1.0 fixes that by itself, with nothing to do on the Show. Press **Update** anyway to get 0.7.1, which comes with Voice 1.0. If an older Satellite without encryption is updated to 0.7.x and Voice then shows a **Use encryption** button, press it to give the Show its key.
 
 ---
 
@@ -284,6 +285,8 @@ A wrong key file can't boot-loop the Show; Android falls back to `Generic.kl`.
 - **`adb root` over Wireless debugging**: adbd jumps to a new port and the session is lost. Use USB, or let Voice do it (it rescans).
 - **Screen turns off on mute again**: the key file is missing or a system one now wins. Run Voice > Reinstall with Rooted debugging on, or 9B.
 - **Satellite update and mute service**: Android can drop the accessibility service when the app updates; Voice's Update puts it back.
+- **The Show keeps dropping off and coming back**: on Satellite 0.7.0 with an older Voice this happened about once a minute; Voice 1.0 fixes it (section 8, step 9). Voice 1.0 also writes a line to its log, "dropped N times in 10 minutes; check its Wi-Fi", when a speaker's link drops more than 3 times in 10 minutes: then check the Show's Wi-Fi signal.
+- **"different speaker" on the Show's row**: a reinstalled Satellite (or another device) answers at this address with a key of its own. Voice shows no **Set up again** button for a Show or Spot: remove this speaker, then add the Show again with the **Echo Show or Echo Spot (LineageOS)** tile (section 8).
 
 ### 12.2 Stuck at the LineageOS logo
 Wait 10 minutes. Then TWRP, wipe Data, System and Cache again and sideload again (section 6).

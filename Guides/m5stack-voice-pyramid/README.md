@@ -7,8 +7,8 @@ Assistant.
 
 [Back to the Guides index](../README.md)
 
-You need **Skypane Voice 0.3.0-dev.92 or newer**. That's the first version with this speaker in its model
-list.
+You need **Skypane Voice 1.0 or newer**. On the **Speakers** page, the **Guide ↗** link next to this
+speaker's tile opens this guide.
 
 > **Status: in Voice's model list, but not yet tested on a real device.** Voice knows this model and can
 > add it, but nobody has tried it with Voice end to end yet. Anything we haven't checked is marked
@@ -94,7 +94,7 @@ Mouser or Switch Science) may also have them. Check that the product code matche
 - A **computer with Chrome or Edge** for the firmware install. A phone, an iPad, or Safari won't work for
   this step.
 - Your **2.4 GHz Wi-Fi** name and password. ESP32 speakers can't join a 5 GHz-only network.
-- Skypane Voice 0.3.0-dev.92 or newer, running and reachable from your network, with its **Voice URL** set
+- Skypane Voice 1.0 or newer, running and reachable from your network, with its **Voice URL** set
   (`SKYPANE_VOICE_URL`). The speaker fetches its replies from that address. Voice tells you if it's
   missing.
 - Optional but recommended: a **fixed address** (a DHCP reservation) for the speaker in your router, so it
@@ -127,6 +127,13 @@ reinstall is the surest way to clean it.
   seconds**, then let go. The speaker forgets its Wi-Fi and settings and restarts.
 - A **short** press does something else: it stops a ringing timer. Don't confuse the two.
 - A firmware reinstall by USB ([section 5](#5-install-the-firmware)) also gives you a clean speaker.
+
+If the speaker is already added in Voice with **your own keyless build**, a reset or reinstall wipes the key
+Voice gave it. Its row on the **Speakers** page then shows **different speaker**. Put it back on Wi-Fi, and
+within 15 minutes of it starting, press **Set up again** (on its row on the Speakers page, or in the **Find new speakers** list). Voice removes
+the old entry and adds the speaker again with a new key. Its name and room stay; its settings and
+permissions start fresh. With the **ready-made firmware** (no encryption), there's no Set up again: remove
+it on the Speakers page and add it again.
 
 ---
 
@@ -205,8 +212,9 @@ Use whichever is easiest. All of them work with both firmware choices.
   a phone, and a setup page opens (or browse to `http://192.168.4.1`) where you pick your network
   **(unconfirmed: the hotspot name and address)**.
 
-In Voice, the **Speakers** page also walks you through this: under **Set up a new speaker**, pick **M5Stack
-AtomS3R + Voice Pyramid**, then answer **Where is your speaker now?**
+In Voice, the **Speakers** page also has short steps for this: under **Set up a new speaker**, pick **M5Stack
+Voice Pyramid** (under **Ready-made speakers**). It shows the steps and the buttons **Open M5's Voice Pyramid
+page ↗**, **Open ESPHome Web ↗**, **Full guide ↗** and **Find new speakers**.
 
 When it's on Wi-Fi, your router's device list shows it as `atoms3r-voice-pyramid-xxxxxx` (the last six
 characters are from its MAC address).
@@ -215,8 +223,8 @@ characters are from its MAC address).
 
 ## 7. Add it in Voice
 
-1. On the **Speakers** page, press **Find new speakers**. Voice searches your network. This takes a few
-   seconds. You can only search again after a short wait.
+1. On the **Speakers** page, press **Find new speakers**. Voice searches your network. This can take up to
+   about a minute. You can only search again after a short wait.
 2. The speaker shows in the list as `atoms3r-voice-pyramid-xxxxxx` (or **AtomS3R Voice Pyramid Voice
    Assistant**):
    - With the **ready-made firmware** (no encryption), it shows a warning and an **Add without encryption**
@@ -225,7 +233,7 @@ characters are from its MAC address).
    - Not in the list? Type its IP address as **Speaker's address** in the form (for example
      `<SPEAKER_IP>`, the IP address, not a name like `speaker.local`), then press **Test (optional)**.
 3. Voice fills in the form and opens **Is this your speaker?**. Check what it shows:
-   - **Model:** M5Stack AtomS3R + Voice Pyramid
+   - **Model:** M5Stack Voice Pyramid
    - **Name:** `atoms3r-voice-pyramid-xxxxxx`
    - **Address**, **MAC** and **Firmware**
 
@@ -237,6 +245,8 @@ characters are from its MAC address).
 6. Press **Yes, add it** (or **Add speaker**).
    - With the keyless build, Voice now gives the speaker its own private key. Add it right after setting it
      up: until it has its key, any device on your network could pretend to be it.
+   - It accepts a key from Voice only for **15 minutes** after it starts. If it's been longer, unplug it, plug
+     it back in, and add it right away.
 
 You need to be signed in on the Voice page with the Voice owner account to add a speaker without encryption.
 
@@ -263,7 +273,8 @@ Voice has no update feed for this speaker, so it won't offer firmware updates fo
 - **Your own build:** pull the newest M5Stack configuration (`git pull` in your clone), check the ESPHome
   version it needs, and build and install again. A USB install is the safe route. An over-the-air update
   from the ESPHome Device Builder needs the speaker's key, which Voice holds, so it may not work
-  **(unconfirmed)**. If you reinstall over USB and it loses its key, remove it in Voice and add it again.
+  **(unconfirmed)**. If you reinstall over USB and it loses its key, press **Set up again** within 15 minutes
+  of it starting ([Factory reset](#factory-reset)), or remove it in Voice and add it again.
 - **Moving from the ready-made firmware to a keyless build:** remove the speaker on the Speakers page,
   install your build by USB ([section 5B](#5b-build-it-yourself-keyless-encryption)), then add it again.
   Voice will give it a key this time.
@@ -302,7 +313,15 @@ check its hardware address.
 **I built my own firmware and Voice can't connect.**
 If you set your own `key:`, type it under **Advanced: a port, or a key for firmware I built → Encryption
 key**. If you left it keyless and it was already given a key by something else (for example Home
-Assistant), factory reset it (hold the button 10 seconds) and add it again.
+Assistant), factory reset it (hold the button 10 seconds) and add it again. It accepts a key from Voice only
+for 15 minutes after it starts: if it's been longer, unplug it, plug it back in, and add it right away.
+
+**Its row says "different speaker".**
+A different or reset speaker answers at its address (for example after a factory reset or a USB reinstall of
+your keyless build). Press **Set up again** (on its row on the Speakers page, or in the **Find new speakers** list) within 15 minutes of the
+speaker starting, or remove it and add it again ([Factory reset](#factory-reset)). If Voice says the speaker
+has a key of its own, reset it, wait until it's back on Wi-Fi, then press Set up again. With the ready-made
+firmware (no encryption), remove it and add it again.
 
 **It hears me poorly, or hears itself.**
 It's a one-microphone speaker. Move it closer, away from walls and noisy things, and turn its volume down

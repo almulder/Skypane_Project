@@ -4,7 +4,7 @@ This guide covers the ThirdReality Voice & Music Assistant Dev Edition (model `3
 
 [Back to the Guides index](../README.md)
 
-> **Status: should work, not yet tested on a real unit.** Skypane Voice 0.3.0-dev.92 or newer lists this speaker. Its stock firmware speaks the ESPHome native API, so you do not need to flash anything. Three things are still missing or unproven:
+> **Status: should work, not yet tested on a real unit.** Skypane Voice 1.0 or newer lists this speaker. Its stock firmware speaks the ESPHome native API, so you do not need to flash anything. Three things are still missing or unproven:
 >
 > 1. **No encryption, ever.** The firmware has no Noise encryption, so Voice can never give it a private key. You add it with **Allow without encryption**.
 > 2. **Wi-Fi setup needs Bluetooth (Improv via BLE).** Voice has no Bluetooth path. You set up Wi-Fi with the Home Assistant companion app or (unconfirmed) another Improv BLE tool.
@@ -40,7 +40,7 @@ Price, stock and shipping regions: (unconfirmed). Check the shop page.
 - The speaker and its power supply.
 - A **2.4 GHz** Wi-Fi network. The speaker does not join 5 GHz networks.
 - A phone with Bluetooth and the **Home Assistant companion app**, for Wi-Fi setup (see below). You do not need to keep Home Assistant after setup.
-- Skypane Voice **0.3.0-dev.92 or newer**, on the same network as the speaker.
+- Skypane Voice **1.0 or newer**, on the same network as the speaker.
 - Only if you want to reflash: a Windows PC, a USB-C **data** cable (not a charge-only cable), and the Amlogic USB Burning Tool.
 
 ## Installing firmware
@@ -81,12 +81,14 @@ If the speaker was used with Home Assistant before:
 
 Factory reset (clears Wi-Fi too): **press and hold the Home button for 15 seconds**, and let go after the prompt sound. The light blinks yellow again, and you do Wi-Fi setup again.
 
+If the speaker was already added in Voice and stops connecting after a reset, remove it on the **Speakers** page (**Remove**) and add it again. Voice's **Set up again** button is only for speakers with encryption, so it does not apply to this one.
+
 ## Adding it in Voice
 
 1. In Voice, open the **Speakers** page.
-2. Press **Find new speakers**. The speaker should appear as `3RSPK-...`. Press **Add** next to it. If it does not show up, type `<SPEAKER_IP>` in the address box instead (port 6053 is the default).
+2. Press **Find new speakers**. The speaker should appear as `3RSPK-...`, marked **not encrypted**. Press **Add without encryption** next to it. If it does not show up, type `<SPEAKER_IP>` in the **Speaker's address** box instead (port 6053 is the default) and press **Add speaker**.
 3. Voice shows **Is this your speaker?** with what answered at that address. Check that it is the ThirdReality speaker.
-4. Voice explains that this speaker's firmware has no encryption. Tick **Allow without encryption for this speaker**.
+4. Voice explains that this speaker's firmware has no encryption. Make sure **Allow without encryption for this speaker** is ticked (**Add without encryption** ticks it for you; if you typed the address, tick it yourself). **Yes, add it** stays grayed out until it is ticked.
 5. Press **Yes, add it**.
 6. Say the wake word and ask something simple to test it.
 

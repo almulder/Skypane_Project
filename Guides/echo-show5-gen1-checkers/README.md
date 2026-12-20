@@ -54,7 +54,7 @@ We do not host the unlock tool or the ROM. Download them from their original pag
 | `amonet-checkers-v2.0.2.zip` | 2.0.2 | 63,615,934 | `4d047f4045fb6c9954076a3721a7a48e9a37a7d679bac97e326d7bf987bf0cc9` | First post of the XDA thread "[UNLOCK][ROOT][TWRP][UNBRICK] Amazon Echo Show 5 1st Gen - 2019 (checkers)": https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/ (the thread's current release on 2026-12-11) |
 | `lineage-18.1-20261101-UNOFFICIAL-checkers.zip` | LineageOS 18.1 (Android 11), Build 9, tag `lineage-18.1-checkers-v0.9`, built 2026-11-01 by r0rt1z | 482,315,042 | `7ec3016e2c848cade7fc62a998e0bc89f4b2f49733ce892c8c0087ddcd5c88cd` | https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-checkers-v0.9 (matches the published hash, checked 2026-12-11) |
 | TWRP | bundled in the amonet zip as `bin\twrp.img`, built from R0rt1z2's `twrp_device_amazon_checkers` (branch `twrp-5.1`, landscape). Exact TWRP version string **(unconfirmed)** | inside the amonet zip | | |
-| Skypane Satellite APK | **0.7.0** is what Skypane Voice dev.89 installs (the older USB setup kit ships 0.6.7) | 0.7.0: 41,581,159 | 0.7.0: `01e7b7ae914e9bedaf4f5ada557d4bac19c57f4f9cb48f2427a9876714b7d86d` | Bundled in Skypane Voice; Voice installs it for you (section 8B) |
+| Skypane Satellite APK | **0.7.1** is what Skypane Voice 1.0 installs (the older USB setup kit ships 0.6.7) | 0.7.1: 40,911,871 | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it for you (section 8B) |
 | FreeKiosk APK (only if you use FreeKiosk instead of Satellite's built-in panel) | 2.1.0-beta.4 (USB setup script 5) or 2.1.0 (Voice) | | | https://github.com/RushB-fr/freekiosk/releases |
 | Skypane USB setup kit (optional, older path) | scripts `1-Check-Device.ps1` .. `5-Setup-FreeKiosk.ps1`, `SkypaneSetup.psm1`, `files\` | | | **Not published yet**; use the Wi-Fi path (8B) and the manual commands. Only needed for the USB path (8A, section 9). The Wi-Fi path (8B) needs no kit. |
 
@@ -214,7 +214,7 @@ Two ways. The current path is **8B** (Voice does everything over Wi-Fi). The old
 1. ```
    .\3-Install-Satellite.ps1
    ```
-   It disables the old Ava app if present, installs Satellite (kit default `files\SkypaneSatellite-0.6.7.apk`; pass `-Apk <path>` for 0.7.0), and sets:
+   It disables the old Ava app if present, installs Satellite (kit default `files\SkypaneSatellite-0.6.7.apk`; pass `-Apk <path>` for a newer one), and sets:
    - `pm grant com.skypane.satellite android.permission.RECORD_AUDIO`
    - `appops set com.skypane.satellite SYSTEM_ALERT_WINDOW allow` (the Echo greys out that switch)
    - `appops set com.skypane.satellite WRITE_SETTINGS allow`
@@ -223,18 +223,20 @@ Two ways. The current path is **8B** (Voice does everything over Wi-Fi). The old
    - then waits until it listens on port **6056**.
 
    If the app shows a **Start** button on the Echo, tap it.
-2. In Skypane Voice: **Speakers > Find new speakers > Add without encryption** next to the Echo, give it a name and room, **Add speaker**. Not listed: type `<SHOW5_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, name, room, **Add speaker**.
+2. In Skypane Voice: **Speakers > Find new speakers > Add without encryption** next to the Echo, give it a name and room, **Add speaker**. Not listed: type `<SHOW5_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, name, room, **Add speaker**. This is for the kit's 0.6.7 only: a Satellite 0.7.0 or newer (installed with `-Apk`) shows **Add** instead, and Voice gives it its own key.
 
 ### 8B. Wi-Fi, from Skypane Voice ("Echo Show or Echo Spot (LineageOS)")
-Available since Voice dev.59; the checkers mute button is handled since dev.76, the red light since dev.77; dev.89 bundles Satellite 0.7.0.
+Use Skypane Voice 1.0 or newer. It sets up the checkers mute button and red light, and installs Skypane Satellite 0.7.1.
 1. On the Echo: Developer options > **Wireless debugging** on, plus **Rooted debugging** on. Open **Pair device with pairing code**.
-2. In Voice: **Speakers > Add a speaker**, section **Echo Show or Echo Spot**. Type the pairing address (`<SHOW5_IP>:<pair port>`) and the 6-digit code from the Echo's screen; the connect address is found by a port scan, or type the **IP address & Port** from the Wireless debugging screen.
-3. Voice pairs, checks the model (`checkers` = "Echo Show 5"), then installs: disables Ava, installs Satellite, grants permissions, starts it, adds the speaker (pairing counts as OK for no encryption), sets up the panel, then:
+2. In Voice: **Speakers > Add a speaker**, group **Converted Echos**, tile **Echo Show or Echo Spot (LineageOS)**. In **IP address & Port** type the pairing address (`<SHOW5_IP>:<pair port>`) and in **Wi-Fi pairing code** the 6-digit code from the Echo's screen, then press **Pair**. **Connect address** is optional (Voice can find it), or type the IP address and port shown on the Wireless debugging screen.
+3. Voice pairs, checks the model (`checkers` = "Echo Show 5"), then installs: disables Ava, installs Satellite, grants permissions, starts it, adds the speaker (Satellite 0.7.0 and newer get their own encryption key), sets up the panel, then:
    - **mutekey**: key file `/data/system/devices/keylayout/gating.kl` with `key 116 F12` (no remount, survives LineageOS updates) and turns on Satellite's MuteKeyService;
    - **redlight**: the `/vendor` startup service (`skypane-echo.rc` + `skypane-echo.sh`, sha256 checked), only when verity is off and SELinux is Permissive;
    - turns Wireless debugging off (last step) and restarts the Show once.
 4. **Panel app on this Show**: the default is Satellite's **built-in Skypane panel** (0.6.0+, replaces FreeKiosk). FreeKiosk is still a choice.
-5. Later updates: Voice > Speakers > the Show > **Firmware > Update / Reinstall**. Wireless debugging must be turned on again first (or use USB).
+5. Later updates: Voice > Speakers > the Show > **Settings > Firmware**. The **Skypane Satellite** row shows **Update** when the Show runs an older version than the one that came with Voice (the Show's row on Speakers then has an **Update** pill), and **Reinstall** when it is already up to date. Turn **Wireless debugging** on again on the Show first (no code needed: the Show is already paired), plus **Rooted debugging** for the mute button and red light.
+
+**Show on Satellite 0.7.0?** Press **Update** to get 0.7.1. With Satellite 0.7.0 the Show dropped off and reconnected about every 65 seconds; Voice 1.0 fixes that by itself, and 0.7.1 handles a quiet link better too. If Voice's log says *"dropped N times in 10 minutes; check its Wi-Fi"*, look at the Show's Wi-Fi signal.
 
 If Voice says Rooted debugging is off: turn it on, then the Show's settings in Voice > Firmware > **Reinstall**.
 

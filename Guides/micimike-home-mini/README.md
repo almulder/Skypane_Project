@@ -4,7 +4,7 @@ This guide covers the MiciMike Home Mini Drop-In PCB (model MM-HM1, by MiciMike 
 
 [Back to the Guides index](../README.md)
 
-> **You need Skypane Voice 0.3.0-dev.92 or newer.** That release adds this board to Voice's speaker list.
+> **You need Skypane Voice 1.0 or newer.** Voice lists this board as **MiciMike Home Mini board** under **Boards you build into a speaker**, with a **Guide ↗** link back to this page.
 >
 > **The 15-minute rule.** The board's factory firmware accepts Wi-Fi setup and an encryption key only during the **first 15 minutes after it is powered on**. This is an EN 18031 security requirement, so it is not a Voice limit. If you take longer, unplug the speaker, plug it back in, and finish within 15 minutes. After Voice has given the speaker its key, the timer no longer matters, until you factory reset it.
 
@@ -37,13 +37,15 @@ Hardware license: CERN-OHL-S-2.0. No separate license is stated for the firmware
 - A way to set Wi-Fi with **Improv**:
   - **Improv over Bluetooth (BLE):** a phone or computer with Bluetooth and a browser that supports Web Bluetooth (for example Chrome), using <https://www.improv-wifi.com/>, or the Home Assistant Companion app. Voice itself has no Bluetooth.
   - or **Improv Serial** over the Micro-USB cable, also from <https://www.improv-wifi.com/>.
-- **Skypane Voice 0.3.0-dev.92 or newer**, on the same network as the speaker.
+- **Skypane Voice 1.0 or newer**, on the same network as the speaker.
 
 **Microphones and the mute pad.** The board has a hardware mute pad/switch. The maker's README says the pad must be pulled to GND to power the microphones; otherwise the board stays muted. If the speaker never hears you, check this first.
 
 ## 4. Install the firmware (USB)
 
 There is **no web installer page** for this board. Flash it over USB with one of these options.
+
+In Voice, **Speakers > Add a speaker > MiciMike Home Mini board** shows the same short steps, with **Open MiciMike's releases page ↗**, **Open ESPHome Web ↗** and **Full guide ↗** buttons.
 
 ### Option A: the ready-made file (easiest)
 
@@ -102,20 +104,22 @@ Once it is on Wi-Fi, go straight to section 7. **The same 15-minute timer also c
 3. At **22 seconds or more** a confirm sound plays and the LEDs turn **red**.
 4. **Let go.** The speaker resets.
 
-A factory reset **clears the encryption key** (and Wi-Fi). On the next boot the network-update lock is back on and the **15-minute window is open again**. Set up Wi-Fi again (section 5), then add it to Voice again (section 7).
+A factory reset **clears the encryption key** (and Wi-Fi). On the next boot the network-update lock is back on and the **15-minute window is open again**. Set up Wi-Fi again (section 5), then give it a key from Voice again, within 15 minutes of power-on:
+
+- **If it is back at the same address:** on the **Speakers** page its row shows **different speaker**. Press **Set up again** (on its row, or beside it in **Find new speakers**). Voice deletes the old key, gives the speaker a new one, and keeps its name and room. Its settings and permissions start fresh.
+- **Or:** press **Remove** on its row and add it again (section 7).
 
 ## 7. Add it to Skypane Voice
 
 **Start within 15 minutes of plugging the speaker in.** If you are not sure how long it has been, unplug it, plug it back in, wait for it to join Wi-Fi, then start.
 
 1. Open Voice and go to the **Speakers** page.
-2. Press **Find new speakers**. The speaker shows up as `micimike-XXXXXX`.
-   - If it does not show up, type its address in the add form as `<SPEAKER_IP>` (port `6053`, the usual ESPHome port).
-3. Leave the key field **empty**. Voice gives the speaker its own key.
-4. Voice asks **"Is this your speaker?"** and shows the model, name, address, MAC and firmware. Check the MAC against the sticker or your router.
-5. Press **Yes, add it**. Giving the speaker its key can take up to 15 seconds.
-6. Give it a name and a room, if Voice has not filled them in.
-7. Say the wake word. What it hears shows in the speaker list.
+2. Press **Find new speakers**. The speaker shows up as `micimike-XXXXXX`. Press **Add** beside it.
+   - If it does not show up, type `<SPEAKER_IP>` in **Speaker's address**. The port is the usual ESPHome port, `6053`, so you do not need to change it.
+     Leave **Encryption key** (under **Advanced: a port, or a key for firmware I built**) **empty** (Voice gives the speaker its own key), check the **Name** and **Room**, and press **Add speaker**.
+3. Voice fills in the name and room and asks **"Is this your speaker?"**, with the model, name, address, MAC and firmware. Check them, and check the MAC against the sticker or your router.
+4. Press **Yes, add it**. Giving the speaker its key can take up to 15 seconds.
+5. Say the wake word. What it hears shows in the speaker list.
 
 You should **not** see the **Allow without encryption** box for this speaker. This firmware accepts a key, so Voice always encrypts it. If that box appears, something else is answering at that address; see Troubleshooting.
 
@@ -138,12 +142,12 @@ After the key is saved:
 
 | What you see | What to do |
 |---|---|
-| Voice says the speaker disconnected or refused the key right after "Yes, add it" | The 15-minute window has closed. **Unplug the speaker, plug it back in**, wait for Wi-Fi, and add it again within 15 minutes. The speaker never restarts itself while it is not set up, so waiting does not help. The message Voice shows may be a general "disconnected" error (unconfirmed whether Voice can show the exact reason). |
+| Voice says "This speaker only accepts a new key for 15 minutes after it starts", or **Find new speakers** lists it with an **unplug, replug** tag ("setup window closed") | The 15-minute window has closed. **Unplug the speaker, plug it back in**, wait for Wi-Fi, and add it again within 15 minutes. The speaker never restarts itself while it is not set up, so waiting does not help. |
 | The Improv page connects but Wi-Fi setup fails or is refused | Same cause: more than 15 minutes since power-on. Power-cycle and try again quickly. For Bluetooth, remember to **touch the center button** to authorize. |
 | No `micimike` device in the Bluetooth list | Bluetooth is off while the speaker is on Wi-Fi. Factory reset it (section 6), or use Improv Serial over USB. |
 | Not found by **Find new speakers** | Make sure Voice and the speaker are on the same network (mDNS does not cross VLANs). Type `<SPEAKER_IP>` by hand. Check that it joined 2.4 GHz Wi-Fi. |
 | Voice says it already has a key, or the key does not work | It still has a key from Home Assistant or an older Voice setup. Delete it from Home Assistant (section 6), then factory reset it. If you know the old key, you can type it in the key field instead. |
-| The speaker was added before, came back after a reset, and Voice cannot talk to it | A factory reset erased its key. Remove the old entry on the **Speakers** page and add it again within 15 minutes of power-on. |
+| The speaker was added before, came back after a reset, and its row shows **different speaker** | A factory reset erased its key. Within 15 minutes of power-on, press **Set up again** (section 6), or remove the old entry on the **Speakers** page and add it again. If Set up again says the speaker turned Voice away, the window has closed: unplug it, plug it back in, and press it again. |
 | **Allow without encryption** shows up | This board should always take a key. Check that the address is really the MiciMike (MAC, name `micimike-XXXXXX`). Do not tick the box for this speaker. |
 | The wake word never triggers and the mic level stays flat | Check the **mute pad/switch**: it must be pulled to GND to power the microphones. |
 | Network update from ESPHome fails with a password error | The update lock is still on because no key is set. Add it to Voice first, or update over USB. |

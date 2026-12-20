@@ -45,8 +45,8 @@ Community projects used:
 | Previous ROM | LineageOS 18.1 v0.2 (`lineage-18.1-20251108-UNOFFICIAL-crown.zip`) under TWRP 3.2.3-0 (amonet 1.x) | before 2026-11-28; first install date **(unconfirmed)** |
 | Root | `adb root` (Rooted debugging) + **Magisk v31.1** + **Skypane Echo Magisk module 1.2** | 2026-11-28/29 |
 | Mute key | `gating.kl` (key 116 -> F12) from the Magisk module; Satellite's MuteKeyService on | 2026-11-29 |
-| Red light / mic fix | Magisk module 1.2's watcher; Voice dev.77+ can also add the `/vendor` startup service | 2026-11-29 |
-| Voice app | **Skypane Satellite** (`com.skypane.satellite`), port 6056, no encryption. Exact version now: between 0.6.0 and 0.6.10 **(unconfirmed)**; 0.7.0 is bundled in Voice since 2026-12-17 | 0.6.0 panel switch on 2026-12-09 |
+| Red light / mic fix | Magisk module 1.2's watcher; Skypane Voice can also add the `/vendor` startup service | 2026-11-29 |
+| Voice app | **Skypane Satellite** (`com.skypane.satellite`), port 6056. Exact version now: between 0.6.0 and 0.6.10 **(unconfirmed)**, which has no encryption; Satellite 0.7.0 and newer get their own key from Voice. Skypane Voice 1.0 bundles **0.7.1** | 0.6.0 panel switch on 2026-12-09 |
 | Panel | Satellite's **built-in Skypane panel** is device owner (replaced FreeKiosk 2.1.0-beta.4) | 2026-12-09 |
 | Voice settings | Mic processing **Off**, whisper mode 40 dB, sensitivity High | 2026-11-29 |
 | Address | `<SHOW8_IP>` (fixed in the router); adb over Wi-Fi was also used on port 5555 | |
@@ -84,7 +84,7 @@ We do not host the unlock tool, the ROM or Magisk. Download them from their orig
 | `Magisk-v31.1.apk` (only for the Magisk way, 10B) | 31.1 | `89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7` | https://github.com/topjohnwu/Magisk/releases/tag/v31.1 |
 | `skypane-echo-module-1.2.zip` (only for the Magisk way, 10B) | 1.2 | `95c63a973af95f4f6d16bceddd7db9cddc67e41b49ef7064b3400e919fabb43f` | Skypane's own Magisk module (**not published yet**; use 9B plus Voice's red light step, see section 10) |
 | Skypane USB setup kit: `1-Check-Device.ps1` .. `5-Setup-FreeKiosk.ps1`, `SkypaneSetup.psm1`, `files\gating.kl`, `files\skypane-echo.rc`, `files\skypane-echo.sh` | 2026-12 | | Skypane setup kit (only for the USB path; **not published yet**, use the Voice Wi-Fi path, 9B) |
-| Skypane Satellite APK | 0.7.0 (current Voice bundle) / 0.6.7 (setup kit) | 0.7.0: `01e7b7ae914e9bedaf4f5ada557d4bac19c57f4f9cb48f2427a9876714b7d86d` | Bundled in Skypane Voice; Voice installs it (9B) |
+| Skypane Satellite APK (`SkypaneSatellite-0.7.1.apk`, 40,911,871 bytes) | 0.7.1 (bundled in Skypane Voice 1.0) / 0.6.7 (setup kit) | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it (9B) |
 | `freekiosk-v2.1.0.apk` (FreeKiosk instead of the built-in panel, installed by Voice's Add Echo Show) | 2.1.0 | `fd576edb1a19f87e8b5378e8452669cc3312aa07ec8cb0996cd8b9623ad83112` | https://github.com/RushB-fr/freekiosk/releases |
 | `freekiosk-v2.1.0-beta.4.apk` (what `5-Setup-FreeKiosk.ps1` downloads and pins) | 2.1.0-beta.4 | `5bf429d1d6bc1fad49393b7cf3e2bdad18518b6ef7889073108b3a44d0e7f99e` | https://github.com/RushB-fr/freekiosk/releases |
 
@@ -221,7 +221,7 @@ What v0.7 changed for us: mic processing modes via `amazon_mic_processing` (`def
 3. Settings > System > Advanced > **Developer options**:
    - **USB debugging** on;
    - **Rooted debugging** on (needed for `adb root`, key layouts and `/vendor` files);
-   - **Wireless debugging** on, only when adding the Show from Voice over Wi-Fi (section 9B). Voice turns it off again at the end if "Turn Wireless debugging off" is ticked.
+   - **Wireless debugging** on, only when adding the Show from Voice over Wi-Fi (section 9B). Voice turns it off again at the end if "Turn Wireless debugging off when done" is ticked.
 4. With USB plugged in, accept **Allow USB debugging?** with **Always allow from this computer**.
 5. Give the Show a fixed address in the router and note `<SHOW8_IP>`.
 6. Optional check with the USB setup kit (changes nothing):
@@ -240,17 +240,23 @@ Pick **A** (USB scripts, how our Show 8 was first done) or **B** (Voice over Wi-
 1. ```powershell
    .\3-Install-Satellite.ps1
    ```
-   It stops and disables the old Ava app (`com.example.ava`, same port 6056), installs Satellite, grants RECORD_AUDIO, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, battery-saving exemption, turns the lock screen off (`locksettings set-disabled true`, takes effect after a restart), starts the app and waits for port 6056. The kit ships Satellite 0.6.7; pass `-Apk <path>\SkypaneSatellite-0.7.0.apk` for the current one.
+   It stops and disables the old Ava app (`com.example.ava`, same port 6056), installs Satellite, grants RECORD_AUDIO, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, battery-saving exemption, turns the lock screen off (`locksettings set-disabled true`, takes effect after a restart), starts the app and waits for port 6056. The kit ships Satellite 0.6.7; pass `-Apk <path>\SkypaneSatellite-0.7.1.apk` for the current one.
 2. If the app shows **Start**, tap it.
-3. In Skypane Voice: **Speakers > Find new speakers > Add without encryption**, give it a name and room, **Add speaker**. Not listed? Type `<SHOW8_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, **Add speaker**.
+3. In Skypane Voice: **Speakers > Find new speakers**. What you press depends on the Satellite version:
+   - **The kit's 0.6.7** (no encryption): press **Add without encryption**, give it a name and room, **Add speaker**. Not listed? Type `<SHOW8_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, **Add speaker**.
+   - **0.7.1** (installed with `-Apk`): press **Add**. Voice gives the Show its own key.
+4. A Satellite older than 0.7.0 has no encryption. After Voice updates it to 0.7.1 (section 9B step 6), Voice gives the Show its own key as part of the update. If its Speakers row then shows **Use encryption**, press it.
 
 ### 9B. Wi-Fi, from Skypane Voice ("Echo Show or Echo Spot (LineageOS)")
-Voice dev.59+ (the Voice image carries adb and the APKs).
-1. On the Show: Developer options > **Wireless debugging** on > **Pair device with pairing code**. Keep that screen open.
-2. In Voice: **Speakers > Add a speaker**, section **Echo Show or Echo Spot** (below Add speaker). Enter the pairing address and 6-digit code, and the **IP address & Port** from the Wireless debugging screen (not the pairing one). Voice pairs, connects and checks the model (`crown` = "Echo Show 8").
-3. Choose **Panel app on this Show**: built-in Skypane panel (default), FreeKiosk, or none. For FreeKiosk Voice asks for the PIN (twice), page, panel id and MQTT details and keeps them encrypted.
-4. **Install** runs: turn off Ava, install Satellite (0.7.0 bundled), grants, start and wait, add to speakers, panel setup (device owner), **red mute light** (needs Rooted debugging, verity already off, SELinux permissive), then Wireless debugging off. On crown Voice does **not** do the mute key; that comes from section 10.
-5. Later updates: the Show's speaker page > **Firmware > Reinstall / Update**. Wireless debugging turns itself off when the Show changes Wi-Fi; then use **Pair...** again.
+Skypane Voice 1.0 or newer (the Voice image carries adb and the APKs, including Skypane Satellite 0.7.1).
+1. On the Show: Settings > System > Advanced > Developer options > turn on **Wireless debugging** > tap the words Wireless debugging > **Pair device with pairing code**. Keep that screen open. Also turn on **Rooted debugging** (same screen): Voice uses it once to set up the red mute light.
+2. In Voice: **Speakers > Add a speaker**, group **Converted Echos**, tile **Echo Show or Echo Spot (LineageOS)**. Type the **IP address & Port** and the **Wi-Fi pairing code** from the Show's pairing screen. **Connect address** (the IP address & Port at the top of the Wireless debugging screen) is optional: Voice can find it. Press **Pair**. Voice pairs, connects and checks the model (`crown` = "Echo Show 8").
+3. Give it a **Name** and **Room**, leave **Turn Wireless debugging off when done** ticked, and choose **Panel app on this Show**: **Skypane panel, built into Skypane Satellite** (new default), **FreeKiosk**, or **None**. For FreeKiosk Voice asks for the kiosk PIN (twice), the Skypane page and the panel id, and optionally MQTT (**Connect FreeKiosk to MQTT**), and keeps them encrypted.
+4. Press **Install Skypane Satellite**. It runs: turn off the old Ava app, install Skypane Satellite (0.7.1 bundled), grants, start the app, add it to your speakers, panel setup (device owner), **Red mute light** (needs Rooted debugging, verity already off, SELinux permissive), then Wireless debugging off. If Voice sets up the red light, the Show restarts once at the end. On crown Voice does **not** do the mute key; that comes from section 10.
+5. When it is done: say "Hey Skypane" to try it. **Open its settings** or **Add another**.
+6. Later updates: the Show's speaker **Settings > Firmware**, row **Skypane Satellite**. Turn on Wireless debugging on the Show first (no code needed, it is already paired; also Rooted debugging for the red light), then press **Update** (shown when the Show runs an older Satellite) or **Reinstall** (already current). Wireless debugging turns itself off when the Show changes Wi-Fi; if the Show is not paired, the row asks you to pair once with **Pair...**.
+
+Satellite 0.7.0 dropped and reconnected about every 65 seconds. Skypane Voice 1.0 fixes that for every Show with no action from you; updating the Show to 0.7.1 (step 6) is still worth doing. If a speaker drops more than 3 times in 10 minutes, Voice's log says "dropped N times in 10 minutes; check its Wi-Fi".
 
 ---
 
@@ -296,7 +302,7 @@ Both 10A and 10B can be installed: part 4's watcher steps aside while the module
 - Satellite 0.6.3+ sets `stay_on_while_plugged_in=7` as device owner (undo: `adb shell settings put global stay_on_while_plugged_in 0`).
 - **FreeKiosk alternative** (`.\5-Setup-FreeKiosk.ps1`): downloads FreeKiosk **2.1.0-beta.4** and checks its sha256 (`5bf429d1...`); Voice's Add Echo Show installs the bundled **2.1.0** instead. The script asks for a 4-digit PIN (twice), `<SKYPANE_PAGE>`, optional MQTT broker/user/password and device name = the panel id in Skypane Manager, grants WRITE_SETTINGS, and makes FreeKiosk device owner after a confirm. Undo only from FreeKiosk > Advanced > Remove Device Owner, or a wipe.
 - Room-light dimming is Skypane Manager's job (Panels > the panel > Night and room light). Don't also use Satellite's brightness controls.
-- **Android buttons:** Voice dev.66+ has an "Android buttons Hidden/Shown" row in the Show's Firmware group (gesture navigation overlays). Whether it was applied on our Show 8: **(unconfirmed)**.
+- **Android buttons:** Voice has an "Android buttons Hidden/Shown" row in the Show's Firmware group (gesture navigation overlays). Whether it was applied on our Show 8: **(unconfirmed)**.
 - **Mic processing** (Voice speaker setting, Echo Show only, needs v0.7): our test device uses **Off** for whisper mode.
 
 ---
@@ -320,6 +326,8 @@ Both 10A and 10B can be installed: part 4's watcher steps aside while the module
 | `adb root` refused | Turn on Rooted debugging, or `adb shell settings put global adb_root 1` and reboot |
 | Device owner fails | Remove every account in Settings > Accounts, try again |
 | Speaker offline after an app update | Satellite 0.5.5+ restarts itself; older needs a reboot |
+| Speaker drops and reconnects about every minute | Satellite 0.7.0; Skypane Voice 1.0 keeps the link up. Update the Show to 0.7.1 (section 9B step 6) |
+| "different speaker" on the Speakers row after reinstalling Satellite | A reinstalled Satellite answers with a key of its own. Voice shows no **Set up again** button for a Show: remove this speaker, then add the Show again with the **Echo Show or Echo Spot (LineageOS)** tile (section 9B) |
 | Mics silent after unmute | Startup service/module missing; re-run part 4. Restarting audioserver does not help |
 | Mute button turns the screen off again after a LineageOS update | `/vendor` was replaced; re-run part 4 / Voice Reinstall; re-flash Magisk |
 | Stuck at the LineageOS logo | Wait 10 minutes. Then TWRP (Volume Up at power-on), wipe Data/System/Cache, reinstall (section 7a) |

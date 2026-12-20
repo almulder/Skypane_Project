@@ -13,7 +13,7 @@ adding the speaker to Voice.
 >   formatBCE, not Seeed, and not Skypane (yet). You have to **build the firmware yourself** with ESPHome,
 >   from a community project by Wkstr.
 > - **You also have to flash the sound chip (the XMOS DSP) yourself**, once, with Seeed's tool.
-> - Skypane Voice **0.3.0-dev.92 or newer** knows this model and can recognize it when you add it. But the
+> - Skypane Voice **1.0 or newer** knows this model and can recognize it when you add it. But the
 >   firmware has only been reported working with Home Assistant. **It has never been tested with Skypane
 >   Voice.**
 > - Updates don't arrive by themselves. You rebuild and reflash when you want a new version.
@@ -73,7 +73,7 @@ as sold out.
 - **A USB-C cable that carries data.** Some cables only charge.
 - **A USB power adapter** for everyday use.
 - **Your 2.4 GHz Wi-Fi name and password.** The ESP32-S3 can't use 5 GHz Wi-Fi.
-- **Skypane Voice 0.3.0-dev.92 or newer**, running on a machine on the **same network** as the speaker.
+- **Skypane Voice 1.0 or newer**, running on a machine on the **same network** as the speaker.
 - **Some comfort with YAML and the command line.** You'll edit a config file and run a build.
 
 ---
@@ -237,19 +237,22 @@ setup hotspot or captive portal.
 
 ## 8. Add it in Skypane Voice
 
-1. Open Skypane Voice and go to the **Speakers** page.
-2. Press **Find new speakers**. If the Flex shows up, pick it.
-   - If it doesn't show up, type `<SPEAKER_IP>` in the address field. Leave the port empty (it uses 6053).
-     Type the IP address, not a name like `speaker.local`.
+1. Open Skypane Voice and go to the **Speakers** page. Under **Add a speaker**, the Flex's tile is in
+   **Boards you build into a speaker**, marked **Experimental · Untested with Voice**. Its steps (**Build it yourself
+   (advanced)**) have a **Full guide ↗** button that opens this guide, and a **Find new speakers** button.
+   Wkstr's build instructions are in his repository, linked in [section 6](#6-build-and-install-the-speaker-firmware).
+2. Press **Find new speakers**. If the Flex shows up, press **Add** next to it.
+   - If it doesn't show up, type `<SPEAKER_IP>` in **Speaker's address**. Leave the port empty (it uses 6053).
+     Type the IP address, not a name like `speaker.local`. Give it a **Name** and a **Room**, then press
+     **Add speaker** (or **Test (optional)** first).
 3. Voice shows **"Is this your speaker?"** with what it found. Check that it's the Flex: the firmware calls
    itself **seeedstudio.Respeaker Flex XVF3800 Satellite**, and the device name is like
    `respeaker-flex-assistant` or `respeaker-flex-c16`.
-4. What you see next depends on how your firmware handles keys:
-   - If Voice says it will give the speaker its own key, press **Yes, add it**. After that, only Voice can
-     talk to it.
-   - If Voice says the firmware has no encryption, read the warning, tick **Allow without encryption**, then
-     press **Yes, add it**. Without encryption, any device on your network could pretend to be this speaker.
-     What it may do is up to you on the Safety and Devices pages.
+4. Voice says it will give the speaker its own key. Press **Yes, add it**. Adding can take up to 15 seconds
+   while the speaker gets its key. After that, only Voice can talk to it.
+   - Voice **never** adds the Flex without encryption. If it says the speaker answered without encryption,
+     your build has no `encryption:` under `api:`. Put the bare `encryption:` back (6.2 step 2), flash it
+     again, and add it again.
 5. Add it **right after** you set it up, so nothing else on your network gets to it first.
 6. Say the wake word and ask something short. **It worked if** you hear a reply from the speaker.
 
@@ -283,6 +286,14 @@ To reset:
    saved settings as well, erase the flash first (`esptool erase-flash`), then flash.
 3. Add it again in Voice (section 8).
 
+**If you reflashed it and didn't remove it first:** when the speaker comes back at the same address without
+its old key, its row on the Speakers page shows **different speaker**, and **Find new speakers** lists it as
+**different or reset**. Press **Set up again** (on its row or in that list) and confirm. Voice removes the old
+entry and adds the speaker at that address with a new key. Its name and room stay; its settings and
+permissions start fresh. If Voice says the speaker has a key of its own, your build still has a fixed key:
+remove it (6.2 step 2) and flash again, or remove the speaker in Voice and add it with the key under
+Advanced.
+
 The **RST** button on the core board only restarts the DSP, and **SafeMode** is a Seeed DSP function. Neither
 resets the Wi-Fi or the ESP32 settings.
 
@@ -298,6 +309,8 @@ resets the Wi-Fi or the ESP32 settings.
 | You flashed the 4-Mic Array firmware by mistake | Unplug it. Reflash the Flex DSP image (section 5), then this guide's firmware (section 6). |
 | Voice can't find it | Use the IP address. Check that Voice and the speaker are on the same network and that port 6053 isn't blocked. |
 | Voice asks for a key | Your build still has a fixed key. Remove it (6.2 step 2) and reflash, or type the key under Advanced. |
+| Voice says it answered without encryption | Your build has no `encryption:` under `api:`. Voice never adds the Flex that way. Put the bare `encryption:` back (6.2 step 2) and reflash. |
+| Its row shows **different speaker** after a reflash | It no longer has the key Voice gave it. Press **Set up again** (section 10), or remove it and add it again. |
 | It works, then stops listening | Home Assistant (or another system) may still be connected. Remove it there (section 3). |
 | Volume is low or can't be changed much | Volume is set in software only. The ESP32 can't control the codec on the Flex. |
 | The XIAO isn't found over USB | Use a data cable. Hold BOOT while you plug it in. |

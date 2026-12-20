@@ -4,10 +4,13 @@ This guide sets up a **Home Assistant Voice Preview Edition** ("Voice PE") as a 
 self-hosted voice assistant that runs in one Docker container. **You do not need Home Assistant.** The Voice PE
 keeps its normal (stock) firmware: Skypane Voice talks to it directly and gives it its own private encryption key.
 
+> **Tested:** we run a Voice PE with Skypane Voice at home, on its stock firmware, and it works great.
+
 [Back to the Guides index](../README.md)
 
-> **Version needed:** Skypane Voice **0.3.0-dev.91 or newer**. On older versions the "Set up a new speaker" guide,
-> the "Is this your speaker?" check and some of the buttons named below are missing.
+> **Version needed:** Skypane Voice **1.0 or newer**. On older versions the "Set up a new speaker" guide,
+> the "Is this your speaker?" check, the **Set up again** button and some of the other buttons named below are
+> missing.
 
 Placeholders used in this guide:
 
@@ -46,7 +49,7 @@ music, plug a speaker into the 3.5 mm jack.
 ## 2. What you need
 
 - The **Voice PE** and its USB-C power. Any good USB-C phone charger works; use a cable that is not damaged.
-- **Skypane Voice 0.3.0-dev.91 or newer**, running, and its web page open (`<VOICE_URL>`), signed in.
+- **Skypane Voice 1.0 or newer**, running, and its web page open (`<VOICE_URL>`), signed in.
 - Your **2.4 GHz Wi-Fi** name and password. (5 GHz-only networks will not work. Most home routers offer both on one
   name; that is fine.)
 - To put it on Wi-Fi, **one** of these:
@@ -117,6 +120,13 @@ firmware version. If it is unclear whether it worked, keep holding until the rin
 
 After the reset it is not on Wi-Fi any more. The ring twinkles warm white (waiting for Wi-Fi setup over Bluetooth)
 or twinkles red (not connected). That is expected: go to section 6.
+
+**Already added in Skypane Voice?** A reset (or a reinstall, B below) also clears the key Voice gave it, so Voice
+can't talk to it any more. Put it back on Wi-Fi (section 6). If it comes back at the same address, its row on the
+Speakers page shows **different speaker**, and **Find new speakers** lists it as "different or reset". Press
+**Set up again** (on its row or in that list) and confirm: Voice removes the old entry and adds the speaker again
+with a new key. Its name and room stay; its settings and permissions start fresh. Or remove it on the Speakers page
+and add it again (section 7).
 
 ### B. Reinstall the firmware by USB
 
@@ -319,6 +329,12 @@ Try another USB-C cable (many only charge), another USB port, and Chrome or Edge
 **It joined Wi-Fi but keeps dropping.**
 Make sure it joined a 2.4 GHz network with a good signal. Some "smart" or mesh routers steer devices badly; a
 separate 2.4 GHz network name can help. Reserve its address in the router.
+
+**The speaker shows "different speaker" in Voice.**
+A different or reset speaker answers at its address (for example after a factory reset or a USB reinstall). If it
+is your Voice PE, press **Set up again** and confirm: Voice gives it a new key and keeps its name and room. If Voice
+says "The speaker at this address has a key of its own", it still has a key from somewhere else: reset it
+(section 5), wait until it's back on Wi-Fi, then press **Set up again**. Or remove it and add it again (section 7).
 
 **The speaker shows "offline" in Voice.**
 Check it has power and Wi-Fi. If its address changed, reserve the address in your router; Voice checks the MAC, so

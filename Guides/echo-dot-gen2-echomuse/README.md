@@ -7,6 +7,8 @@ also covers moving a Dot between controllers, checks, and recovery. It was writt
 Skypane's Echo Dot setup sheet and EchoMuse's own docs. Facts the sources could not confirm are marked
 **(unconfirmed)**. Sources are cited in short brackets, like [EchoMuse docs/rooting.md]. Bracketed sources named after Skypane files
 (for example the Voice plans, notices and the Echo Dot setup sheet) are our internal notes, which are not published.
+It was last checked against **Skypane Voice 1.0**. In Voice, the **Echo Dot 2nd gen guide ↗** link next to
+Speakers > **Add a speaker** > **Converted Echos** > **Echo Dot with EchoMuse** opens this page.
 
 [Back to the Guides index](../README.md)
 
@@ -35,7 +37,7 @@ Placeholders used below:
 | SoC / exploit family | MediaTek MT8163, unlocked with R0rt1z2's amonet exploit, run by bboe's **firebreak** tool [EchoMuse docs/rooting.md] |
 | Stock OS | Fire OS 5 or Fire OS 6. In EchoMuse's guide (written for firebreak v1.5.0), the FireOS 5 target is 5.5.5.4, build `272.6.8.0_user_680767620`, and the FireOS 6 target is build 8349 [EchoMuse docs/rooting.md] |
 | What it runs after this guide | EchoMuse **emOS**. emOS runs on both bases: FireOS 6 on amonet v2.0.0 (firebreak's default) or FireOS 5 on amonet v1.1.0 [EchoMuse docs/rooting.md] |
-| Controlled by | EchoMuse controller **2.27.1**, built into Skypane Voice as the **Echo Dot add-on** [Voice source] |
+| Controlled by | EchoMuse controller **2.27.1**, run inside Skypane Voice as the **Echo Dot add-on** (Add-ons page > **Echo Dot support**; the **EchoMuse files** row shows the version) [Voice source] |
 
 ### How to tell it is a 2nd gen Dot (not 1st or 3rd gen)
 1. Look at the top: the 2nd gen Dot is a short hockey-puck shape with **four buttons on top** (volume down,
@@ -82,7 +84,10 @@ own XDA thread [Voice Add-ons page; EchoMuse docs/rooting.md]. This guide is for
 Nothing has to be downloaded by hand besides the PC tools above. For reference (see `FILES.json` next to this
 guide for versions, sources and SHA-256 where known):
 - EchoMuse controller image `ghcr.io/wilbowes/echomuse-controller:2.27.1@sha256:10fb1e32cbc763dac75280e57d66c7124ada36b2a41e189025560ce19a84f6b3`
-  (already built into Voice's image) [Voice Dockerfile].
+  (already built into the Voice 1.0 image) [Voice Dockerfile]. A Voice image without EchoMuse built in will download an
+  EchoMuse package checked as signed by Skypane when you turn Echo Dot support on instead (not available yet: the
+  first EchoMuse package isn't published) (the Add-ons page says
+  about 160 MB to download and 490 MB on disk) [Voice Add-ons page].
 - The three bundled WebUSB adb library files (Tango / ya-webadb 2.1.0) [Voice EchoMuse notice].
 - emOS and the Dot firmware, which the wizard fetches from EchoMuse's GitHub releases.
 - Your Dot's **escrowed stock boot image** `echomuse-stock-boot-<id>.img` (the "undo" file, saved in section 7).
@@ -173,8 +178,12 @@ These are the steps from EchoMuse's unlock guide, which Voice's Add-ons page lin
    - `Echo Dot pages` = **8772** (tcp): EchoMuse's setup wizard and dashboard.
    Apply, which restarts the container [Voice Unraid template; Skypane Echo Dot setup sheet].
    (Voice itself is on 8770.)
-2. Open Skypane Voice > **Add-ons**. Turn on **Turn on Echo Dot support**. Wait until the status pill says **on**.
-   The card shows **EchoMuse version** (v2.27.1) and the two ports [Voice Add-ons page].
+2. Open Skypane Voice > **Add-ons**. Under **Echo Dot support**, turn on **Turn on Echo Dot support**. Wait until the
+   status pill says **on**. The **EchoMuse files** row shows which EchoMuse Voice runs: on the Voice 1.0 image it
+   reads `EchoMuse v2.27.1 · built into this Voice image`. If EchoMuse isn't built into your Voice image, turning it
+   on downloads it first (a progress bar with **Stop**); the row then reads
+   `EchoMuse <version> · downloaded <date> · checked (signed by Skypane)`. The **Ports** row lists 8771 and 8772
+   [Voice Add-ons page].
 3. What Voice does behind the scenes (no action needed) [Voice source; Voice EchoMuse add-on plan]:
    - starts EchoMuse's controller as its own user (10002) inside the container, listening on 127.0.0.1 only;
    - creates its own EchoMuse admin account (`skypane-voice`, random password kept in Voice's encrypted store);
@@ -250,20 +259,34 @@ first and warns that EchoMuse doesn't sign its releases yet. **Keep the Dot powe
 don't unplug it mid-update** [Voice web app].
 
 ### Advanced (Add-ons > Advanced)
-- **EchoMuse's dashboard**: all of EchoMuse's own settings (button, EQ, Bluetooth proxy, wake word...), signed in
-  for you.
+The Add-ons page has two **Advanced** sections.
+
+Under **Echo Dot support** (EchoMuse itself):
+- **Check for EchoMuse updates**: reads Skypane's signed update feed; nothing installs until you press **Update**
+  on the "EchoMuse <version> is available" notice (or **Later**). **Go back to <version>** appears after an update.
+- **Load a package file**: for no internet; **Choose file…** or **Use inbox**.
+- **Remove downloaded files** (only for a downloaded EchoMuse): Dots stay set up but are offline until it is
+  downloaded again.
+- **Reset sign-in**: if Voice can't sign in to EchoMuse any more; Dots stay set up.
+- **Delete EchoMuse's data**: every Dot would need the wizard again; remove the Dots from Speakers first.
+
+Below **Echo Dots** (the Dots):
+- **EchoMuse's dashboard** (**Open ↗**): all of EchoMuse's own settings (button, EQ, Bluetooth proxy, wake
+  word...), signed in for you.
 - **Dot terminal, SSH keys and uploads**: root-level tools, off until turned on with your Voice password.
 - **Check for Dot updates**: asks EchoMuse's GitHub for newer Dot firmware and emOS (EchoMuse doesn't sign its
   releases yet). Install them from each Dot's speaker panel (above).
-- **Reset sign-in**: if Voice can't sign in to EchoMuse any more; Dots stay set up.
-- **Delete EchoMuse's data**: every Dot would need the wizard again; remove the Dots from Speakers first.
+- **Test the setup wizard on GitHub Pages** (**Start ↗** / **Stop**): a test page on Skypane's GitHub site that lists a
+  Dot over USB and asks this Voice for one wizard address. Off until you press Start; it ends after 2 hours or when
+  you sign out.
 [Voice Add-ons page]
 
 ---
 
 ## 9. Verification checks
 
-1. Add-ons page: status **on**, EchoMuse version **v2.27.1**, the Dot listed as approved and connected.
+1. Add-ons page: status **on**, the **EchoMuse files** row shows EchoMuse **v2.27.1** (or the version you
+   downloaded), and the Dot is listed under **Echo Dots** as approved and connected.
 2. Speakers page: the Dot shows **online** and **not** "not secure" (TLS link with token).
 3. Keep the volume at 50 or less for the first test. Say the wake word set in EchoMuse (EchoMuse offers Alexa,
    Hey Jarvis, Hey Mycroft, Hey Rhasspy or custom models) and ask "what time is it?". Check Voice's Debug log heard
@@ -303,8 +326,10 @@ EchoMuse add-on, or from a separate EchoMuse Docker controller, to Voice's built
 Still "in use by another program"? Unplug the USB cable for 5 seconds and try again [Voice Add-ons page].
 
 ### Using a separate EchoMuse controller instead of the built-in add-on
-For example Home Assistant's EchoMuse add-on on `<HA_IP>`: Voice > **Speakers** > **Add a speaker** > **EchoMuse
-Echo Dot**: type the controller's address and the Dot's port (like `<HA_IP>:16001`), press **Test**, tick **Allow
+For example Home Assistant's EchoMuse add-on on `<HA_IP>`: Voice > **Speakers** > **Add a speaker** > **Converted
+Echos** > **Echo Dot with EchoMuse** opens **Add an EchoMuse Echo Dot**. Press **Find my Dot** (it runs **Find new
+speakers**, which also lists EchoMuse Dots) or **Type its address**: type the controller's address and the Dot's
+port (like `<HA_IP>:16001`, or put the port in **Advanced** > **Port**), press **Test (optional)**, tick **Allow
 without encryption for this speaker**, press **Add speaker**. EchoMuse's ESPHome link is plaintext (mic audio
 included), so Voice then blocks unlock, open, disarm, mode changes and teach for that speaker. Only the owner login
 can add it. **Don't run both controllers** [Skypane Echo Dot setup sheet; Voice EchoMuse plan].
@@ -357,7 +382,7 @@ Once you know, write it down in your own private notes for that Dot.
 Keep a private record of each Dot (not in a public place). Worth noting:
 - firebreak version, target (`fireos6` or `fireos5`) and date of the unlock, and so the amonet version (+ or mute).
 - Firmware and emOS versions (shown in the Dot's speaker panel in Voice).
-- EchoMuse controller version (Add-ons page) and the Skypane Voice build.
+- EchoMuse controller version (Add-ons page, **EchoMuse files** row) and the Skypane Voice version.
 - The Speakers entry (127.0.0.1 and its 160xx port).
 - Where the escrowed `echomuse-stock-boot-<id>.img` is kept, with its SHA-256.
 
