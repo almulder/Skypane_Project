@@ -55,7 +55,7 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
 
 ### PC software
 1. **Android platform-tools** (adb + fastboot): `winget install Google.PlatformTools`, then open a new
-   PowerShell window [Skypane-Setup-Echo-Spot.pdf]. amonet also ships its own `fastboot.exe` in `amonet\bin`.
+   PowerShell window [Skypane setup kit guide]. amonet also ships its own `fastboot.exe` in `amonet\bin`.
 2. **Google USB driver r13** (`usb_driver_r13-windows.zip`). Used for "Android Bootloader Interface"
    (USB ID `0BB4:0C01`) in fastboot and later "Android ADB Interface" [project notes].
    Official: https://developer.android.com/studio/run/win-usb
@@ -80,7 +80,7 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
 `FILES.json` next to this guide lists the public files above with their sources.
 
 Note on the v0.3 checksum: the release page text says `ae89b552...855c`, but the real file hashes to
-`2755428c...9d13`; the release text is stale [project notes, 2-Install-LineageOS.ps1].
+`2755428c...9d13`; the release text is stale [project notes; the hash script 2 used for v0.3 before 20261214].
 
 **About the amonet package.** The unzipped amonet-rook-v2.0.0 folder has
 `META-INF/com/google/android/update-binary` at its root, so the zip is also a TWRP-flashable "amonet
@@ -98,7 +98,7 @@ bootloader area). If you archive the folder, store it as `.7z` or `.tar` (and ma
 
 1. **Never flash LK, Preloader, TZ or TEE1 yourself** (or anything raw to the bootloader area). Only
    amonet's own process writes them. Doing it by hand risks a permanent brick
-   [research/echo-spot-rook.md, Skypane-Setup-Echo-Spot.pdf]. This includes the amonet package: it
+   [research/echo-spot-rook.md, Skypane setup kit guide]. This includes the amonet package: it
    contains preloader/LK/TZ/TEE images and an updater that writes them (see "About the amonet package"
    in section 2). Do not pick it in TWRP **Install** unless the unlock thread tells you to for that exact
    version and model.
@@ -252,22 +252,27 @@ key layout. It is signed with **our own keys** (release-keys) [rom-rook-build.md
    `2755428c124df88ffd3bc6a9c36db16bbe3b7e639883fd1092dc839ac5ae9d13`.
 2. In TWRP: **Wipe > Advanced Wipe**, tick **Data, System and Cache only**, swipe [ECHO-SETTINGS.md].
 3. **Advanced > ADB Sideload** > swipe. On the PC: `adb sideload .\lineage-18.1-20251108-UNOFFICIAL-rook.zip`
-   (or setup script `.\2-Install-LineageOS.ps1 -Model rook`, which downloads and checks it).
+   (the setup script `.\2-Install-LineageOS.ps1 -Model rook` installed v0.3 at the time; it now installs our build, 8B).
 4. When TWRP says the script succeeded: **Reboot > System**; choose **Do Not Install** for the TWRP app.
 
 Known v0.3 issues: SELinux permissive, flaky Bluetooth, no camera, mute acts as power, shared Wi-Fi MAC,
 AOSP keyboard trouble with numbers, occasional flicker after power cycle [research/echo-spot-rook.md].
 
-### 8B. Our build, first install (clean install, Format Data required)
+### 8B. Our build, first install (clean install: wipe Data)
 
 Download `lineage-18.1-20261214-SKYPANE-rook-signed.zip` from the
 [`echo-spot-rook-20261214` release](https://github.com/almulder/Skypane_Project/releases/tag/echo-spot-rook-20261214).
+The setup kit's script `.\2-Install-LineageOS.ps1 -Model rook` (setup kit **not published yet**; use the manual steps below) downloads this release, checks its sha256 and
+sideloads it; it asks you to confirm the wipe first.
 
 Our zip is signed with different keys from the maintainer's, so the **first** install on a Spot that has
-v0.3 (or anything else) must **Format Data**. Everything on the Spot is erased [rom-rook-install.md].
-Format Data was done on a rook on 2026-12-14 without problems [rom-rook-install.md]; it is required only
-because our keys differ. The setup kit's general Echo warning ("never Format Data") still applies to other
-models and to v0.3 installs.
+v0.3 (or anything else) must be a **clean install**: Data wiped. Installed over v0.3 without the wipe, Android
+rejects the changed keys, so it is not expected to start (unconfirmed: we always wiped). Everything on the Spot is
+erased [rom-rook-install.md].
+The setup kit's way is **Wipe > Advanced Wipe** with **Data, System and Cache** ticked (nothing else), which keeps
+the kit's general Echo rule ("never use Format Data"). That is how our second Spot went from v0.3 to this
+build on 2026-12-19 [rom-rook-install.md]. Our first Spot used **Format Data** on 2026-12-14 (step 4
+below) without problems; it also works, but is not needed.
 
 1. Check the zip on the PC:
    ```powershell
@@ -278,8 +283,9 @@ models and to v0.3 installs.
    has data you want).
 3. Get into TWRP: `adb reboot recovery` from Android. **Skip this if already in TWRP** (for example straight
    after the unlock).
-4. TWRP: **Wipe > Format Data** > type `yes` > confirm.
-5. TWRP: **Wipe > Advanced Wipe** > tick **System** and **Cache** only > swipe.
+4. TWRP: **Wipe > Advanced Wipe** > tick **Data**, **System** and **Cache** only > swipe. (What the first
+   Spot did instead: **Wipe > Format Data** > type `yes`, then Advanced Wipe of **System** and **Cache**.)
+5. Nothing else to wipe. Never tick anything else in Advanced Wipe.
 6. TWRP: **Advanced > ADB Sideload** > swipe (or from the PC: `adb shell twrp sideload`). Then:
    ```powershell
    adb wait-for-sideload
@@ -289,7 +295,8 @@ models and to v0.3 installs.
    (`script succeeded`).
 7. **Reboot > System**. First boot takes a few minutes.
 
-We did this on 2026-12-14 with the first build (20261212), then 8C with the 20261214 build.
+We did this on 2026-12-14 with the first build (20261212, Format Data), then 8C with the 20261214 build;
+the second Spot went straight to 20261214 with the Advanced Wipe on 2026-12-19.
 
 ### 8C. Our build, updating over the top (keeps data)
 
@@ -315,11 +322,11 @@ file is now part of the ROM, so it survives.
 
 ### Our signing keys
 Our build only updates over the top while we sign with the same keys. The keys are kept offline and are never
-in git or a release [rom-rook-build.md]. **Losing them would mean Format Data on every Spot for the next build.**
+in git or a release [rom-rook-build.md]. **Losing them would mean a clean install (Data wiped) on every Spot for the next build.**
 The build scripts (`sync.sh`, `build.sh`, `sign.sh`, `make-keys.sh`) and the pinned source manifest
 `rook-pinned-20261212.xml` are public in
 [`Speakers/echo-spot-gen1-rook/build/`](../../Speakers/echo-spot-gen1-rook/README.md); a build of your own would be
-signed with your own keys, so it needs Format Data the first time too.
+signed with your own keys, so it needs a clean install (Data wiped) the first time too.
 
 ---
 
@@ -500,8 +507,8 @@ Run over USB (`adb root` first where needed):
 | `adb` "unauthorized" | Tap **Allow** on the Spot (tick Always allow). |
 | `adb root` refused | Turn on **Rooted debugging**. |
 | `adb shell twrp sideload` says "no devices/emulators found" or "error: closed" | TWRP's adb was not up yet. Run `adb wait-for-recovery` first, then `adb wait-for-sideload` before `adb sideload`. |
-| Stuck on LineageOS logo | Wait 10 minutes. Then TWRP: Format Data (our build) or Advanced Wipe Data/System/Cache (v0.3), sideload again. |
-| Bootloop / boots into TWRP after our build | In TWRP **Restore** the backup from section 7 (push it back first: `adb push <BACKUP_DIR>\rook-<SPOT_SERIAL>\twrp /data/media/0/TWRP`), or Format Data + sideload v0.3, or sideload our zip again [rom-rook-install.md]. |
+| Stuck on LineageOS logo | Wait 10 minutes. Then TWRP: Advanced Wipe Data/System/Cache, sideload again. Installing our build over v0.3 without wiping Data can cause this. |
+| Bootloop / boots into TWRP after our build | In TWRP **Restore** the backup from section 7 (push it back first: `adb push <BACKUP_DIR>\rook-<SPOT_SERIAL>\twrp /data/media/0/TWRP`), or wipe Data/System/Cache + sideload v0.3, or sideload our zip again [rom-rook-install.md]. |
 | Wi-Fi turns itself off a minute after connecting | That was the HAL crash in the 20261212 build; use 20261214 or later. |
 | Second Spot cannot join Wi-Fi (`ASSOC-REJECT status_code=30`) | It is on v0.3 (shared MAC). Move it to our build. Temporary: as root `echo -n <SPOT_WIFI_MAC> > /sys/module/amzn_bcmdhd/parameters/iface_wlan0_mac`, toggle Wi-Fi (lost on reboot). |
 | Mute button does nothing | MuteKeyService off: in Voice, the Spot's settings > Firmware > **Reinstall** (Wireless debugging on first), or run 10.2; check the key layout (10.1). |
@@ -545,7 +552,7 @@ A Spot still on v0.3 has the shared MAC; move it to our build (8B).
 
 - Skypane project docs (internal, not published): research notes on the Echo Spot (research/echo-spot-rook.md), the ROM build and install
   plans (rom-rook-build.md, rom-rook-install.md), ECHO-SETTINGS.md, plans/0.7.0-spot-settings.md, the Skypane
-  setup kit (guide, Skypane-Setup-Echo-Spot.pdf, scripts 1-5, `SkypaneSetup.psm1`), Skypane Voice's
+  setup kit (guide, scripts 1-5, `SkypaneSetup.psm1`), Skypane Voice's
   `echoshow.py`, and the ROM release notes.
 - amonet-rook-v2.0.0 as downloaded from the unlock thread (`amonet\fastbrick.ps1`, `profile.ps1`,
   `META-INF\com\google\android\update-binary`).
