@@ -73,8 +73,7 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
 | `usb_driver_r13-windows.zip` | r13 | 8,682,039 | `360b01d3dfb6c41621a3a64ae570dfac2c9a40cca1b5a1f136ae90d02f5e9e0b` | https://developer.android.com/studio/run/win-usb |
 | `mtk-kpd.kl` (mute key layout) | 2026-11-29 | 211 | `7ffea4dca6322592641331abf0c0b11fa5852fd7564d03cb7ccd944695265708` | Built into our ROM; source copy in [`Speakers/echo-spot-gen1-rook/build/scripts/files/rook/`](../../Speakers/echo-spot-gen1-rook/build/scripts/files/rook/mtk-kpd.kl); also in the Skypane USB setup kit (not published yet) |
 | `SkypaneNoBarsRook.apk` (no-bars overlay) | 1.0 | 8,538 | `93cd9916303b5131bbdde91169339718cbe27f951fe6151dcac66c8cc7f6e275` | Skypane USB setup kit (**not published yet**, so section 10.3 can't be done from this guide alone) |
-| `SkypaneSatellite-0.7.1.apk` (current Satellite) | 0.7.1 (code 24) | 40,911,871 | `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice 1.0; Voice installs it |
-| `SkypaneSatellite-0.6.7.apk` (setup kit copy) | 0.6.7 | 39,898,898 | `ea58d06999a12d0cebae5e4148894c906593125ce276cbe1ba33082b7db75f2b` | Skypane USB setup kit (not published yet); use the 0.7.1 that Voice installs instead |
+| `SkypaneSatellite-0.7.1.apk` (current Satellite) | 0.7.1 (code 24) | 40,911,871 | `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice 1.0; Voice installs it, and the USB setup kit installs the same copy |
 | `freekiosk-v2.1.0-beta.4.apk` (used at first; later replaced by Satellite's own panel) | 2.1.0-beta.4 | 31,109,542 | `5bf429d1d6bc1fad49393b7cf3e2bdad18518b6ef7889073108b3a44d0e7f99e` | https://github.com/RushB-fr/freekiosk/releases |
 | Setup kit scripts `1-...` to `5-...ps1`, `SkypaneSetup.psm1` | setup kit main | small | | Skypane USB setup kit (**not published yet**; use 11A) |
 
@@ -444,14 +443,20 @@ The setup kit is **not published yet**, so use 11A. This is how our Spot was fir
 In the setup kit's `setup` folder (PowerShell: `Set-ExecutionPolicy -Scope Process Bypass`,
 `Get-ChildItem *.ps1, *.psm1 | Unblock-File`):
 1. `.\1-Check-Device.ps1` (changes nothing; must show codename `rook`).
-2. `.\3-Install-Satellite.ps1`: installs the APK, `pm grant RECORD_AUDIO`, `appops SYSTEM_ALERT_WINDOW allow`,
+2. `.\3-Install-Satellite.ps1`: installs the Skypane Satellite that comes with Skypane Voice (0.7.1 with Voice 1.0;
+   it refuses anything older than 0.7.0, which had no encryption), `pm grant RECORD_AUDIO`, `appops SYSTEM_ALERT_WINDOW allow`,
    `appops WRITE_SETTINGS allow`, `dumpsys deviceidle whitelist +com.skypane.satellite`,
    `locksettings set-disabled true`, starts it, waits for port **6056**.
 3. `.\4-Setup-MuteButton.ps1`: key layout + no-bars overlay + MuteKeyService + one reboot.
-4. `.\5-Setup-FreeKiosk.ps1` (only if using FreeKiosk): asks for the 4-digit PIN (type it yourself), page,
-   MQTT and FreeKiosk device name = your SkyPane panel id, makes FreeKiosk device owner.
-5. In Voice: Speakers > **Find new speakers** > **Add without encryption** (or `<SPOT_IP>:6056`, Test, tick
-   **Allow without encryption for this speaker**), name + room > **Add speaker**.
+4. `.\5-Setup-FreeKiosk.ps1` (only if using FreeKiosk, the alternative panel app): uses the FreeKiosk 2.1.0 that
+   comes with Skypane Voice, asks for the 4-digit PIN (type it yourself), page, MQTT and FreeKiosk device name =
+   your SkyPane panel id, makes FreeKiosk device owner. Choose one panel: while FreeKiosk is device owner,
+   Satellite can't be, so its updates are no longer silent and the panel settings in Skypane Manager don't apply.
+   The script stops, changing nothing, if Satellite's built-in panel is already device owner.
+5. In Voice: Speakers > **Find new speakers** > **Add** next to the Spot. Voice gives it its own encryption key.
+   Check the name and room and press **Yes, add it**. Not listed? Type `<SPOT_IP>:6056` as the **Speaker's
+   address**, name + room > **Add speaker**. Already added with a Satellite older than 0.7.0? Don't add it again:
+   its Speakers row shows **Use encryption** after step 2; press it.
 
 Satellite notes for the Spot: Mute Ring Intensity (0-100) in Voice sets the on-screen red ring; Satellite's
 own round Spot settings screen (pull down from the top edge) is planned/partly built in 0.7.x (unconfirmed

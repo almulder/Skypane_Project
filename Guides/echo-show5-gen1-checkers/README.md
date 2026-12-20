@@ -54,8 +54,8 @@ We do not host the unlock tool or the ROM. Download them from their original pag
 | `amonet-checkers-v2.0.2.zip` | 2.0.2 | 63,615,934 | `4d047f4045fb6c9954076a3721a7a48e9a37a7d679bac97e326d7bf987bf0cc9` | First post of the XDA thread "[UNLOCK][ROOT][TWRP][UNBRICK] Amazon Echo Show 5 1st Gen - 2019 (checkers)": https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/ (the thread's current release on 2026-12-11) |
 | `lineage-18.1-20261101-UNOFFICIAL-checkers.zip` | LineageOS 18.1 (Android 11), Build 9, tag `lineage-18.1-checkers-v0.9`, built 2026-11-01 by r0rt1z | 482,315,042 | `7ec3016e2c848cade7fc62a998e0bc89f4b2f49733ce892c8c0087ddcd5c88cd` | https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-checkers-v0.9 (matches the published hash, checked 2026-12-11) |
 | TWRP | bundled in the amonet zip as `bin\twrp.img`, built from R0rt1z2's `twrp_device_amazon_checkers` (branch `twrp-5.1`, landscape). Exact TWRP version string **(unconfirmed)** | inside the amonet zip | | |
-| Skypane Satellite APK | **0.7.1** is what Skypane Voice 1.0 installs (the older USB setup kit ships 0.6.7) | 0.7.1: 40,911,871 | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it for you (section 8B) |
-| FreeKiosk APK (only if you use FreeKiosk instead of Satellite's built-in panel) | 2.1.0-beta.4 (USB setup script 5) or 2.1.0 (Voice) | | | https://github.com/RushB-fr/freekiosk/releases |
+| Skypane Satellite APK | **0.7.1** is what Skypane Voice 1.0 installs (the USB setup kit installs the same copy, the one that comes with Skypane Voice) | 0.7.1: 40,911,871 | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it for you (section 8B) |
+| FreeKiosk APK (only if you use FreeKiosk instead of Satellite's built-in panel) | 2.1.0 (Voice, and USB setup script 5) | 31,109,562 | `fd576edb1a19f87e8b5378e8452669cc3312aa07ec8cb0996cd8b9623ad83112` | https://github.com/RushB-fr/freekiosk/releases |
 | Skypane USB setup kit (optional, older path) | scripts `1-Check-Device.ps1` .. `5-Setup-FreeKiosk.ps1`, `SkypaneSetup.psm1`, `files\` | | | **Not published yet**; use the Wi-Fi path (8B) and the manual commands. Only needed for the USB path (8A, section 9). The Wi-Fi path (8B) needs no kit. |
 
 **Firmware note:** fastbrick refuses any device whose bootloader build (`lk_build_desc`) is from 2026 or later ("exploit patched, device not modified"). The XDA thread itself says the exploit is **patched in Fire OS 6575.1 (NS65751/8848)**. Our first test Show was on **Fire OS 6.5.7.5** and unlocked fine with v2.0.2; v2.0.1 said **"Device mismatch detected"** on its 2024-07-09 bootloader. amonet 2.0.2 has a special payload for bootloader build `44072a3-20240709_170103` (`bin\fastbrick-20240709.img`) and a default one for everything else (`bin\fastbrick.img`). The script picks it for you.
@@ -214,7 +214,7 @@ Two ways. The current path is **8B** (Voice does everything over Wi-Fi). The old
 1. ```
    .\3-Install-Satellite.ps1
    ```
-   It disables the old Ava app if present, installs Satellite (kit default `files\SkypaneSatellite-0.6.7.apk`; pass `-Apk <path>` for a newer one), and sets:
+   It disables the old Ava app if present, installs the Skypane Satellite that comes with Skypane Voice (0.7.1 with Voice 1.0; it refuses anything older than 0.7.0, which had no encryption), and sets:
    - `pm grant com.skypane.satellite android.permission.RECORD_AUDIO`
    - `appops set com.skypane.satellite SYSTEM_ALERT_WINDOW allow` (the Echo greys out that switch)
    - `appops set com.skypane.satellite WRITE_SETTINGS allow`
@@ -223,7 +223,9 @@ Two ways. The current path is **8B** (Voice does everything over Wi-Fi). The old
    - then waits until it listens on port **6056**.
 
    If the app shows a **Start** button on the Echo, tap it.
-2. In Skypane Voice: **Speakers > Find new speakers > Add without encryption** next to the Echo, give it a name and room, **Add speaker**. Not listed: type `<SHOW5_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, name, room, **Add speaker**. This is for the kit's 0.6.7 only: a Satellite 0.7.0 or newer (installed with `-Apk`) shows **Add** instead, and Voice gives it its own key.
+2. In Skypane Voice: **Speakers > Find new speakers > Add** next to the Echo. Voice gives it its own encryption key. Check the name and room and press **Yes, add it**. Not listed: type `<SHOW5_IP>:6056` as the **Speaker's address**, name, room, **Add speaker**.
+3. The USB path sets up the voice only. For the built-in panel, pair the Show in Voice afterwards (the speaker's **Firmware** settings > **Pair**, then **Update**), or use FreeKiosk (section 10, step 4).
+4. **Added earlier with a Satellite older than 0.7.0** (no encryption)? Press **Update** in the speaker's **Firmware** settings. If it has no Update button: run the script above instead (don't add the Show again); its row on Voice's **Speakers** page then shows **Use encryption**. Press it to give the Show its key.
 
 ### 8B. Wi-Fi, from Skypane Voice ("Echo Show or Echo Spot (LineageOS)")
 Use Skypane Voice 1.0 or newer. It sets up the checkers mute button and red light, and installs Skypane Satellite 0.7.1.
@@ -282,18 +284,18 @@ Undo: `adb root`, `adb remount`, delete `/vendor/etc/init/skypane-echo.rc` and `
    ```
    Undo: `adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`. (The Echo Spot's `SkypaneNoBarsRook.apk` overlay is **not** used on the Show 5.)
 3. **Screen stays on**: as device owner, Satellite 0.6.3+ sets `stay_on_while_plugged_in=7`. Undo: `adb shell settings put global stay_on_while_plugged_in 0`.
-4. **FreeKiosk (older path, used on our first unit on 2026-11-29)**:
+4. **FreeKiosk, the alternative panel app (used on our first unit on 2026-11-29)**. Choose one panel: while FreeKiosk is device owner, Satellite can't be, so its updates are no longer silent and the panel settings in Skypane Manager don't apply. Voice's Wi-Fi setup (8B) can install FreeKiosk for you; for the USB path:
    ```
    .\5-Setup-FreeKiosk.ps1
    ```
-   It downloads FreeKiosk 2.1.0-beta.4 from GitHub and checks its sha256, then asks for: a 4-digit kiosk PIN (twice, hidden; keep it in your password manager), your Skypane page `<SKYPANE_PAGE>`, optional MQTT broker/user/password (hidden), and FreeKiosk's device name = the panel id in Skypane Manager (for example `show-5`). Then it asks again before making FreeKiosk device owner (undo only in FreeKiosk > Advanced > Remove Device Owner, or a wipe). To switch to the built-in panel later: FreeKiosk > Advanced > Remove Device Owner, then Voice > Update with **Switch the panel to Skypane Satellite** ticked.
+   It uses the FreeKiosk 2.1.0 that comes with Skypane Voice (or downloads the same version from GitHub) and checks its sha256. It stops, changing nothing, if Satellite's built-in panel is already device owner. Then it asks for: a 4-digit kiosk PIN (twice, hidden; keep it in your password manager), your Skypane page `<SKYPANE_PAGE>`, optional MQTT broker/user/password (hidden), and FreeKiosk's device name = the panel id in Skypane Manager (for example `show-5`). Then it asks again before making FreeKiosk device owner (undo only in FreeKiosk > Advanced > Remove Device Owner, or a wipe). To switch to the built-in panel later: FreeKiosk > Advanced > Remove Device Owner, then Voice > Update with **Switch the panel to Skypane Satellite** ticked.
 5. **Room-light dimming** is Skypane Manager's job (Panels > the panel > Night and room light). The Show 5's light sensor reads very low (dark 1-5 lux, office light about 35-42); `darkLux` about 2 and `brightLux` about 45 are a good start.
 
 ---
 
 ## 11. Verification checklist
 
-1. `.\1-Check-Device.ps1` (USB kit) shows checkers, LineageOS 18.1-20261101, userdebug, Satellite installed, mute button service on.
+1. `.\1-Check-Device.ps1` (USB kit) shows checkers, LineageOS 18.1-20261101, userdebug, Satellite installed (0.7.0 or newer; it warns about an older one), mute button service on, and which app is device owner (**Skypane Satellite** with the built-in panel).
 2. Satellite listens on 6056:
    ```
    adb shell "cat /proc/net/tcp /proc/net/tcp6 | grep -i ':17A8 ' | grep -c ' 0A '"

@@ -162,7 +162,7 @@ Note: `2-Install-LineageOS.ps1` in the USB setup kit does **not** know cronos (i
    ```
    .\1-Check-Device.ps1
    ```
-   Expect `Model: Echo Show 5 (2nd gen) (codename 'cronos')`, Android 11, LineageOS `18.1-20261101-UNOFFICIAL-cronos`, Build type `userdebug`. It will say "Hardware mute switch: no", because it only looks for `amazon-gating`, not `gpio-privacy`. That is expected.
+   Expect `Model: Echo Show 5 (2nd gen) (codename 'cronos')`, Android 11, LineageOS `18.1-20261101-UNOFFICIAL-cronos`, Build type `userdebug`. It will say "Hardware mute switch: no", because it only looks for `amazon-gating`, not `gpio-privacy`. That is expected. It also prints which app is device owner (**none** before section 8; **Skypane Satellite** once the built-in panel is set up) and warns about a Skypane Satellite older than 0.7.0, which had no encryption.
 
 ---
 
@@ -240,7 +240,7 @@ A wrong key file can't boot-loop the Show; Android falls back to `Generic.kl`.
 
 ## 10. Screen: panel, Android buttons, brightness
 
-1. **Built-in panel (recommended)**: Satellite 0.6.0+ shows the Skypane page and is device owner. Link it in Skypane Manager > Panels.
+1. **Built-in panel (recommended)**: Satellite 0.6.0+ shows the Skypane page and is device owner. Link it in Skypane Manager > Panels. FreeKiosk is the alternative panel app; choose one: while FreeKiosk is device owner, Satellite can't be, so its updates are no longer silent and the panel settings in Skypane Manager don't apply.
 2. **Switching from FreeKiosk** (done on our Show 2026-12-09): on the Show, FreeKiosk > Advanced > **Remove Device Owner** (your FreeKiosk PIN), then Voice > the Show > Update with **Switch the panel to Skypane Satellite** ticked. Voice makes Satellite device owner, opens the panel and uninstalls FreeKiosk.
 3. **Screen stays on**: as device owner, Satellite 0.6.3+ sets `stay_on_while_plugged_in=7`; the screen "off" is a soft off that a touch wakes. Undo: `adb shell settings put global stay_on_while_plugged_in 0`.
 4. **Android buttons**: Voice dev.66+ has an **Android buttons: Hidden/Shown** row in the Show's Firmware group. By hand:

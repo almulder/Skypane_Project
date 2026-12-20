@@ -84,9 +84,9 @@ We do not host the unlock tool, the ROM or Magisk. Download them from their orig
 | `Magisk-v31.1.apk` (only for the Magisk way, 10B) | 31.1 | `89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7` | https://github.com/topjohnwu/Magisk/releases/tag/v31.1 |
 | `skypane-echo-module-1.2.zip` (only for the Magisk way, 10B) | 1.2 | `95c63a973af95f4f6d16bceddd7db9cddc67e41b49ef7064b3400e919fabb43f` | Skypane's own Magisk module (**not published yet**; use 9B plus Voice's red light step, see section 10) |
 | Skypane USB setup kit: `1-Check-Device.ps1` .. `5-Setup-FreeKiosk.ps1`, `SkypaneSetup.psm1`, `files\gating.kl`, `files\skypane-echo.rc`, `files\skypane-echo.sh` | 2026-12 | | Skypane setup kit (only for the USB path; **not published yet**, use the Voice Wi-Fi path, 9B) |
-| Skypane Satellite APK (`SkypaneSatellite-0.7.1.apk`, 40,911,871 bytes) | 0.7.1 (bundled in Skypane Voice 1.0) / 0.6.7 (setup kit) | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it (9B) |
+| Skypane Satellite APK (`SkypaneSatellite-0.7.1.apk`, 40,911,871 bytes) | 0.7.1 (bundled in Skypane Voice 1.0; the USB setup kit installs the same copy) | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it (9B) |
 | `freekiosk-v2.1.0.apk` (FreeKiosk instead of the built-in panel, installed by Voice's Add Echo Show) | 2.1.0 | `fd576edb1a19f87e8b5378e8452669cc3312aa07ec8cb0996cd8b9623ad83112` | https://github.com/RushB-fr/freekiosk/releases |
-| `freekiosk-v2.1.0-beta.4.apk` (what `5-Setup-FreeKiosk.ps1` downloads and pins) | 2.1.0-beta.4 | `5bf429d1d6bc1fad49393b7cf3e2bdad18518b6ef7889073108b3a44d0e7f99e` | https://github.com/RushB-fr/freekiosk/releases |
+| `freekiosk-v2.1.0-beta.4.apk` (what `5-Setup-FreeKiosk.ps1` used to download; the kit now uses the 2.1.0 above) | 2.1.0-beta.4 | `5bf429d1d6bc1fad49393b7cf3e2bdad18518b6ef7889073108b3a44d0e7f99e` | https://github.com/RushB-fr/freekiosk/releases |
 
 Optional for rollback only: `lineage-18.1-20251108-UNOFFICIAL-crown.zip` (v0.2), https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-crown-v0.2. Only usable with a matching amonet layout (see section 1 and 13).
 
@@ -240,12 +240,11 @@ Pick **A** (USB scripts, how our Show 8 was first done) or **B** (Voice over Wi-
 1. ```powershell
    .\3-Install-Satellite.ps1
    ```
-   It stops and disables the old Ava app (`com.example.ava`, same port 6056), installs Satellite, grants RECORD_AUDIO, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, battery-saving exemption, turns the lock screen off (`locksettings set-disabled true`, takes effect after a restart), starts the app and waits for port 6056. The kit ships Satellite 0.6.7; pass `-Apk <path>\SkypaneSatellite-0.7.1.apk` for the current one.
+   It stops and disables the old Ava app (`com.example.ava`, same port 6056), installs Satellite, grants RECORD_AUDIO, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, battery-saving exemption, turns the lock screen off (`locksettings set-disabled true`, takes effect after a restart), starts the app and waits for port 6056. It installs the Skypane Satellite that comes with Skypane Voice (0.7.1 with Voice 1.0) and refuses anything older than 0.7.0, which had no encryption.
 2. If the app shows **Start**, tap it.
-3. In Skypane Voice: **Speakers > Find new speakers**. What you press depends on the Satellite version:
-   - **The kit's 0.6.7** (no encryption): press **Add without encryption**, give it a name and room, **Add speaker**. Not listed? Type `<SHOW8_IP>:6056`, press **Test**, tick **Allow without encryption for this speaker**, **Add speaker**.
-   - **0.7.1** (installed with `-Apk`): press **Add**. Voice gives the Show its own key.
-4. A Satellite older than 0.7.0 has no encryption. After Voice updates it to 0.7.1 (section 9B step 6), Voice gives the Show its own key as part of the update. If its Speakers row then shows **Use encryption**, press it.
+3. In Skypane Voice: **Speakers > Find new speakers**, then **Add** next to the Show. Voice gives it its own encryption key. Check the name and room and press **Yes, add it**. Not listed? Type `<SHOW8_IP>:6056` as the **Speaker's address**, name, room, **Add speaker**.
+4. **Already added with a Satellite older than 0.7.0** (no encryption)? Don't add it again. Update it in Voice (section 9B step 6): Voice gives the Show its own key as part of the update. Or run the script above; its Speakers row then shows **Use encryption**: press it.
+5. The USB path sets up the voice only. For the built-in panel, pair the Show in Voice afterwards (the speaker's **Firmware** settings > **Pair**, then **Update**), or use FreeKiosk (section 11).
 
 ### 9B. Wi-Fi, from Skypane Voice ("Echo Show or Echo Spot (LineageOS)")
 Skypane Voice 1.0 or newer (the Voice image carries adb and the APKs, including Skypane Satellite 0.7.1).
@@ -300,7 +299,7 @@ Both 10A and 10B can be installed: part 4's watcher steps aside while the module
 
 - **Current: built-in panel** in Satellite 0.6.0+ as device owner (`com.skypane.satellite/com.skypane.kiosk.KioskAdminReceiver`). To switch from FreeKiosk: FreeKiosk > Advanced > **Remove Device Owner** (needs the kiosk PIN), remove every account in Settings > Accounts, then Voice's Update with **Switch the panel to Skypane Satellite** ticked.
 - Satellite 0.6.3+ sets `stay_on_while_plugged_in=7` as device owner (undo: `adb shell settings put global stay_on_while_plugged_in 0`).
-- **FreeKiosk alternative** (`.\5-Setup-FreeKiosk.ps1`): downloads FreeKiosk **2.1.0-beta.4** and checks its sha256 (`5bf429d1...`); Voice's Add Echo Show installs the bundled **2.1.0** instead. The script asks for a 4-digit PIN (twice), `<SKYPANE_PAGE>`, optional MQTT broker/user/password and device name = the panel id in Skypane Manager, grants WRITE_SETTINGS, and makes FreeKiosk device owner after a confirm. Undo only from FreeKiosk > Advanced > Remove Device Owner, or a wipe.
+- **FreeKiosk alternative** (`.\5-Setup-FreeKiosk.ps1`): choose one panel, because while FreeKiosk is device owner Satellite can't be (its updates are no longer silent and the panel settings in Skypane Manager don't apply). The script uses the FreeKiosk **2.1.0** that comes with Skypane Voice (or downloads the same version) and checks its sha256 (`fd576edb...`), the same version Voice's Add Echo Show installs. It stops, changing nothing, if Satellite's built-in panel is already device owner. The script asks for a 4-digit PIN (twice), `<SKYPANE_PAGE>`, optional MQTT broker/user/password and device name = the panel id in Skypane Manager, grants WRITE_SETTINGS, and makes FreeKiosk device owner after a confirm. Undo only from FreeKiosk > Advanced > Remove Device Owner, or a wipe.
 - Room-light dimming is Skypane Manager's job (Panels > the panel > Night and room light). Don't also use Satellite's brightness controls.
 - **Android buttons:** Voice has an "Android buttons Hidden/Shown" row in the Show's Firmware group (gesture navigation overlays). Whether it was applied on our Show 8: **(unconfirmed)**.
 - **Mic processing** (Voice speaker setting, Echo Show only, needs v0.7): our test device uses **Off** for whisper mode.
@@ -309,7 +308,7 @@ Both 10A and 10B can be installed: part 4's watcher steps aside while the module
 
 ## 12. Verification
 
-1. `.\1-Check-Device.ps1` (USB kit): crown, LineageOS 18.1-20261101, Satellite installed, mute service on. Its owner check only looks for FreeKiosk, so with the built-in panel it prints **"FreeKiosk is not device owner"**: that is expected. To check the built-in panel instead: `adb shell dumpsys device_policy | findstr KioskAdminReceiver` (a line means it is owner).
+1. `.\1-Check-Device.ps1` (USB kit): crown, LineageOS 18.1-20261101, Satellite installed, mute service on. It also prints which app is device owner: **"Device owner: Skypane Satellite (the built-in Skypane panel)"** with the built-in panel, and it warns about a Satellite older than 0.7.0. Without the kit: `adb shell dumpsys device_policy | findstr KioskAdminReceiver` (a line means the built-in panel is owner).
 2. Voice > Speakers: the Show is **online**.
 3. Say the wake word and a question in one breath: purple ripples while listening, gold wave while answering.
 4. Press mute: red light on, Voice shows it muted, the wake word is ignored. Press again: unmuted, and the next request is heard (mic fix works).

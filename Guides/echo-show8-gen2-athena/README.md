@@ -222,7 +222,7 @@ Look for an input device that reports `KEY_POWER` besides the real power key, an
 
 ## 11. Panel (built-in) or FreeKiosk, and other settings
 
-- **Built-in panel (recommended)**: Satellite 0.6.0+ shows the Skypane page and is device owner. Link it in Skypane Manager > Panels. Whether the panel fits the athena screen is **(unconfirmed)**.
+- **Built-in panel (recommended)**: Satellite 0.6.0+ shows the Skypane page and is device owner. Link it in Skypane Manager > Panels. Whether the panel fits the athena screen is **(unconfirmed)**. FreeKiosk is the alternative panel app; choose one: while FreeKiosk is device owner, Satellite can't be, so its updates are no longer silent and the panel settings in Skypane Manager don't apply.
 - To switch from FreeKiosk: FreeKiosk > Advanced > **Remove Device Owner** (needs the kiosk PIN), remove every account in Settings > Accounts, then Voice's Update with **Switch the panel to Skypane Satellite** ticked.
 - Satellite 0.6.3+ sets `stay_on_while_plugged_in=7` as device owner; the screen "off" is a soft off that a touch wakes (undo: `adb shell settings put global stay_on_while_plugged_in 0`).
 - **Android buttons:** Voice has an **Android buttons: Hidden/Shown** row in the Show's Firmware group (gesture navigation overlays). Whether the athena ROM has the same overlays is **(unconfirmed)**.
