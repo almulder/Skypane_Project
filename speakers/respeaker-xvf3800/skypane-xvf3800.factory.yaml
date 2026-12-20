@@ -6,7 +6,7 @@ packages:
 
 esphome:
   project:
-    version: "2026.12.6"
+    version: "2026.12.6-s2"
 
 ota:
   - platform: http_request

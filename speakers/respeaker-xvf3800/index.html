@@ -251,7 +251,7 @@
   </style>
 </head>
 <body>
-  <h1>reSpeaker XVF3800 (Skypane) <span class="version-badge">v2026.12.6</span></h1>
+  <h1>reSpeaker XVF3800 (Skypane) <span class="version-badge">v2026.12.6-s2</span></h1>
 
   <div class="card install-section secure-only">
     <h2>Install Firmware</h2>
@@ -264,6 +264,10 @@
       ESP Web Tools requires a Chromium-based browser (Chrome, Edge) with Web Serial support.
       Please use one of these browsers, or follow the manual installation instructions below.
     </div>
+
+    <p class="skypane-next-step">After Wi-Fi is set, open <strong>Skypane Voice</strong>, go to
+    <strong>Speakers</strong> and press <strong>Find new speakers</strong> (or type the speaker's IP address).
+    <a href="https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice" target="_blank" rel="noopener">How to add it in Skypane Voice</a></p>
   </div>
 
   <div class="insecure-context">
@@ -280,7 +284,7 @@
       <label for="tab-esp32s3">ESP32-S3</label>
     </div>
     <div class="tab-content content-esp32s3">
-  <div class="firmware-row"><span>Firmware</span> <a href="firmware-esp32s3-2026.12.6.bin" download class="download-link">Download</a></div>
+  <div class="firmware-row"><span>Firmware</span> <a href="firmware-esp32s3-2026.12.6-s2.bin" download class="download-link">Download</a></div>
   <details class="yaml-details">
     <summary><span class="summary-content">Configuration <a href="skypane-xvf3800.esphomebundle.tar.gz" download class="download-link">Download bundle</a></span></summary>
     <pre><code># =============================================================================
@@ -293,6 +297,9 @@
 #
 # - No secrets: Wi-Fi is set with Improv (over USB right after the install, or
 #   over Bluetooth: press Mute when asked).
+# - After Wi-Fi, Improv&#x27;s next step (next_url) opens the guide&#x27;s &quot;Add it in
+#   Skypane Voice&quot; section. (Over Bluetooth ESPHome still sends a Home Assistant
+#   link second, but the installer only uses the first.)
 # - No encryption key in the firmware (formatBCE&#x27;s core has `api: encryption:`
 #   with no key): the first controller that adds it (Skypane Voice, or Home
 #   Assistant) gives it its own key.
@@ -352,12 +359,16 @@ ota:
 # ota: platform http_request, http_request:, update: platform http_request and
 # dashboard_import are added by ewt-gen in the build. Don&#x27;t add them here.
 
+# After Wi-Fi is set (over USB or Bluetooth), the installer&#x27;s next step opens
+# the guide&#x27;s &quot;Add it in Skypane Voice&quot; section. Keep this the same in both.
 improv_serial:
+  next_url: https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice
 
 esp32_ble:
 
 improv_ble:
   authorizer: mute_button
+  next_url: https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice
   on_start:
     - lambda: id(improv_ble_in_progress) = true;
     - script.execute: control_leds
@@ -428,7 +439,7 @@ packages:
 
 esphome:
   project:
-    version: &quot;2026.12.6&quot;
+    version: &quot;2026.12.6-s2&quot;
 
 ota:
   - platform: http_request
@@ -451,7 +462,7 @@ dashboard_import:
 
   <footer>
     <p>
-      Generated on 2026-12-19 by <a href="https://github.com/esphome/ewt-gen" target="_blank">ewt-gen</a>.
+      Generated on 2026-12-20 by <a href="https://github.com/esphome/ewt-gen" target="_blank">ewt-gen</a>.
       Powered by <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a>
       and <a href="https://esphome.io" target="_blank">ESPHome</a>
       by the <a href="https://www.openhomefoundation.org/" target="_blank">Open Home Foundation</a>.

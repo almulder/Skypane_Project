@@ -5,19 +5,18 @@
       "chipFamily": "ESP32-S3",
       "parts": [
         {
-          "path": "firmware-esp32s3-2026.12.6.bin",
+          "path": "firmware-esp32s3-2026.12.6-s2.bin",
           "offset": 0
         }
       ],
       "ota": {
-        "path": "firmware-esp32s3-2026.12.6.ota.bin",
-        "md5": "57175902ff91fd6c20904133d8ef02b5",
-        "sha256": "3adeabadd3cbe4180fc73f9c9975b017c38a53b0023280fe394f833cf70ce7a8",
-        "summary": "reSpeaker XVF3800 2026.12.6 (formatBCE firmware 2026.12.6, built by Skypane)",
-        "release_url": "https://github.com/almulder/Skypane_Project/releases/tag/respeaker-xvf3800-2026.12.6"
+        "path": "firmware-esp32s3-2026.12.6-s2.ota.bin",
+        "md5": "851585240fb538021e8709c3c58fb4ce",
+        "sha256": "c7cd07b0b5cef52a6088068735241b8d19f0a984ee5c987ab98f7c426381c1c4",
+        "summary": "reSpeaker XVF3800 2026.12.6-s2 (formatBCE firmware 2026.12.6, built by Skypane)",
+        "release_url": "https://github.com/almulder/Skypane_Project/releases/tag/respeaker-xvf3800-2026.12.6-s2"
       }
     }
   ],
-  "version": "2026.12.6",
-  "home_assistant_domain": "esphome"
+  "version": "2026.12.6-s2"
 }
