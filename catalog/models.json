@@ -2663,7 +2663,7 @@
    "moe": true,
    "house": "excellent",
    "house_tested": false,
-   "min_vram_gb": 4,
+   "min_vram_gb": 22,
    "min_ram_gb": 24,
    "cpu_ok": true,
    "tools": "great",
@@ -2681,22 +2681,22 @@
     "nvidia": {
      "image": "cuda",
      "also": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": "#34491 (open) reports higher KLD on some backends; test"
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -3479,21 +3479,21 @@
      "image": "cuda",
      "also": "vulkan",
      "status": "needs-update",
-     "note": ""
+     "note": "#32710 (open): NaN output on CUDA; AMD, Intel and CPU only for now"
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
@@ -5259,22 +5259,22 @@
     "nvidia": {
      "image": "cuda",
      "also": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "amd": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "intel": {
      "image": "vulkan",
-     "status": "needs-update",
+     "status": "test",
      "note": ""
     },
     "cpu": {
      "image": "any",
-     "status": "needs-update"
+     "status": "test"
     }
    },
    "requires": {
