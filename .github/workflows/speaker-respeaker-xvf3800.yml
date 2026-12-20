@@ -15,6 +15,12 @@ name: "Speaker firmware: reSpeaker XVF3800"
 #                      speaker shows "update available" (installs only on a press)
 #
 # Never change SITE_URL or SUBDIR: speakers follow that address after an update.
+#
+# The installer's next step is Skypane Voice, not Home Assistant: the factory file
+# sets Improv's next_url to the guide's "Add it in Skypane Voice" section (GUIDE_URL),
+# and this workflow drops home_assistant_domain from manifest.json and adds a note
+# under the install button. Home Assistant users lose nothing: it finds ESPHome
+# devices by itself. This change ships as build 2 of 2026.12.6 (version 2026.12.6-s2).
 
 on:
   workflow_dispatch:
@@ -43,6 +49,8 @@ env:
   SUBDIR: speakers/respeaker-xvf3800
   OUR_YAML: Speakers/respeaker-xvf3800/skypane-xvf3800.yaml
   TITLE: reSpeaker XVF3800 (Skypane)
+  # The installer's next step after Wi-Fi. Must match next_url in OUR_YAML.
+  GUIDE_URL: https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice
   # Build tools: raise on purpose, so a release is reproducible.
   ESPHOME_VERSION: "2026.12.1"
   EWT_GEN_VERSION: "1.6.1"
@@ -117,6 +125,61 @@ jobs:
           WANT="$SITE_URL/$SUBDIR/manifest.json"
           grep -qxF "    source: $WANT" "$F" || { echo "::error::The update source is not $WANT."; cat "$F"; exit 1; }
 
+      - name: Point the installer at Skypane Voice
+        # No "Add to Home Assistant" button in the installer, and a note under the
+        # install button that says what to do after Wi-Fi.
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, sys
+          def fail(msg):
+              print(f"::error::{msg}")
+              sys.exit(1)
+          guide = os.environ["GUIDE_URL"]
+          ours = pathlib.Path("ours", os.environ["OUR_YAML"]).read_text()
+          n = ours.count(f"  next_url: {guide}\n")
+          if n != 2:
+              fail(f"{os.environ['OUR_YAML']} must set next_url: {guide} on both improv_serial and improv_ble (found {n}).")
+          if not re.fullmatch(r"https://[A-Za-z0-9._/#-]+", guide):
+              fail(f"GUIDE_URL has characters that need escaping in HTML: {guide}")
+          # next_url is built into every speaker, so the guide heading must keep its anchor.
+          readme = pathlib.Path("ours/Guides/respeaker-xvf3800/README.md").read_text()
+          anchors = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-")
+                     for h in re.findall(r"^## (.+)$", readme, re.M)}
+          frag = guide.partition("#")[2]
+          if frag not in anchors:
+              fail(f"GUIDE_URL points at #{frag}, but no '## ' heading in Guides/respeaker-xvf3800/README.md has that anchor. Was section 6 renamed?")
+
+          mp = pathlib.Path("dist/manifest.json")
+          m = json.loads(mp.read_text())
+          m.pop("home_assistant_domain", None)
+          mp.write_text(json.dumps(m, indent=2) + "\n", newline="\n")
+
+          ip = pathlib.Path("dist/index.html")
+          page = ip.read_text()
+          # After the "not supported" box: it must stay right after the button (CSS uses +).
+          spot = re.compile(r'(\n([ \t]*)<div class="not-supported">.*?</div>\n)', re.S)
+          found = spot.findall(page)
+          if len(found) != 1:
+              fail("Can't add the Skypane Voice note: dist/index.html has "
+                   f"{len(found)} <div class=\"not-supported\"> blocks, not 1. Did ewt-gen change its page?")
+          pad = found[0][1]
+          note = (
+              f'\n{pad}<p class="skypane-next-step">After Wi-Fi is set, open <strong>Skypane Voice</strong>, go to\n'
+              f'{pad}<strong>Speakers</strong> and press <strong>Find new speakers</strong> (or type the speaker\'s IP address).\n'
+              f'{pad}<a href="{guide}" target="_blank" rel="noopener">How to add it in Skypane Voice</a></p>\n'
+          )
+          if 'class="skypane-next-step"' not in page:
+              page = spot.sub(lambda x: x.group(1) + note, page, count=1)
+              ip.write_text(page, newline="\n")
+          PY
+          if grep -q home_assistant_domain dist/manifest.json; then
+            echo "::error::dist/manifest.json still has home_assistant_domain."; exit 1
+          fi
+          grep -qF 'class="skypane-next-step"' dist/index.html \
+            || { echo "::error::The Skypane Voice note is not in dist/index.html."; exit 1; }
+          grep -qF "href=\"$GUIDE_URL\"" dist/index.html \
+            || { echo "::error::The note in dist/index.html doesn't link $GUIDE_URL."; exit 1; }
+
       - name: Check the manifest
         run: |
           python - <<'PY'
@@ -124,6 +187,7 @@ jobs:
           v = os.environ["V"]
           m = json.loads(pathlib.Path("dist/manifest.json").read_text())
           assert m["version"] == v, f"manifest version {m['version']} is not {v}"
+          assert "home_assistant_domain" not in m, "manifest still has home_assistant_domain (Add to Home Assistant button)"
           b = m["builds"][0]
           for part in b["parts"]:
               assert pathlib.Path("dist", part["path"]).is_file(), part

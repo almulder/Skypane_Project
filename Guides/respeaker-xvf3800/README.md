@@ -111,9 +111,15 @@ Or go straight to the installer:
 5. When it asks for Wi-Fi, pick your **2.4 GHz** network, type its password and press **Connect**. (This is
    Improv Wi-Fi over USB.) If the Wi-Fi step doesn't appear or fails, wait a few minutes for the sound chip
    update (below), then use section 5.
+6. When it says **Device connected to the network!**, press **Visit Device**. (The installer names the button
+   that way, but it opens section 6 of this guide, "Add it in Skypane Voice".) There's no Home Assistant
+   button: Skypane Voice adds the speaker. **Skip** is fine too: then go to section 6 yourself. If the
+   installer goes straight to its menu instead (the speaker was already on Wi-Fi), press **Visit Device** there.
 
-At the time of writing, the installer page offers firmware **2026.12.6**, built with ESPHome 2026.12.1. Newer
-releases may be listed there later.
+The installer page also says this under the **Connect** button.
+
+At the time of writing, the installer page offers firmware **2026.12.6-s2** (formatBCE's 2026.12.6), built
+with ESPHome 2026.12.1. Newer releases may be listed there later.
 
 ### Important: don't unplug it after the first start
 
@@ -142,6 +148,7 @@ firmware but isn't on Wi-Fi**. Voice shows the same two ways:
 2. Press **Connect** and pick the reSpeaker.
 3. When it asks, **press the speaker's Mute button.** This proves you're standing next to it.
 4. Pick your **2.4 GHz** network, type its password and connect.
+5. When it says **Provisioned!**, press **Next**. It opens section 6 of this guide.
 
 Bluetooth is only on while the speaker has no Wi-Fi. It turns off once the speaker connects, and comes back if
 the Wi-Fi is lost.
@@ -158,10 +165,14 @@ IP address, which is your `<SPEAKER_IP>`.
 
 ---
 
+<!-- The installer's next_url links to this heading: don't rename it. -->
 ## 6. Add it in Skypane Voice
 
 **Add it right after setting it up.** Until Voice gives it a key, any device on your network could pretend to
 be it.
+
+The **Visit Device** button in the installer (or **Next** after Bluetooth Wi-Fi setup) brings you here, and so
+does **Visit Device** in the installer's menu later. The steps are in Voice, not on the installer page.
 
 1. In Voice, go to **Speakers**. Under **Add a speaker**, press **Find new speakers**. (You can also press
    **It's done: find my speaker** in the setup guide.)

@@ -8,6 +8,9 @@
 #
 # - No secrets: Wi-Fi is set with Improv (over USB right after the install, or
 #   over Bluetooth: press Mute when asked).
+# - After Wi-Fi, Improv's next step (next_url) opens the guide's "Add it in
+#   Skypane Voice" section. (Over Bluetooth ESPHome still sends a Home Assistant
+#   link second, but the installer only uses the first.)
 # - No encryption key in the firmware (formatBCE's core has `api: encryption:`
 #   with no key): the first controller that adds it (Skypane Voice, or Home
 #   Assistant) gives it its own key.
@@ -67,12 +70,16 @@ ota:
 # ota: platform http_request, http_request:, update: platform http_request and
 # dashboard_import are added by ewt-gen in the build. Don't add them here.
 
+# After Wi-Fi is set (over USB or Bluetooth), the installer's next step opens
+# the guide's "Add it in Skypane Voice" section. Keep this the same in both.
 improv_serial:
+  next_url: https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice
 
 esp32_ble:
 
 improv_ble:
   authorizer: mute_button
+  next_url: https://github.com/almulder/Skypane_Project/blob/main/Guides/respeaker-xvf3800/README.md#6-add-it-in-skypane-voice
   on_start:
     - lambda: id(improv_ble_in_progress) = true;
     - script.execute: control_leds
