@@ -7,7 +7,8 @@ also covers moving a Dot between controllers, checks, and recovery. It was writt
 Skypane's Echo Dot setup sheet and EchoMuse's own docs. Facts the sources could not confirm are marked
 **(unconfirmed)**. Sources are cited in short brackets, like [EchoMuse docs/rooting.md]. Bracketed sources named after Skypane files
 (for example the Voice plans, notices and the Echo Dot setup sheet) are our internal notes, which are not published.
-It was last checked against **Skypane Voice 1.0**. In Voice, the **Echo Dot 2nd gen guide ↗** link next to
+It was last checked against **Skypane Voice 1.1**: in December 2026 a used Dot was set up with it from start to
+finish on a Windows 11 PC (marked **[tested]** below). In Voice, the **Echo Dot 2nd gen guide ↗** link next to
 Speakers > **Add a speaker** > **Converted Echos** > **Echo Dot with EchoMuse** opens this page.
 
 [Back to the Guides index](../README.md)
@@ -35,8 +36,8 @@ Placeholders used below:
 | Model number | **RS03QR** [EchoMuse docs/rooting.md, Hardware] |
 | Codename | **biscuit** (once set up, EchoMuse reports it as `Echo Dot Gen 2 (biscuit)`) |
 | SoC / exploit family | MediaTek MT8163, unlocked with R0rt1z2's amonet exploit, run by bboe's **firebreak** tool [EchoMuse docs/rooting.md] |
-| Stock OS | Fire OS 5 or Fire OS 6. In EchoMuse's guide (written for firebreak v1.5.0), the FireOS 5 target is 5.5.5.4, build `272.6.8.0_user_680767620`, and the FireOS 6 target is build 8349 [EchoMuse docs/rooting.md] |
-| What it runs after this guide | EchoMuse **emOS**. emOS runs on both bases: FireOS 6 on amonet v2.0.0 (firebreak's default) or FireOS 5 on amonet v1.1.0 [EchoMuse docs/rooting.md] |
+| Stock OS | Fire OS 5 or Fire OS 6. In EchoMuse's guide (written for firebreak v1.5.0), the FireOS 5 target is 5.5.5.4, build `272.6.8.0_user_680767620`, and the FireOS 6 target is build 8349 [EchoMuse docs/rooting.md]. firebreak now installs the newer build **8888**, which works too [tested] |
+| What it runs after this guide | EchoMuse **emOS**. emOS runs on both bases: FireOS 6 on amonet v2 (firebreak's default) or FireOS 5 on amonet v1.1.0 [EchoMuse docs/rooting.md] |
 | Controlled by | EchoMuse controller **2.27.1**, run inside Skypane Voice as the **Echo Dot add-on** (Add-ons page > **Echo Dot support**; the **EchoMuse files** row shows the version) [Voice source] |
 
 ### How to tell it is a 2nd gen Dot (not 1st or 3rd gen)
@@ -64,7 +65,7 @@ own XDA thread [Voice Add-ons page; EchoMuse docs/rooting.md]. This guide is for
 | Tool | Version tested | Used for | Where it comes from |
 |---|---|---|---|
 | Google platform-tools (adb, fastboot) | adb 1.0.41 / 37.0.1-15733141 | unlock (firebreak calls them); `adb kill-server` before the wizard | `winget install Google.PlatformTools` or https://developer.android.com/tools/releases/platform-tools |
-| uv / uvx | latest | runs firebreak | https://docs.astral.sh/uv/ |
+| uv / uvx | 0.14.0 | runs firebreak | `winget install astral-sh.uv` or https://docs.astral.sh/uv/ |
 | firebreak | run as `uvx firebreak@latest`, fetched when you run it; EchoMuse's guide was written against v1.5.0 | the unlock | https://github.com/bboe/firebreak |
 | PuTTY | 0.85 | the Dot's USB serial console (repair, moving controllers) | https://www.chiark.greenend.org.uk/~sgtatham/putty/ |
 | Zadig | latest | only if Windows doesn't show the Dot as "Android ADB Interface" | https://zadig.akeo.ie/ |
@@ -133,32 +134,44 @@ These are the steps from EchoMuse's unlock guide, which Voice's Add-ons page lin
 1. **Install the tools once:** adb, fastboot and uv, following firebreak's README for your OS
    (https://github.com/bboe/firebreak#install). On Windows:
    1. `winget install Google.PlatformTools`.
-   2. Install uv from https://docs.astral.sh/uv/ (PowerShell one-liner on that page). Open a new terminal and check
-      `uvx --version`.
-   3. firebreak's current README has further Windows steps (a USB driver, and an administrator PowerShell). Follow
-      them as written there.
+   2. `winget install astral-sh.uv`. Then open a new PowerShell with **Run as administrator** (the unlock was only
+      tested from an administrator window) and check `uvx --version`. Keep this window for step 4.
+   3. Install the USB drivers with the commands in firebreak's README, under Windows. You can **skip UsbDk**: firebreak
+      uses it for the 3rd gen Dot, not for this one, and it is reported broken on Windows 11 25H2 and later. This
+      Dot unlocked without it on Windows 11 26H2 [tested].
 2. **Linux only:** turn off USB autosuspend first:
    `echo -1 | sudo tee /sys/bus/usb/devices/*/power/autosuspend` [EchoMuse docs/rooting.md].
-3. **Plug the Dot into the PC** with the data cable (the micro-USB port also powers it).
-4. **Run the unlock** in a terminal:
+3. **Plug the Dot into the PC** with the data cable (the micro-USB port also powers it). Use a USB port on the
+   computer itself, not a hub, and unplug other Echos and Android devices from USB.
+4. **Run the unlock.** On Windows, in the administrator PowerShell:
+   ```
+   uvx --managed-python firebreak@latest unlock
+   ```
+   On macOS or Linux:
    ```
    uvx firebreak@latest unlock
    ```
-   On Windows, firebreak's current README says to run `uvx --managed-python firebreak@latest unlock` instead.
+   It took about 5 minutes [tested]. The ring changes color and can go dark for a while: leave the Dot plugged in
+   unless the screen tells you to unplug it.
    `unlock` is the same as `unlock fireos6`: rooted Fire OS 6 on amonet v2, which emOS runs on. It keeps the Echo's
    setup; an older Fire OS 6 is updated to the target build first. firebreak reads the device state, does the
    next step and carries on to the target. If it stops, **run the same command again**: it resumes where it
    stopped [EchoMuse docs/rooting.md].
-   - EchoMuse's guide (firebreak v1.5.0) names build 8349 as the Fire OS 6 target. firebreak's current README
-     names 8888, so `@latest` may install a newer build than EchoMuse's guide says **(unconfirmed which one the
-     EchoMuse wizard expects)**.
+   - EchoMuse's guide (firebreak v1.5.0) names build 8349 as the Fire OS 6 target. firebreak now installs 8888, and
+     EchoMuse's wizard accepts it [tested].
+   - **If it asks to erase the Dot, answer `yes`.** A Dot on an old Fire OS 5 (5.5.3.1 in our test) can't keep its
+     Alexa setup when it moves to Fire OS 6. You don't need that setup, and erasing installs Fire OS 6 in both slots
+     [tested].
    - Other targets, for reference only: `unlock fireos5` = rooted Fire OS 5.5.5.4 on amonet v1.1.0 with TWRP
      3.7.0_9-bboe2; `stock` = back to stock Fire OS 6 (erases the Echo); `--factory-reset` = Fire OS 6 in both
      slots and erases the Echo.
-   - Follow firebreak's on-screen prompts exactly (it tells you when to unplug, hold buttons or replug). The button
-     presses for the exploit step are not written in EchoMuse's guide **(unconfirmed)**.
+   - Follow firebreak's on-screen prompts exactly (it tells you when to unplug, hold buttons or replug). If it asks
+     for fastboot: unplug the cable, hold the **action** button (the one with a dot), plug the cable back in, and let
+     go when the ring turns **green**. A ring that stays solid blue can mean a charge-only cable or a bad USB
+     connection: try another cable, then another port [firebreak source].
    - **Remember which target you used.** It decides the button for reaching TWRP later: `unlock` / `fireos6`
-     (amonet v2.0.0) = **+**, `fireos5` (amonet v1.1.0) = **mute** (section 11).
+     (amonet v2) = **+**, `fireos5` (amonet v1.1.0) = **mute** (section 11).
+   - When it's done, don't set the Dot up in the Alexa app, even if the ring turns orange. Go on with section 6.
 5. **If it fails:** run `uvx firebreak@latest report` and post the output in `#support-device-unlocking` on
    EchoMuse's Discord (https://discord.gg/vAPHMDvREG) [EchoMuse docs/rooting.md]. Do not power-cycle repeatedly.
 6. **Shorting / test points:** not needed for a normal unlock. Only a Dot left unbootable by a failed run needs the
@@ -206,14 +219,16 @@ TWRP**: it does not run the exploit, and it cannot see a Dot that is on Fire OS 
    3. Add exactly the address the Add-ons page shows: `http://<VOICE_SERVER_IP>:8772`.
    4. Set the flag to **Enabled** and press **Relaunch**.
    [Skypane Echo Dot setup sheet; Skypane Echo settings notes]
-2. **Stop adb on the PC:** in PowerShell run `adb kill-server`, then in Task Manager end any `adb.exe` still listed
-   [Voice Add-ons page].
+2. **Stop adb on the PC.** First close every program that uses adb, such as Android Studio and its emulators: any adb
+   command starts it again and takes the Dot from the wizard. Then, in PowerShell, run `adb kill-server`, and in Task
+   Manager end any `adb.exe` still listed [Voice Add-ons page]. This also drops adb connections over Wi-Fi, for
+   example to a converted Echo Show or Echo Spot; those devices keep working.
 3. **Put the Dot in TWRP** [EchoMuse docs/rooting.md, Recovery]:
    1. Unplug the Dot's USB cable (its power).
-   2. Hold **+** (volume up) if you unlocked with the default `unlock` / `fireos6` (amonet v2.0.0), or **mute** if
+   2. Hold **+** (volume up) if you unlocked with the default `unlock` / `fireos6` (amonet v2), or **mute** if
       you used `unlock fireos5` (amonet v1.1.0).
    3. Plug the cable back in while still holding the button.
-   4. Let go when the ring changes: **solid white** = TWRP on amonet v2.0.0; **cyan with alternate lights
+   4. Let go when the ring changes: **solid white** = TWRP on amonet v2; **cyan with alternate lights
       flashing** = TWRP on amonet v1.1.0. A **green** ring means fastboot (wrong button): see section 11.
    - Not sure which amonet the Dot has? Follow "Reaching TWRP" in section 11; don't guess over and over.
    - firebreak's current README also has `uvx firebreak@latest twrp`, which "restarts into the recovery already
@@ -221,7 +236,8 @@ TWRP**: it does not run the exploit, and it cannot see a Dot that is on Fire OS 
    - A Dot that already runs emOS (moving or repairing it) gets to recovery with `/init recovery` instead
      (section 10).
 4. **Windows driver check:** Device Manager should show the Dot (in recovery) as **Android ADB Interface**. If it
-   shows an unknown device or another driver: open Zadig > Options > **List All Devices** > pick the Echo >
+   shows **Android Composite ADB Interface**, that's fine too [tested]. If it shows an unknown device or another
+   driver: open Zadig > Options > **List All Devices** > pick the Echo >
    **WinUSB** > **Replace Driver** [Voice Add-ons page].
 5. In Voice > Add-ons > **Set up an Echo Dot**, press **Open the setup wizard**. EchoMuse's wizard opens on
    `http://<VOICE_SERVER_IP>:8772`, already signed in.
@@ -241,7 +257,8 @@ TWRP**: it does not run the exploit, and it cannot see a Dot that is on Fire OS 
 3. Press **Approve and add to Speakers**. Voice waits (up to about 30 s) for EchoMuse to give the Dot an ESPHome port,
    then adds it to **Speakers** by itself [Skypane Echo Dot setup sheet; Voice EchoMuse add-on plan].
    - There is no address to type: a built-in Dot is stored as host **127.0.0.1** with its EchoMuse ESPHome port
-     (**16001** for the first Dot, 16002 for the next, up to 16999) and its EchoMuse device id. Only the add-on can
+     (from **16001** up to 16999; the next Dot gets a higher number, not always the very next one) and its EchoMuse
+     device id. Only the add-on can
      create a 127.0.0.1 speaker; the page refuses loopback for anything typed [Voice source].
    - Approved but not in Speakers yet? Its row shows **Add to Speakers**.
 4. Voice treats a built-in Dot as **secure** only while EchoMuse (asked within the last 10 s) says it is approved,
@@ -252,6 +269,9 @@ TWRP**: it does not run the exploit, and it cannot see a Dot that is on Fire OS 
 **Look** (Standard, Airy, Malevolent, Pride or Custom), **Custom colors** (listen and think colors), **Show the
 volume arc**, and **Identify (30 s)** to make the ring light up so you can find the Dot. Mute is always red and the
 volume arc always cyan [Skypane Echo Dot setup sheet].
+
+**Identify doesn't work yet:** it answers "EchoMuse said no (404)". The EchoMuse in Voice (2.27.1) doesn't have that
+feature; it came with EchoMuse 2.28.0. Nothing is wrong with your Dot.
 
 ### Firmware and emOS updates (Dot's speaker panel in Voice)
 The panel shows the Dot's **Firmware** and **emOS** versions, each with an **Install newest** button. Voice asks
@@ -294,7 +314,7 @@ Below **Echo Dots** (the Dots):
 4. Set a short timer; check it rings and that a "thinking" notice plays.
 5. Press the Dot's action button: nothing harmful should happen.
 6. Restart the Voice container: the Dot should reconnect by itself.
-7. Ring: change **Look** in the Dot's panel and press **Identify (30 s)**; the ring should change and flash.
+7. Ring: change **Look** in the Dot's panel and check that the ring changes. (**Identify** doesn't work yet, see section 8.)
 8. Expected device facts from a read of the Dot's ESPHome info (through the controller): model
    `Echo Dot Gen 2 (biscuit)`, project `EchoMuse.Echo Dot Gen 2 (biscuit) 2.0.0`, audio wav 48 kHz mono 16-bit,
    plus an `action_button` event, `ambient_light` sensor and `mic_muted` binary sensor [Voice EchoMuse plan].
@@ -358,7 +378,7 @@ Which button depends on which amonet the Dot has:
 
 | Dot state | amonet | TWRP button | TWRP ring |
 |---|---|---|---|
-| Unlocked with `unlock` / `unlock fireos6` (firebreak's default), emOS on Fire OS 6 | v2.0.0 | **+** (volume up) | **solid white** |
+| Unlocked with `unlock` / `unlock fireos6` (firebreak's default), emOS on Fire OS 6 | v2 (firebreak installs v2.0.1) | **+** (volume up) | **solid white** |
 | Unlocked with `unlock fireos5`, emOS on Fire OS 5, or after reinstalling Fire OS 5 with firebreak | v1.1.0 | **mute** | **cyan, alternate lights flashing** |
 
 1. Unplug power.
@@ -369,7 +389,7 @@ Which button depends on which amonet the Dot has:
 5. From an emOS Dot that still boots, `/init recovery` on the USB console also enters recovery (section 10).
 
 **Don't know which amonet it has?** emOS runs on both, so having emOS doesn't tell you. Try **+** first: solid
-white means v2.0.0. If the ring is not solid white, unplug and try **mute** **once**: cyan means v1.1.0. **Stop
+white means v2. If the ring is not solid white, unplug and try **mute** **once**: cyan means v1.1.0. **Stop
 there**: don't cycle power more than a couple of times, because every failed boot uses up the preloader's boot
 attempts, and "if both slots run out of attempts the device stops booting altogether" [EchoMuse docs/rooting.md].
 If neither works, run `uvx firebreak@latest report` and ask in `#support-device-unlocking` on EchoMuse's Discord.
