@@ -265,6 +265,19 @@ TWRP**: it does not run the exploit, and it cannot see a Dot that is on Fire OS 
    connected, on TLS and holds its token. Otherwise it shows "not secure" on Speakers, and what it may do is
    your choice, like any speaker [Voice source].
 
+### Wake word settings (Dot's speaker panel in Voice)
+From Voice **1.1.10**, set these in Voice: **Speakers** > the Dot's **Settings**. They change this Dot only.
+- **Wake word**: after you pick another one, the Dot keeps listening for the old word until it has the new one. Voice
+  shows this while it happens.
+- **Sensitivity**: Low, Normal, High or Highest. Higher hears you more easily, but also wakes more often by mistake.
+- **Wake sound**: Off, Quiet, Medium or Loud.
+- **Interrupt an answer**: say the wake word while it's talking, and it stops and listens.
+- **Clean up noise**: helps it hear the wake word in a noisy room.
+- **All settings in EchoMuse** > **Open in EchoMuse**: opens this Dot's own page, for sound, microphones and everything
+  else. Pick **Device** at **Scope** to change something for this Dot only, then press **Push config** at the bottom.
+
+[Voice web app]
+
 ### Ring settings (Dot's speaker panel in Voice)
 **Look** (Standard, Airy, Malevolent, Pride or Custom), **Custom colors** (listen and think colors), **Show the
 volume arc**, and **Identify (30 s)** to make the ring light up so you can find the Dot. Mute is always red and the
@@ -291,8 +304,9 @@ Under **Echo Dot support** (EchoMuse itself):
 - **Delete EchoMuse's data**: every Dot would need the wizard again; remove the Dots from Speakers first.
 
 Below **Echo Dots** (the Dots):
-- **EchoMuse's dashboard** (**Open ↗**): all of EchoMuse's own settings (button, EQ, Bluetooth proxy, wake
-  word...), signed in for you.
+- **EchoMuse's dashboard** (**Open ↗**): all of EchoMuse's own settings (button, EQ, Bluetooth proxy...),
+  signed in for you. For one Dot's wake word, use its **Settings** in Voice instead (above). Before Voice 1.1.10, the
+  wake word is set here.
 - **Dot terminal, SSH keys and uploads**: root-level tools, off until turned on with your Voice password.
 - **Check for Dot updates**: asks EchoMuse's GitHub for newer Dot firmware and emOS (EchoMuse doesn't sign its
   releases yet). Install them from each Dot's speaker panel (above).
@@ -308,8 +322,8 @@ Below **Echo Dots** (the Dots):
 1. Add-ons page: status **on**, the **EchoMuse files** row shows EchoMuse **v2.27.1** (or the version you
    downloaded), and the Dot is listed under **Echo Dots** as approved and connected.
 2. Speakers page: the Dot shows **online** and **not** "not secure" (TLS link with token).
-3. Keep the volume at 50 or less for the first test. Say the wake word set in EchoMuse (EchoMuse offers Alexa,
-   Hey Jarvis, Hey Mycroft, Hey Rhasspy or custom models) and ask "what time is it?". Check Voice's Debug log heard
+3. Keep the volume at 50 or less for the first test. Say the Dot's wake word (see it, or pick another, in
+   **Speakers** > the Dot's **Settings**; before Voice 1.1.10, in EchoMuse's dashboard) and ask "what time is it?". Check Voice's Debug log heard
    it and the reply plays [Voice EchoMuse plan].
 4. Set a short timer; check it rings and that a "thinking" notice plays.
 5. Press the Dot's action button: nothing harmful should happen.
