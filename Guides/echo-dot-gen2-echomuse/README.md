@@ -135,8 +135,29 @@ These are the steps from EchoMuse's unlock guide, which Voice's Add-ons page lin
    (https://github.com/bboe/firebreak#install). On Windows:
    1. `winget install Google.PlatformTools`.
    2. `winget install astral-sh.uv`. Then open a new PowerShell with **Run as administrator** (the unlock was only
-      tested from an administrator window) and check `uvx --version`. Keep this window for step 4.
-   3. Install the USB drivers with the commands in firebreak's README, under Windows. You can **skip UsbDk**: firebreak
+      tested from an administrator window) and check `uvx --version`. Keep this window open for the next step.
+   3. Install the USB drivers and libusb. In the same administrator PowerShell, paste these commands from
+      firebreak 1.12.0's README (if the current README shows others, use those):
+      ```
+      cd $env:TEMP
+      curl.exe -fo fastboot.cab https://catalog.s.download.windowsupdate.com/d/msdownload/update/driver/drvs/2016/10/20940218_0ae8695c01fb84d1fdea5c9a04baf336ec5b1ba7.cab
+      curl.exe -fo mtk.cab https://catalog.s.download.windowsupdate.com/d/msdownload/update/driver/drvs/2016/07/20896845_fdc6bb5aa9a9bac99adf85d931d6c21d1130a96e.cab
+      curl.exe -fLo libusb.7z https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.7z
+      mkdir -Force fastboot, mtk
+      expand -F:* fastboot.cab fastboot
+      expand -F:* mtk.cab mtk
+      pnputil /add-driver fastboot\tplink_winusb.inf /install
+      pnputil /add-driver mtk\cdc-acm.inf /install
+      $d = "$env:LOCALAPPDATA\Programs\libusb"
+      mkdir -Force $d
+      tar -xf libusb.7z -C $d VS2022/MS64/dll/libusb-1.0.dll
+      Remove-Item -Recurse fastboot.cab, mtk.cab, fastboot, mtk
+      [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$d\VS2022\MS64\dll", "User")
+      ```
+      Press Enter once more so the last line runs, and wait for the prompt to come back. Then close that window and open
+      a new administrator PowerShell for step 4. On our test PC the two drivers were
+      already installed, so we did not run these commands there.
+      We left out UsbDk, which firebreak's README also installs: firebreak
       uses it for the 3rd gen Dot, not for this one, and it is reported broken on Windows 11 25H2 and later. This
       Dot unlocked without it on Windows 11 26H2 [tested].
 2. **Linux only:** turn off USB autosuspend first:
@@ -172,6 +193,17 @@ These are the steps from EchoMuse's unlock guide, which Voice's Add-ons page lin
    - **Remember which target you used.** It decides the button for reaching TWRP later: `unlock` / `fireos6`
      (amonet v2) = **+**, `fireos5` (amonet v1.1.0) = **mute** (section 11).
    - When it's done, don't set the Dot up in the Alexa app, even if the ring turns orange. Go on with section 6.
+   - **What it downloads.** In our test firebreak fetched the three files below by itself and kept them in
+     `%LOCALAPPDATA%\firebreak` on the PC. Keep a private copy: if a download site ever goes away, put the files
+     back in that folder with the same names, and firebreak uses them when the checksum matches [firebreak source].
+     These are the files for our Dot, which was on Fire OS 5.5.3.1 and was erased. A Dot on another Fire OS, or another
+     firebreak version, may need other files, so copy every file in that folder after your own unlock.
+
+     | File | Bytes | sha256 |
+     |---|---|---|
+     | `amonet-biscuit-v2.0.1.zip` | 73,550,504 | `ea9cada067783a0d83f025bdd669fd5689148f555054475c7c70c634c542f3b5` |
+     | `boot-root.zip` | 473,633 | `de49cc88b27a8e77cf97cf0156bee50e4ddc0e116c41aaede06b494e38397be0` |
+     | `update-kindle-biscuit_puffin-NS65751_user_8888_0013759592580.bin` | 113,435,156 | `9c6cda9fcad6dd5cc267bdcbf8fcb0b1db245fe34ef92b3f8b323a3f6cc44238` |
 5. **If it fails:** run `uvx firebreak@latest report` and post the output in `#support-device-unlocking` on
    EchoMuse's Discord (https://discord.gg/vAPHMDvREG) [EchoMuse docs/rooting.md]. Do not power-cycle repeatedly.
 6. **Shorting / test points:** not needed for a normal unlock. Only a Dot left unbootable by a failed run needs the
