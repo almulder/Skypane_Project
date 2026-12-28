@@ -80,7 +80,7 @@ We took no TWRP backup and no identity dump on either of our checkers units. We 
 2. **Factory identity (serial, MAC addresses): section 7, step 7**, once LineageOS runs with Rooted debugging on:
    ```
    adb root
-   adb shell "mkdir -p /sdcard/idme-save; for f in /proc/idme/*; do cat $f > /sdcard/idme-save/$(basename $f).txt; done"
+   adb shell 'mkdir -p /sdcard/idme-save; for f in /proc/idme/*; do cat $f > /sdcard/idme-save/$(basename $f).txt; done'
    adb pull /sdcard/idme-save <BACKUP_FOLDER>\checkers-<SHOW5_SERIAL>\idme-save
    adb unroot
    ```

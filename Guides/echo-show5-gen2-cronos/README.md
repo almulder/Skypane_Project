@@ -1,6 +1,6 @@
 # Echo Show 5 (2nd gen, 2021, "cronos"): from stock to Skypane Voice
 
-This guide turns an Amazon Echo Show 5 (2nd generation, 2021, codename `cronos`) into a Skypane Voice speaker and wall panel. The unlock and LineageOS install follow the community XDA threads, which are the authority for those steps; this guide then shows how Skypane Voice adds the Show over Wi-Fi, installs Skypane Satellite and fixes the mute button so it no longer turns the screen off. We tested this on one cronos. Its unlock was done by following the XDA guide, and the exact steps of that run were not recorded, so every unlock detail we could not confirm is marked **(unconfirmed)**. Everything from section 7 on was done and recorded.
+This guide turns an Amazon Echo Show 5 (2nd generation, 2021, codename `cronos`) into a Skypane Voice speaker and wall panel. The unlock and LineageOS install follow the community XDA threads, which are the authority for those steps; this guide has those steps in our own words, then shows how Skypane Voice adds the Show over Wi-Fi, installs Skypane Satellite and fixes the mute button so it no longer turns the screen off. We did this on two cronos Shows. The second one was done from start to finish on 2026-12-27 on Windows 11, and sections 5 to 8 were updated from that run. Steps marked **(from the thread)** come from the XDA threads and we did not need or try them ourselves. Anything we could not confirm is marked **(unconfirmed)**.
 
 [Back to the Guides index](../README.md)
 
@@ -17,15 +17,16 @@ Placeholders used below: `<SHOW5G2_IP>` (the Show's Wi-Fi address), `<SHOW5G2_SE
 | | |
 |---|---|
 | Name | Amazon Echo Show 5, **2nd generation**, released 2021 (release title: "Amazon Echo Show 5 (2021) (cronos)") |
+| Model number | **C76N8S** (on the bottom label) |
 | Codename | **cronos** (`ro.product.device`) |
 | Amazon id | device type `A1XWJRHALS1REP` ("Amazon Echo Show 5 (2021 / 2nd Gen)"); the cronos exploit README also says "AEOCN" (meaning **(unconfirmed)**) |
-| SoC | MediaTek MT8163 family: it is built from the same `amazon_mt8163.xml` manifest as the Echo Spot, Show 5 1st gen and Show 8. The exploit branch is called `mt8163-cronos` |
+| SoC | MediaTek MT8163 family: it is built from the same `amazon_mt8163.xml` manifest as the Echo Spot, Show 5 1st gen and Show 8. The exploit source has a `mt8163-cronos` branch; the unlock thread now links to `mt8163-echo-show` |
 | Screen | 5.5" (same size class as the 1st gen); resolution **(unconfirmed)** |
 | Buttons | Volume Up, Volume Down and the **mic mute (privacy) button** on top, plus a camera shutter slider. **There is no power button**: the mute button is the only key that sends Power |
 | Mute hardware | Its own kernel driver **`gpio-privacy`** (`/sys/devices/platform/gpio-privacy`), not `amazon-gating` like the 1st gen and Show 8. The button is the input device **`gpio-privacy-button`** sending **KEY_POWER (116)**; a second device `gpio-privacy-state` reports `SW_MUTE_DEVICE`. The driver toggles the mute and the red light by itself on every press, short or long |
-| USB | Needed for the unlock; where the port is (exposed or under a cover) is **(unconfirmed)** |
+| USB | **Micro-USB**, needed for the unlock |
 
-**How to tell it apart from the 1st gen (2019, "checkers"):** the 1st gen's label says model **H23K37**; anything else that says Echo Show 5 and was bought 2021 or later is probably a 2nd gen (or the 3rd gen, 2023, which has no LineageOS port we know of) **(unconfirmed)**. In fastboot, `fastboot getvar product` says `CRONOS` ("Echo Show 5 2nd Generation - 2021"; the 1st gen says `CHECKERS`), according to the checkers unlock kit's `fastbrick.ps1`. The checkers kit only names it (its payload rejects a wrong device with "Device mismatch"); never run it on this Show. On LineageOS, `adb shell getprop ro.product.device` says `cronos`, and `adb shell getevent -lp | grep gpio-privacy` finds the button. **Never use checkers, crown or rook files on a cronos**: wrong files boot-loop or brick.
+**How to tell it apart from the 1st gen (2019, "checkers"):** the bottom label says **C76N8S** on the 2nd gen and **H23K37** on the 1st gen. The 3rd gen (2023) has no unlock or LineageOS port we know of. In fastboot, `fastboot getvar product` says `CRONOS` ("Echo Show 5 2nd Generation - 2021"; the 1st gen says `CHECKERS`), and the unlock tool shows the same name. The 1st gen has its own kit (`checkers`); never run it on this Show. On LineageOS, `adb shell getprop ro.product.device` says `cronos`, and `adb shell getevent -lp | grep gpio-privacy` finds the button. **Never use checkers, crown or rook files on a cronos**: wrong files boot-loop or brick.
 
 ---
 
@@ -33,17 +34,17 @@ Placeholders used below: `<SHOW5G2_IP>` (the Show's Wi-Fi address), `<SHOW5G2_SE
 
 ### Hardware
 1. The Echo Show 5 (2nd gen) and its own power adapter.
-2. A USB data cable that fits the Show's USB port **(unconfirmed which type)**.
-3. A PC. Which scripts the cronos kit contains is **inferred from the source branch's `makedist.sh` only** (`bootrom-step.sh`, `fastboot-step.sh`, `boot-fastboot.sh`, `boot-recovery.sh`, and `fastbrick.*` only "if present"); only `boot-fastboot.sh` and `boot-recovery.sh` are in the public branch. Whether the unlock on our unit used Windows or Linux is **(unconfirmed)**. A Linux live USB (for example made with Ventoy) is the safe choice for any bootrom or unbrick work.
-4. Opening the case / test points: not known to be needed for the normal unlock **(unconfirmed)**.
+2. A **micro-USB data cable**. Many only charge; in the thread a bad cable is a common reason the PC never sees the Show.
+3. A Windows or Linux PC. We used Windows 11. A virtual machine does not work **(from the thread)**.
+4. No case opening. This model has **no test point rescue**, so a bad brick is permanent **(from the thread)**.
 
 ### PC software
 | What | Version | Where |
 |---|---|---|
 | Google platform-tools (adb, fastboot) | whatever winget installs (we used adb 1.0.41) | `winget install Google.PlatformTools`, or https://developer.android.com/tools/releases/platform-tools |
-| Google USB driver | r13 | https://developer.android.com/studio/run/win-usb (keep the whole unzipped `usb_driver` folder) |
-| Amazon Kindle Fire USB driver (optional) | `kindle_fire_usb_driver.zip` | Amazon's developer site. Used for the checkers unlock; whether the cronos needs it is **(unconfirmed)** |
-| Python 3 + pyserial (Linux) | | Needed by amonet's `modules\*.py` (handshake/bootrom scripts) **(unconfirmed for the path used on our unit)** |
+| Google USB driver | r13 | https://developer.android.com/studio/run/win-usb (keep the whole unzipped `usb_driver` folder). Use it if the Kindle Fire driver doesn't work |
+| Amazon Kindle Fire USB driver | `kindle_fire_usb_driver.zip` | Amazon's developer site. The thread says to try this one first. Our PC already had both from earlier Echos. Windows used **this one** for our second Show in fastboot, and Google's for `adb` in TWRP |
+| Python 3 + pyserial (Linux) | | Only for the kit's `boot-recovery.sh` / `boot-fastboot.sh` and repair scripts. The Windows unlock does not need it |
 | XDA account (free) | | To download the unlock kit attachment |
 
 ### Files
@@ -52,40 +53,43 @@ We do not host the unlock kit or the ROM. Download them from their original page
 | File | Version | Bytes | sha256 | Source |
 |---|---|---|---|---|
 | `lineage-18.1-20261101-UNOFFICIAL-cronos.zip` | LineageOS 18.1 (Android 11), tag **`lineage-18.1-cronos-v0.6`**, published 2026-11-01 | 485,219,984 | `45f5464ca6ec8b518a66d916de87d8865b73f03c77a487d21155cadcdfe9fa22` | https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-cronos-v0.6 (size and hash from the release page) |
-| cronos unlock kit (amonet for cronos, includes TWRP) | exact file name and version **(unconfirmed)** | | | First post of the XDA cronos unlock thread **4772596** (XDA login needed), see section 13 |
+| `amonet-cronos-v2.0.2.zip` (unlock kit, includes TWRP) | **2.0.2**, the thread's current release on 2026-12-27 | 44,226,582 | `7d0139c3122f926e4c9cee62013077570aa8d6e1bb00fbd93721810a1a72972d` (from our own copy) | First post of the XDA cronos unlock thread **4772596** (XDA login needed), see section 13. If the top of that post names a newer "CURRENT RELEASE", use that. The file name must say **cronos** |
 | `gpio-privacy-button.kl` | `key 116 F12` | 600 | `729d4c12b9b3ce7a57c245c0279a73a825fbf3eac736dbbb06ffb118c5f35bca` | Skypane USB setup kit `files\` (kit not published yet). Not needed for the Wi-Fi path: Voice writes the same line itself. The key mapping it holds is the single line `key 116 F12`, so you can create the file by hand if you need to |
 | Skypane Satellite APK (`SkypaneSatellite-0.7.1.apk`) | 0.7.1 is what Skypane Voice 1.0 installs; 0.5.6, 0.6.0 and 0.7.0 were the versions installed on our Show earlier | 0.7.1: 40,911,871 | 0.7.1: `be433748c8910966655e175c2e6032a5e395c462f1c345bd65e2bd2ad42ee067` | Bundled in Skypane Voice; Voice installs it for you (section 8) |
 | FreeKiosk APK (only if you choose FreeKiosk over the built-in panel) | 2.1.0 (Voice) | 31,109,562 | `fd576edb1a19f87e8b5378e8452669cc3312aa07ec8cb0996cd8b9623ad83112` | https://github.com/RushB-fr/freekiosk/releases |
 
-**Which ROM build we tested:** our Show reported LineageOS `18.1-20261101-UNOFFICIAL-cronos`, build type `userdebug`. The only amazon-oss cronos release with that file name is **v0.6** (2026-11-01; v0.5 was 2026-10-14), so it runs **v0.6**. The sha256 above is the published one, not one taken from our own download.
+**Which ROM build we tested:** both our Shows run LineageOS `18.1-20261101-UNOFFICIAL-cronos` (**v0.6**, build type `userdebug`). On the second one we checked that the zip's sha256 matches the one above before installing it.
 
-The ROM's XDA thread: https://xdaforums.com/t/rom-unofficial-11-cronos-lineageos-18-1-for-the-amazon-echo-show-5-2021.4772598/ (linked from the release page; we could not read it directly, so its install notes are **(unconfirmed)** here).
+The ROM's XDA thread: https://xdaforums.com/t/rom-unofficial-11-cronos-lineageos-18-1-for-the-amazon-echo-show-5-2021.4772598/ (section 6 follows its first post, read on 2026-12-27).
 
 ---
 
 ## 2. Before you start (do not skip)
 
-1. **Keep the Show off Wi-Fi** while it still runs Amazon's software, so a Fire OS update can't patch the exploit (same rule as the 1st gen; for the cronos it is **(unconfirmed)** which Fire OS versions are unlockable: check the XDA thread first).
+1. **Keep the Show off Wi-Fi** while it still runs Amazon's software. Amazon patched the unlock in **Fire OS 6575.1 (NS65751/8848)**, and the Show can update itself. Versions before that should work **(from the thread)**. With a new Show, don't set it up at all: go straight to fastboot (section 5). The unlock tool checks this by itself: on a bootloader from 2026 or later it stops and changes nothing.
 2. This wipes the Show and replaces Amazon's software; Alexa won't work afterwards.
-3. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions) yourself. That bricks MediaTek Echos for good.
-4. In TWRP never use **Format Data**; in Advanced Wipe tick only Data, System and Cache (plus Dalvik/ART cache). This is the rule for the 1st gen and Show 8; assumed the same on cronos **(unconfirmed)**.
+3. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions) yourself. On this model that brick is permanent. The only exception is the unlock kit's own installer (section 5, last paragraph).
+4. In TWRP's Advanced Wipe tick only **Data, System and Cache**. Someone in the thread wiped everything and got stuck at the Amazon logo. **Format Data is part of the install on this model** (section 6); an earlier version of this guide wrongly said never to use it.
 5. Read the cronos unlock thread and ROM thread completely. **If they disagree with this guide, follow them.**
 
 ---
 
 ## 3. Backup steps
 
-We have no backup of our cronos (no TWRP backup, no identity dump). We recommend both, while it runs LineageOS (adapted from our Echo Spot procedure; cronos paths **(unconfirmed)**):
+**Want to keep this Show's own Amazon software?** The only moment for that is after the unlock (section 5) and before the wipe (section 6): in TWRP, **Backup** > tick Boot, System and Data > swipe, then copy it off the Show with the `adb pull` command in step 2 below. We did not do this on either Show **(unconfirmed)**; one person in the thread did not have enough space on the Show for it. Without it, the way back is a stock update file (section 12.5).
+
+We have no backup of either cronos (no TWRP backup, no identity dump). These two can be made while it runs LineageOS (adapted from our Echo Spot procedure; cronos paths **(unconfirmed)**):
 
 1. **Factory identity (serial, MAC addresses)**, Rooted debugging on, over **USB** (not Wireless debugging: `adb root` moves its port). The `/proc/idme` path is taken from the Spot and is **(unconfirmed)** on cronos, so check it first; if `ls` shows nothing or an error, stop and do not guess another path:
    ```
    adb root
    adb shell ls /proc/idme
-   adb shell "mkdir -p /sdcard/idme-save; for f in /proc/idme/*; do cat $f > /sdcard/idme-save/$(basename $f).txt; done"
+   adb shell 'mkdir -p /sdcard/idme-save; for f in /proc/idme/*; do cat $f > /sdcard/idme-save/$(basename $f).txt; done'
    adb pull /sdcard/idme-save <BACKUP_FOLDER>\cronos-<SHOW5G2_SERIAL>\idme-save
    adb unroot
    ```
-2. **TWRP backup** **(unconfirmed on cronos)**: first check which recovery you get. After LineageOS is installed, the recovery partition may hold **Lineage Recovery** instead of TWRP (the cronos device tree builds its own recovery image, `BOARD_RECOVERYIMAGE_PARTITION_SIZE` in `BoardConfig.mk`, and LineageOS replaces recovery when "Update recovery" is on). Run `adb reboot recovery` and look at the screen. If it is **TWRP**: Backup > tick Boot, System, Data > swipe, then copy it off the Show:
+   Check that the folder on the PC holds several files that aren't empty.
+2. **TWRP backup** **(unconfirmed on cronos)**: first check which recovery you get. After LineageOS is installed, the recovery partition may hold **Lineage Recovery** instead of TWRP (the cronos device tree builds its own recovery image, `BOARD_RECOVERYIMAGE_PARTITION_SIZE` in `BoardConfig.mk`, and LineageOS replaces recovery when "Update recovery" is on). Open recovery (section 5, buttons after the unlock) and look at the screen. If it is **TWRP**: Backup > tick Boot, System, Data > swipe, then copy it off the Show:
    ```
    adb pull /data/media/0/TWRP <BACKUP_FOLDER>\cronos-<SHOW5G2_SERIAL>\twrp
    ```
@@ -101,8 +105,8 @@ We have no backup of our cronos (no TWRP backup, no identity dump). We recommend
    winget install Google.PlatformTools
    ```
    Open a new PowerShell window afterwards. If winget says *Access is denied*, adb is running: `adb kill-server`, try again.
-2. Unzip Google's USB driver (for example to `Downloads\usb_driver_r13-windows`).
-3. Only for the USB setup kit scripts: open PowerShell in the kit's setup folder, then
+2. Get both USB drivers from section 1. Run the installer in the Kindle Fire driver zip, and unzip Google's (for example to `Downloads\usb_driver_r13-windows`). Google's has no installer; if Windows needs it, point at it by hand (section 5, "The tool keeps waiting").
+3. Only for the USB setup kit scripts (the kit is **not published yet**, so skip this step): open PowerShell in the kit's setup folder, then
    ```
    Set-ExecutionPolicy -Scope Process Bypass
    Get-ChildItem *.ps1, *.psm1 | Unblock-File
@@ -110,39 +114,77 @@ We have no backup of our cronos (no TWRP backup, no identity dump). We recommend
 
 ---
 
-## 5. Unlock and TWRP (as published; our exact run not recorded)
+## 5. Unlock and TWRP
 
-What the sources say:
-- The unlock is R0rt1z2's **amonet** exploit chain for the cronos: its README describes it as an exploit chain for the Echo Show 5 (2021) that contains a LittleKernel bootloader exploit.
-- What the release kit contains is **inferred from the branch's `makedist.sh`, not from a real cronos kit**. The public `mt8163-cronos` branch (checked 2026-12-18) has at its top only `boot-fastboot.sh`, `boot-recovery.sh`, `makedist.sh`, `modules`, `lk-payload`, `microloader` and `META-INF`; `bin\` is gitignored, and `bootrom-step.sh`, `fastboot-step.sh`, `gpt-fix.sh` and `fastbrick.*` are **not in the branch**. `makedist.sh` would package `bin\preloader.img, lk.bin, cronos-kaeru.bin, tz.img, twrp.img, microloader.bin`, a `brom-payload` and `lk-payload`, those scripts, a separate **gptfix** kit (`gpt-fix.sh` + `bin\gpt-cronos.bin`) and a flashable `META-INF` updater, and copies `fastbrick.*` only "if present" (`|| true`). So TWRP most likely comes inside the unlock kit, as on the 1st gen; the real kit's contents are **(unconfirmed)**.
-- The kit is attached to the first post of XDA thread **4772596**. The 1st gen thread says that 2nd gen owners must follow that thread instead.
+This is the first post of XDA thread **4772596** in our own words, as we did it on 2026-12-27 with kit v2.0.2.
 
-> **WARNING, brick risk. Do not run anything until you have the cronos kit from thread 4772596 and read its own README / first post. Never use the `amonet-checkers-v2.0.2` kit (or any checkers, crown or rook file) on this Show.** Running a wrong `fastbrick`, `bootrom-step.sh` or `gpt-fix.sh`, or flashing a partition table or LK chain meant for another device, is the classic hard brick.
+> **WARNING, permanent brick.** After the Show's 10-second countdown, nothing may be interrupted: no unplugging, no buttons, no PC going to sleep. This model can't be rescued. Never use the `checkers`, `crown` or `rook` files on it.
 
-No step list is given here on purpose: we have no record of the cronos procedure (Windows or Linux, button combinations, driver steps, prompts). Follow the thread's first post exactly. The one general rule from the other Echos that still applies: when TWRP first starts, swipe **Allow Modifications** **(unconfirmed on cronos)**.
+1. Download `amonet-cronos-v2.0.2.zip` from the first post of the thread and check it (value in section 1):
+   ```
+   Get-FileHash .\amonet-cronos-v2.0.2.zip -Algorithm SHA256
+   ```
+   If it doesn't match, delete it and download it again; don't run it. That value is for v2.0.2 only, so a newer kit has a different one.
+2. Install the Amazon Kindle Fire USB driver, or Google's USB driver if that one doesn't work.
+3. Unzip the kit into a new, empty folder and open its `amonet` folder.
+4. Double-click **`fastbrick.bat`** (Linux: `./fastbrick.sh` in a terminal). It says *Make sure device is in fastboot mode and connected!* and waits.
+5. If the Show is on, unplug its power first. Hold **all three top buttons** (Volume Up, Volume Down, Mute), connect its own power adapter while you hold them, and keep holding until the screen says **`=> FASTBOOT mode...`**. If the Amazon logo comes up instead, unplug the power and try again.
+6. Connect the micro-USB cable to the Show and the PC. The tool finds the Show by itself.
+7. **Read what it says before you answer.** Ours said:
+   ```
+   Detected: CRONOS - Echo Show 5 2nd Generation - 2021
+   LK build: 44072a3-20240709_162755
+   Will use payload: fastbrick.img
+   ```
+   It must say **CRONOS**. The tool does not stop on a wrong name by itself. The date in the LK build must be before 2026.
+8. Make sure both cables sit firmly and the PC won't go to sleep, then type **YES** and press Enter. (On Windows, lowercase `yes` starts it too.)
+9. The Show counts down 10 seconds, then the unlock runs. The PC says *Exploit most likely successful!* That does **not** mean it is finished. Leave everything plugged in for up to five minutes. **No TWRP after that? Still don't unplug anything or press a button.** Note what the screen says and ask in the thread first.
+10. The Show restarts into **TWRP** by itself. If it asks, swipe to **allow modifications** **(unconfirmed on cronos)**.
+11. Optional check from the PC: `adb devices` shows `<SHOW5G2_SERIAL>  recovery`.
 
-The cronos button combinations (fastboot, recovery, bootrom/USBDL) are **unknown** to us: they are in the XDA thread. The amonet source has a "volume key fallback" (commit 2025-12-22).
+**Buttons after the unlock** **(from the thread)**. The unlock changes them; holding all three no longer opens fastboot:
+- **TWRP:** plug in the power, then hold only **Volume Up**.
+- **Hacked fastboot:** plug in the power, then hold only **Volume Down**.
+- **USB repair mode:** hold only **Mute + Volume Down** while plugging in the power, with USB connected. The screen stays black. Never write TEE1, LK or Preloader there.
+
+**If something goes wrong** (from the thread and the kit's own messages):
+- **The tool keeps waiting:** try another micro-USB cable first (one person needed a fifth one), then the driver. In Device Manager, a Show without a driver is expected to appear as **Android** with a yellow mark. The steps below come from our 1st gen guide; the cronos has the same USB id there (`VID_0BB4&PID_0C01`), but we did not need them on it:
+  1. Right-click **Android** > **Update driver** > **Browse my computer for drivers** > **Let me pick from a list of available drivers on my computer**.
+  2. If it shows device types, pick **Show All Devices** > **Next**.
+  3. **Have Disk...** > **Browse...** > open `android_winusb.inf` in the complete, unzipped `usb_driver` folder > **OK**.
+  4. Pick **Android Bootloader Interface** > **Next** > **Yes** to the warning. If it is missing, untick *Show compatible hardware*.
+
+  If the PC doesn't see the Show once TWRP is open, do the same again and pick **Android ADB Interface**.
+- **"The exploit has been patched on this firmware version":** the Show has Amazon's fix. It can't be unlocked, and nothing was changed.
+- **"Device mismatch detected!":** wrong kit. Check that yours says cronos.
+- **It says CHECKERS on a C76N8S:** seen after an interrupted unlock or a failed update. Don't run the checkers kit; ask in the thread.
+- **"eMMC is in permanent read-only mode!":** the Show's storage is worn out. It can't be unlocked.
+- **Stuck at "USB Transferring":** don't unplug it on a guess; ask in the thread.
+- **Hacked fastboot works but TWRP doesn't open:** see section 12.3.
+
+Already unlocked with an older kit? Don't run the tool again. Install the newer cronos kit's zip in TWRP **(from the thread)**. That zip rewrites the bootloader, so use only the whole, unchanged zip, don't touch the power or USB until the Show restarts into TWRP by itself, and don't do it without a reason.
 
 ---
 
 ## 6. Install LineageOS 18.1 (v0.6)
 
-The amazon-oss install for all these Echos is: boot TWRP, make sure TWRP is current, **wipe Data, System and Cache**, flash the ROM zip, reboot (as the maintainers' ROM threads say). For cronos specifically **(unconfirmed, follow the cronos ROM thread)**:
+These are the steps of the ROM thread's first post, in our own words. **This erases the Show, including Amazon's software** (section 3 if you want a copy first). Keep power and USB plugged in.
 
-1. Get `lineage-18.1-20261101-UNOFFICIAL-cronos.zip` and check it:
+1. On the PC, check the zip:
    ```
    Get-FileHash -Algorithm SHA256 .\lineage-18.1-20261101-UNOFFICIAL-cronos.zip
    ```
    Must be `45F5464CA6EC8B518A66D916DE87D8865B73F03C77A487D21155CADCDFE9FA22`.
-2. **TWRP current?** **(unconfirmed)** Boot TWRP and read its version on the main screen (or Advanced > About... if your TWRP has it). Compare it with the TWRP version the cronos ROM thread asks for. If yours is older, or you cannot tell, update it first from the newest cronos unlock kit (`bin\twrp.img`) or the way the thread says. We have no source for the required version, so do not go on with an old TWRP from an old kit without checking the thread. Also make sure it is TWRP and not Lineage Recovery (section 3, step 2).
-3. TWRP: **Wipe > Advanced Wipe**, tick Dalvik/ART Cache, Cache, System, Data, swipe. Never Format Data.
-4. TWRP: **Advanced > ADB Sideload**, swipe.
-5. PC:
+2. In TWRP: **Wipe > Format Data**, type `yes`, tap the **check mark** at the bottom right.
+3. **Wipe > Advanced Wipe**, tick only **Data, System and Cache**, swipe. Don't reboot: the Show has no system now.
+4. Leave TWRP open and copy the zip to the Show (about half a minute):
    ```
-   adb sideload lineage-18.1-20261101-UNOFFICIAL-cronos.zip
+   adb push lineage-18.1-20261101-UNOFFICIAL-cronos.zip /sdcard/
    ```
-   Stopping at ~47% with `adb: failed to read command: Success` is a known cosmetic quirk (seen on the 1st gen).
-6. If TWRP offers its app: **Do Not Install**. **Reboot > System**. First boot takes 3-5 minutes.
+   Optional: `adb shell sha256sum /sdcard/lineage-18.1-20261101-UNOFFICIAL-cronos.zip` must show the same value as step 1.
+5. In TWRP: **Install**, pick the zip in `/sdcard`, swipe. Wait until it is finished. If TWRP offers its own app, choose **Do Not Install**.
+6. **Before you reboot:** **Wipe > Format Data** once more, type `yes`, tap the check mark. Our second Show restarted before this step. LineageOS started fine without it, but it is one of the thread's steps. If yours restarts early too, go back and do it **before** section 7, because it erases your setup.
+7. **Reboot > System**. The first start can take 3-5 minutes.
 
 Note: `2-Install-LineageOS.ps1` in the USB setup kit does **not** know cronos (it only has checkers, crown, rook), so do this step by hand.
 
@@ -155,10 +197,11 @@ Note: `2-Install-LineageOS.ps1` in the USB setup kit does **not** know cronos (i
 3. **Settings > About tablet**, tap **Build number** 7 times.
 4. **Settings > System > Advanced > Developer options**:
    - **Wireless debugging**: on (this is how Voice reaches the Show; every LineageOS 18.1 Echo uses pairing code + TLS + a changing port).
+   - If it asks whether to allow Wireless debugging on this network, allow it.
    - **Rooted debugging**: on. Voice needs it for the mute key (section 9). Only the system can flip this switch; neither Voice nor adb can.
    - **USB debugging**: on if you also use a cable.
 5. Things normal on this ROM: the **mute button acts as Power** (screen goes off) until section 9; SELinux is **Permissive** (don't keep sensitive data on it).
-6. Optional check with the USB setup kit (works over USB or after `adb connect`; changes nothing):
+6. Optional check with the USB setup kit, which is **not published yet**, so skip this if you don't have it (works over USB or after `adb connect`; changes nothing):
    ```
    .\1-Check-Device.ps1
    ```
@@ -168,7 +211,7 @@ Note: `2-Install-LineageOS.ps1` in the USB setup kit does **not** know cronos (i
 
 ## 8. Add it in Skypane Voice
 
-The USB setup scripts 3 and 5 refuse a cronos (`Assert-SupportedEcho` allows only crown, checkers, rook). The cronos path is **Voice's "Echo Show or Echo Spot (LineageOS)"** Wi-Fi setup (Voice dev.59+, cronos tested in dev.61/62; use **Skypane Voice 1.0 or newer**, which installs Satellite 0.7.1). This is how our Show was added on 2026-12-08.
+The USB setup scripts 3 and 5 refuse a cronos (`Assert-SupportedEcho` allows only crown, checkers, rook). The cronos path is **Voice's "Echo Show or Echo Spot (LineageOS)"** Wi-Fi setup (Voice dev.59+, cronos tested in dev.61/62; use **Skypane Voice 1.0 or newer**, which installs Satellite 0.7.1). This is how our Shows were added on 2026-12-08 and 2026-12-27.
 
 1. On the Show: Developer options > **Wireless debugging** on and **Rooted debugging** on. Open **Pair device with pairing code**; leave that screen open.
 2. In Voice `<VOICE_URL>`: **Speakers > Add a speaker**, group **Converted Echos**, tile **Echo Show or Echo Spot (LineageOS)** (a **Show 5 (2nd gen) guide ↗** link to this page sits beside it). Type the pairing address from the pairing screen (`<SHOW5G2_IP>:<pair port>`) in **IP address & Port** and the 6-digit code in **Wi-Fi pairing code**, then press **Pair**. **Connect address** is optional: Voice finds the connect port by scanning the Show's IP (ports 32768-60999); if it can't, type the IP address & Port from the top of the Wireless debugging screen there.
@@ -289,26 +332,37 @@ A wrong key file can't boot-loop the Show; Android falls back to `Generic.kl`.
 - **"different speaker" on the Show's row**: a reinstalled Satellite (or another device) answers at this address with a key of its own. Voice shows no **Set up again** button for a Show or Spot: remove this speaker, then add the Show again with the **Echo Show or Echo Spot (LineageOS)** tile (section 8).
 
 ### 12.2 Stuck at the LineageOS logo
-Wait 10 minutes. Then TWRP, wipe Data, System and Cache again and sideload again (section 6).
+Wait 10 minutes. Then open TWRP (Volume Up only, after plugging in the power) and do section 6 again from step 2.
 
 ### 12.3 Getting into TWRP or fastboot
-- Button combinations for cronos: **(unconfirmed)**, see the XDA unlock thread.
-- From a PC (Linux, Python 3), the amonet kit can force the boot mode over USB: `./boot-recovery.sh` (TWRP) or `./boot-fastboot.sh` (fastboot); they run `modules/handshake2.py FACTORYM` or `FACTFACT`. **Precondition:** this works only on a unit **already unlocked with the cronos kit** (the LK payload must be installed), and the script talks to the Show's preloader during its short handshake window at power-on: start the script with the Show **off and unplugged**, then plug it in while the script waits. Against a Show that is already booted, nothing happens. The exact sequence is in the XDA unlock thread **(unconfirmed)**. We have not used these scripts on our unit **(unconfirmed)**.
-- From LineageOS: `adb reboot recovery`. **(unconfirmed)** which recovery this opens: after LineageOS is installed it may be **Lineage Recovery**, not TWRP (section 3, step 2). Look at the screen; if it is Lineage Recovery, get TWRP through the kit's `boot-recovery.sh` path above or the thread's method, and flash nothing until TWRP is confirmed. Lineage Recovery's own "Apply update > Apply from ADB" may also work for a sideload, but no source confirms it for cronos.
+- Use the buttons under "Buttons after the unlock" in section 5.
+- **TWRP doesn't open, but hacked fastboot does** **(from the thread)**: connect USB, then from the kit's `amonet` folder:
+  ```
+  bin\fastboot.exe flash recovery bin\twrp.img
+  bin\fastboot.exe reboot recovery
+  ```
+- The kit also has `boot-recovery.sh` (TWRP) and `boot-fastboot.sh` for an already unlocked Show (Linux, Python 3). We have not used them **(unconfirmed)**.
+- If recovery opens as **Lineage Recovery** instead of TWRP, flash nothing with it until you have TWRP back **(unconfirmed on cronos)**.
 
 ### 12.4 Hard brick
-Follow **only** the **UNBRICK** part of the XDA cronos thread (4772596) and the README of the cronos kit you downloaded from it. No commands are given here on purpose. `makedist.sh` suggests the kit has a `bootrom-step.sh` (Linux, the Show seen as MediaTek preloader/BROM over USB) and a separate **gptfix** kit (`gpt-fix.sh` + `gpt-cronos.bin`) for a broken partition table, but **neither script is in the public branch**, so their use and order are **unknown**. Never run `gpt-fix.sh` (or anything that writes a partition table) on a guess, and never use the `amonet-checkers-v2.0.2` kit or any other device's files: a wrong partition table or LK chain is a permanent brick. Whether a teardown or test point is needed on cronos is **(unconfirmed)**. Never flash LK, Preloader, TZ or TEE yourself.
+This model has no test point rescue, so some bricks are permanent. If the Show was unlocked with kit 2.0.0 or newer, the USB repair mode in section 5 may still answer. Get help in the unlock thread **(4772596)** before you write anything, never write TEE1, LK or Preloader, and never use another model's files **(from the thread)**.
 
 ### 12.5 Back to stock Fire OS
-Possible in principle by flashing an Amazon update file in TWRP (that is the 1st gen procedure); the cronos firmware file and steps are **(unconfirmed)**, see the XDA thread.
+**(From the thread; we have not done this.)** If you made a TWRP backup of Amazon's software, restore it in TWRP. Otherwise:
+1. Download the newest stock update for this model from https://ftvdb.com/ and rename it from `.bin` to `.zip`.
+2. Open TWRP and copy the file to the Show with adb or MTP.
+3. **Wipe**, swipe to **Factory Reset**, then **Install** the file.
+4. Reboot. The first start takes a while.
+
+One person who did this found the Show restarting into TWRP now and then.
 
 ---
 
 ## 13. Sources
-- XDA cronos unlock thread (R0rt1z2): https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/ (the thread number **4772596** is the reliable part; the words before it in the link are **(unconfirmed)**. If the link does not open, search XDA for that thread number.)
-- XDA cronos ROM thread: https://xdaforums.com/t/rom-unofficial-11-cronos-lineageos-18-1-for-the-amazon-echo-show-5-2021.4772598/
+- XDA cronos unlock thread (Rortiz2), read 2026-12-27: https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/
+- XDA cronos ROM thread, read 2026-12-27: https://xdaforums.com/t/rom-unofficial-11-cronos-lineageos-18-1-for-the-amazon-echo-show-5-2021.4772598/
 - ROM release: https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-cronos-v0.6 (older: v0.1 2025-12-20 .. v0.5 2026-10-14)
-- Exploit source: https://github.com/R0rt1z2/amonet/tree/mt8163-cronos
+- Exploit source: https://github.com/R0rt1z2/amonet/tree/mt8163-echo-show
 - Device tree: https://github.com/amazon-oss/android_device_amazon_cronos (branch `lineage-18.1`), vendor: https://github.com/amazon-oss/android_vendor_amazon_cronos
 - Kernel: https://github.com/amazon-oss/android_kernel_amazon_mt8163; manifest: https://github.com/amazon-oss/local_manifests (`lineage-18.1`)
 - Google USB driver: https://developer.android.com/studio/run/win-usb
