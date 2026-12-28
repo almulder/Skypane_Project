@@ -121,6 +121,28 @@ The installer page also says this under the **Connect** button.
 At the time of writing, the installer page offers firmware **2026.12.6-s2** (formatBCE's 2026.12.6), built
 with ESPHome 2026.12.1. Newer releases may be listed there later.
 
+### If the installer page doesn't work
+
+You can install the same firmware from a file. **(We have not tried this on a real speaker.)**
+
+1. Download `firmware-esp32s3-2026.12.6-s2.bin` from the
+   [release page](https://github.com/almulder/Skypane_Project/releases/tag/respeaker-xvf3800-2026.12.6-s2).
+   Don't use the `.ota.bin` file: that one is only for updates.
+2. Install Python 3.10 or newer, then run `python -m pip install esptool`.
+3. Plug the USB-C cable into the **XIAO** board's port and run this in the folder with the file:
+
+   ```
+   python -m esptool --chip esp32s3 write-flash 0x0 firmware-esp32s3-2026.12.6-s2.bin
+   ```
+
+   If it can't find the speaker, hold the XIAO's **BOOT** button while you plug it in, then try again.
+4. Leave the speaker plugged in and wait a few minutes: it may be updating its sound chip (see the next part).
+   Then set up Wi-Fi (section 5, Way 1). If the Wi-Fi page still can't find the speaker after that, unplug it,
+   plug it back in and wait a few minutes again.
+
+Installing from a file may keep the speaker's old settings and key **(unconfirmed)**. If it was used with
+another system before, factory reset it too (section 8).
+
 ### Important: don't unplug it after the first start
 
 The first time the speaker starts with new firmware, it may **update its sound chip (DSP)**. That takes a few
@@ -323,12 +345,36 @@ and add it within a few minutes. If that doesn't help, install the newest firmwa
 
 **The sound chip (DSP) says Update failed or No response.**
 - **Update failed:** restart the speaker (unplug it, wait a few seconds, plug it back in) and leave it plugged
-  in so it can try again. Or press **Reflash the sound chip** in Settings and keep it plugged in.
-- **No response:** the sound chip must be installed over USB with Seeed's `dfu-util` tool, using the **XMOS**
-  USB-C port (the one next to the headphone jack). Follow the "Flashing the DSP over USB" steps on formatBCE's
+  in so it can try again. Or press **Reflash the sound chip** in Settings and keep it plugged in. If it still
+  says **Update failed** after that, use the USB steps under **No response** below.
+- **No response:** put the sound chip's firmware back over USB. These steps come from formatBCE's
   [XVF3800 page](https://github.com/formatBCE/Respeaker-ESPHome-integration/blob/main/readme/xvf3800/README.md)
-  and Seeed's XVF3800 wiki. Use the **i2s master** 48k firmware file. If `dfu-util -l` finds nothing, unplug
-  the power, hold **Mute**, plug the power back in, and let go when the red light flashes (Safe Mode).
+  and [Seeed's wiki](https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/).
+  1. Install **dfu-util**.
+     - Windows: download `dfu-util-0.11-binaries.tar.xz` from <https://dfu-util.sourceforge.net/releases/>,
+       extract it, and open a Command Prompt in its `win64` folder.
+     - macOS: `brew install dfu-util`
+     - Linux: `sudo apt install dfu-util`. Put `sudo` in front of the `dfu-util` commands below.
+  2. Download [Seeed's firmware repository](https://github.com/respeaker/reSpeaker_XVF3800_USB_4MIC_ARRAY) as a
+     **ZIP** (**Code > Download ZIP**) and extract it. Don't save the single file from the browser: it can get
+     damaged. The file you need is `xmos_firmwares/i2s/respeaker_xvf3800_i2s_master_v1.0.9_48k.bin`. Don't use
+     the `slave` file: the speaker stays silent with it.
+  3. Start the chip in **Safe Mode**: unplug all power, hold the **Mute** button, and plug the USB cable from
+     your computer into the **XMOS** USB-C port (the one next to the headphone jack). Let go when the red light
+     flashes. This is needed because the chip's normal firmware for this speaker can't be updated over USB.
+  4. Run `dfu-util -l`. You should see **reSpeaker DFU Upgrade** in the list.
+     - Windows says `Cannot open DFU device` with `LIBUSB_ERROR_NOT_SUPPORTED`? Open
+       [Zadig](https://zadig.akeo.ie/), choose **Options > List All Devices**, pick **reSpeaker 3800** or
+       **reSpeaker XVF3800 4-Mic Array**, and install the **WinUSB** driver. Then do step 3 again.
+  5. Run this, with the path to the file from step 2:
+
+     ```
+     dfu-util -R -e -a 1 -D respeaker_xvf3800_i2s_master_v1.0.9_48k.bin
+     ```
+
+     It worked if it ends with `Done!`. A warning about an invalid DFU suffix is normal.
+  6. Unplug the cable, then power the speaker the way you normally do. It now installs its own newer sound chip
+     firmware, which takes a few minutes. Don't unplug it. After that, **Sound chip (DSP)** should show **OK**.
 
 **Replies sound distorted.**
 Turn the volume down. Use a speaker within the board's limits (section 2), and don't raise Output gain with

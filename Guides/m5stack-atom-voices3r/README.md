@@ -1,7 +1,7 @@
 # M5Stack Atom VoiceS3R with Skypane Voice
 
 This guide walks you through setting up an **M5Stack Atom VoiceS3R** (formerly called the **Atom EchoS3R**,
-SKU **C126**) as a voice speaker for Skypane Voice. Skypane Voice is a self-hosted voice assistant that runs
+SKU **C126-ECHO**) as a voice speaker for Skypane Voice. Skypane Voice is a self-hosted voice assistant that runs
 in one Docker container. You don't need Home Assistant.
 
 [Back to the Guides index](../README.md)
@@ -21,21 +21,24 @@ yet **(unconfirmed)**. How Voice adds it, and how safe the connection is, depend
 
 | Firmware | Encryption | How Voice adds it |
 |---|---|---|
-| **M5Stack's prebuilt firmware** (GitHub release `2026.10.0`, file `atom-voices3r-satellite.factory.bin`) | **None** | You tick **Allow without encryption**. |
+| **M5Stack's current prebuilt firmware** (GitHub release `2026.12.1`, file `m5stack-atom-voices3r-voice-assistant.factory.bin`) | **Yes**. Voice gives the speaker its own key. | You press **Yes, add it**. You must add it **within 15 minutes** of plugging it in. |
+| **Earlier prebuilt** (GitHub release `2026.10.0`, file `atom-voices3r-satellite.factory.bin`) | **None** | You tick **Allow without encryption**. |
 | **Older Atom EchoS3R prebuilt** (GitHub release `2026.3.0`, file `atom-echos3r-voice-assistant.factory.bin`) | **None** | You tick **Allow without encryption**. |
-| **Firmware built from M5Stack's current files** (`main` branch, ESPHome 2026.12 or newer) | **Yes**. Voice gives the speaker its own key. | You press **Yes, add it**. You must add it **within 15 minutes** of plugging it in. |
+| **Firmware you build from M5Stack's current files** (release `2026.12.1` or newer, ESPHome 2026.12 or newer) | **Yes**. Voice gives the speaker its own key. | You press **Yes, add it**. You must add it **within 15 minutes** of plugging it in. |
 
-What is missing today:
+What to use:
 
-- **M5Stack has not yet published a prebuilt file with encryption.** Their current files on GitHub support
-  encryption, but no release has been built from them yet (as of 2026-12-18). M5Stack's build system is
-  already set up to publish one in a future release, probably named
-  `m5stack-atom-voices3r-voice-assistant.factory.bin` **(unconfirmed)**.
-- Until then you have two choices:
-  1. **Easy:** flash M5Stack's prebuilt file and add it to Voice **without encryption**
-     ([section 4A](#4a-easy-way-m5stacks-prebuilt-file-no-encryption)).
-  2. **Safer, more work:** build the firmware yourself from M5Stack's current files
-     ([section 4B](#4b-safer-way-build-the-encrypted-firmware-yourself)).
+- **Use M5Stack's prebuilt file from release `2026.12.1`** ([section 4A](#4a-easy-way-m5stacks-prebuilt-file)).
+  It came out on 2026-12-22. It is made from their files that turn encryption on without a built-in key, so
+  you no longer need to build anything to get encryption. We haven't tried this file on a real speaker yet
+  **(unconfirmed)**.
+- Building it yourself ([section 4B](#4b-build-the-encrypted-firmware-yourself)) is only needed if you want to
+  change something in the firmware.
+
+In the rest of this guide, "encrypted build" means the 2026.12.1 file or your own build from section 4B.
+
+Good to know:
+
 - Adding the encrypted build to Voice has **not yet been tested end to end on a real Atom VoiceS3R
   (unconfirmed)**. Voice already supports the same "speaker has encryption on but no key yet" setup used by
   other ESPHome speakers.
@@ -53,20 +56,21 @@ It is small and cheap. It suits a desk, bedroom or small room. For a large or no
 better microphone array, such as a reSpeaker XVF3800 or a Home Assistant Voice PE, will hear you better.
 
 **Name changes.** M5Stack renamed the **Atom EchoS3R** to **Atom VoiceS3R** in October 2026. It is the same
-hardware (C126). Older shop pages, videos and firmware may still use the old name.
+hardware (C126-ECHO). Older shop pages, videos and firmware may still use the old name.
 
 When it runs, the speaker shows up on your network as **`atom-voices3r-XXXXXX`** (the last six characters
 come from its network address), with the friendly name **M5Stack Atom VoiceS3R Voice Assistant**.
 
 ## 2. Where to buy
 
-- M5Stack's own shop: <https://shop.m5stack.com/> (search for "Atom VoiceS3R" or the SKU **C126**).
+- M5Stack's own shop: <https://shop.m5stack.com/> (search for "Atom VoiceS3R" or the SKU **C126-ECHO**).
 - Electronics resellers that carry M5Stack, such as DigiKey, Mouser or Switch Science.
 
 The price was about **US$14.50** when we last looked **(unconfirmed; not rechecked)**.
 
-Make sure you buy the **Atom VoiceS3R / Atom EchoS3R (C126)**. The original **Atom Echo** (also sold as
-"Atom Voice") is a different, older speaker with [its own guide](../atom-echo/README.md).
+Make sure you buy the **Atom VoiceS3R / Atom EchoS3R (C126-ECHO)**. Plain **C126** is the **AtomS3R**, a
+different product. The original **Atom Echo** (also sold as "Atom Voice") is a different, older speaker with
+[its own guide](../atom-echo/README.md).
 
 ## 3. What you need
 
@@ -79,7 +83,7 @@ Make sure you buy the **Atom VoiceS3R / Atom EchoS3R (C126)**. The original **At
 - Skypane Voice **1.0 or newer**, running and reachable from your computer.
 - Optional, but recommended: a way to give the speaker a **fixed IP address** in your router (a "DHCP
   reservation"). Voice talks to speakers by IP address.
-- Only for [section 4B](#4b-safer-way-build-the-encrypted-firmware-yourself): a computer with **Docker** (or
+- Only for [section 4B](#4b-build-the-encrypted-firmware-yourself): a computer with **Docker** (or
   Python) to run **ESPHome 2026.12 or newer**.
 
 **If the speaker is already in Home Assistant:** remove it there first (see [section 6](#6-reset-and-removing-it-from-home-assistant)).
@@ -87,31 +91,44 @@ Don't run the speaker in Home Assistant and Voice at the same time.
 
 ---
 
-## 4A. Easy way: M5Stack's prebuilt file (no encryption)
+## 4A. Easy way: M5Stack's prebuilt file
 
-This is the simplest path. The trade-off: the connection between Voice and the speaker is **not encrypted**,
-so anything on your network could pretend to be this speaker.
+1. Download this file, or use a copy you saved:
+   <https://github.com/m5stack/esphome-yaml/releases/download/2026.12.1/m5stack-atom-voices3r-voice-assistant.factory.bin>
+2. Plug the Atom VoiceS3R into your computer with the USB-C cable.
+3. Open **ESPHome Web** (<https://web.esphome.io/>), press **Connect**, pick the speaker's port, press
+   **Install**, and choose the downloaded file. Don't unplug the speaker during flashing.
+   **What you should see:** ESPHome Web reports the install finished.
+   - **No port, or it can't connect?** Put the speaker in download mode: keep it plugged in, hold the
+     **reset button** until the green light inside comes on, then let go. The green light goes off. Try again.
+4. Unplug the speaker, wait 5 seconds, and plug it back in. This starts the new firmware and a fresh
+   15-minute window (see [the note below](#the-15-minute-window-encrypted-build-only)).
+5. Continue with [section 5 (Wi-Fi)](#5-connect-it-to-wi-fi).
 
-1. Plug the Atom VoiceS3R into your computer with the USB-C cable.
-2. Open M5Stack's web flasher for the Atom VoiceS3R Home Assistant satellite:
-   <https://burner.m5stack.com/YN4M2Y>
-   - We couldn't check which version this link serves. It is probably the same `2026.10.0` build with no
-     encryption **(unconfirmed)**.
-   - If that link doesn't work, download
-     <https://github.com/m5stack/esphome-yaml/releases/download/2026.10.0/atom-voices3r-satellite.factory.bin>
-     and flash it with **ESPHome Web** (<https://web.esphome.io/>): **Connect**, pick the speaker's port,
-     **Install**, choose the downloaded file.
-3. Pick the speaker's serial port when Chrome asks, and start the flash. Wait until it says it is done.
-   **What you should see:** the flasher reports success. Don't unplug the speaker during flashing.
-4. Continue with [section 5 (Wi-Fi)](#5-connect-it-to-wi-fi).
+**Without ESPHome Web:** use Espressif's `esptool` (version 5, from
+<https://github.com/espressif/esptool/releases>). Unzip it, put the firmware file in the same folder as
+`esptool`, open a terminal in that folder, and run this with your own port in place of `COM4`
+**(unconfirmed on a real device)**:
+
+```sh
+esptool --port COM4 write-flash 0x0 m5stack-atom-voices3r-voice-assistant.factory.bin
+```
+
+On Linux and Mac, and in Windows PowerShell, type `./esptool` instead of `esptool`. Then do steps 4 and 5.
+
+**M5Stack's own web flasher** (<https://burner.m5stack.com/YN4M2Y>) also has a firmware for this speaker, but
+its page doesn't show us which version it installs. If you use it, disconnect the port on that page and
+restart the speaker when it's done. Voice tells you whether it has encryption when you add it.
 
 Don't use the ready-made YAML snippet on M5Stack's documentation page that points at
 `examples/voice_assistant/atom-voices3r-satellite.factory.yaml`. That file was renamed on GitHub
 (the folder is now `examples/voice-assistant/`, with a dash), so the old link no longer works.
 
-## 4B. Safer way: build the encrypted firmware yourself
+## 4B. Build the encrypted firmware yourself
 
-M5Stack's current files (on the `main` branch) turn encryption on **without a built-in key**. The first
+You only need this if you want to change something in the firmware.
+
+M5Stack's current files (release `2026.12.1` and newer) turn encryption on **without a built-in key**. The first
 program that connects gives the speaker its key, and after that only that program can talk to it. Voice does
 this for you when you press **Yes, add it**. M5Stack's files are MIT licensed, so you may build them yourself.
 
@@ -122,7 +139,7 @@ the build computer needs internet access.
 1. Get M5Stack's files:
 
    ```sh
-   git clone https://github.com/m5stack/esphome-yaml.git
+   git clone --branch 2026.12.1 https://github.com/m5stack/esphome-yaml.git
    cd esphome-yaml
    ```
 
@@ -156,22 +173,24 @@ connections until you power it off and on again. So:
 
 ## 5. Connect it to Wi-Fi
 
-The firmware gives you three ways to set up Wi-Fi. Use whichever is easiest. On the encrypted build these all
-work only during the first 15 minutes after power-on.
+The firmware gives you three ways to set up Wi-Fi. Use whichever is easiest. On the encrypted build,
+Bluetooth and the hotspot stop 15 minutes after power-on. Wi-Fi setup over USB keeps working. Unplugging the
+speaker and plugging it back in starts the 15 minutes again.
 
 **Option 1: ESPHome Web over USB (what M5Stack recommends)**
 
 1. Keep the speaker plugged into your computer.
 2. In **ESPHome Web** (<https://web.esphome.io/>), press **Connect** and pick the speaker's port.
-3. Press **Connect to Wi-Fi**, choose your 2.4 GHz network, and type the password.
+3. Press **Configure Wi-Fi** (M5Stack's page calls it **Connect to Wi-Fi**), choose your 2.4 GHz network,
+   and type the password.
    **What you should see:** ESPHome Web says the device is connected, and may show its IP address.
 
 **Option 2: Bluetooth (Improv)**
 
-Supported by the encrypted build from M5Stack's current files. Home Assistant's companion app or the Improv
-web page (<https://www.improv-wifi.com/>) can find the speaker over Bluetooth and send it your Wi-Fi details.
-Bluetooth switches itself off a few seconds after the speaker joins Wi-Fi. Whether the older prebuilt files
-offer this too is **(unconfirmed)**.
+Supported by the 2026.12.1 and 2026.10.0 files. Home Assistant's companion app or the Improv web page
+(<https://www.improv-wifi.com/>) can find the speaker over Bluetooth and send it your Wi-Fi details.
+Bluetooth switches itself off a few seconds after the speaker joins Wi-Fi. Whether the older Atom EchoS3R file
+(2026.3.0) offers this is **(unconfirmed)**.
 
 **Option 3: Its own Wi-Fi hotspot**
 
@@ -234,10 +253,11 @@ If the speaker won't boot properly, reflash it over USB (section 4). That always
    - `m5stack.voices3r-satellite` (a config built from M5Stack's base file only)
    - `m5stack.atom-echos3r-voice-assistant` (the older Atom EchoS3R prebuilt)
 4. Then:
-   - **No-encryption firmware (section 4A):** Voice shows a warning and the **Allow without encryption**
-     box. Read the warning, tick the box, then press **Yes, add it**.
-   - **Encrypted firmware (section 4B):** Voice says it will give this speaker its own key. Press
-     **Yes, add it**. Do this within 15 minutes of the speaker powering on.
+   - **No-encryption firmware (release 2026.10.0 or older):** Voice shows a warning and the **Allow without
+     encryption** box. Read the warning: without encryption, anything on your network could pretend to be this
+     speaker. Tick the box, then press **Yes, add it**.
+   - **Encrypted firmware (release 2026.12.1, or your own build):** Voice says it will give this speaker its
+     own key. Press **Yes, add it**. Do this within 15 minutes of the speaker powering on.
 5. **What you should see:** the speaker appears in your speaker list. Say the wake word and ask something
    simple. The light should react, and you should hear Voice answer.
 
@@ -260,8 +280,9 @@ fixed key written into the YAML (`api: encryption: key:`), which this guide does
   **different speaker**, power-cycle the speaker and press **Set up again** within 15 minutes (see
   [section 6](#factory-reset)). Or remove it from Voice, power-cycle the speaker, and add it again within
   15 minutes.
-- When M5Stack publishes a release with an encrypted Atom VoiceS3R file, you can switch from section 4B to
-  that file.
+- **Moving from the old file without encryption (2026.10.0 or older):** remove the speaker in Voice, install
+  the 2026.12.1 file ([section 4A](#4a-easy-way-m5stacks-prebuilt-file)), set up Wi-Fi again if it asks, and
+  add it within 15 minutes of plugging it in. Voice gives it a key this time.
 
 ---
 
@@ -276,7 +297,7 @@ fixed key written into the YAML (`api: encryption: key:`), which this guide does
 | Encrypted build: Voice can't connect, or the speaker drops the connection right away | The 15-minute window has probably closed. Unplug the speaker for 5 seconds, plug it back in, and press **Find new speakers** again right away. |
 | The speaker's row shows **different speaker** after a reset or reflash (encrypted build) | Unplug it for 5 seconds, plug it back in, and press **Set up again** within 15 minutes. If Voice says the speaker has a key of its own, factory reset it first. |
 | Voice says the speaker needs a key | The speaker already has a key from somewhere else (for example Home Assistant). Factory reset it (hold the button 10 seconds) or reflash it, then add it again. |
-| Voice asks you to tick **Allow without encryption** but you expected encryption | The speaker is running a prebuilt file without encryption. Flash your own build (section 4B) if you want encryption. |
+| Voice asks you to tick **Allow without encryption** but you expected encryption | The speaker is running an older prebuilt file. Install the 2026.12.1 file (section 4A). |
 | It hears you poorly | Move it closer to where you talk, away from fans and TVs. This is a small, single-module speaker. |
 | It forgot its Wi-Fi | Redo section 5. If it keeps happening, check that your router's 2.4 GHz band is on. |
 
@@ -284,7 +305,7 @@ fixed key written into the YAML (`api: encryption: key:`), which this guide does
 
 ## 10. Known limits
 
-- **No encrypted prebuilt file from M5Stack yet.** You either build it yourself or use it without encryption.
+- **The encrypted prebuilt file (2026.12.1) is new.** We haven't tried it on a real speaker **(unconfirmed)**.
 - **15-minute key window** on the encrypted build. If you miss it, power-cycle the speaker.
 - **Not tested end to end on a real Atom VoiceS3R with Voice yet (unconfirmed).**
 - **No firmware updates from Voice** yet.

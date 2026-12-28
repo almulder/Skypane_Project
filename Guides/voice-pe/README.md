@@ -35,7 +35,8 @@ Home Assistant and ESPHome). It has:
 - a **USB-C** port for power (and for installing firmware)
 - an ESP32-S3 chip with **2.4 GHz Wi-Fi only**
 
-Its firmware is open source (Apache 2.0): <https://github.com/esphome/home-assistant-voice-pe>.
+Its firmware is open source (ESPHome License: GPLv3 for the C++/runtime code, MIT for the rest):
+<https://github.com/esphome/home-assistant-voice-pe>.
 
 **Where to buy:** the official page <https://www.home-assistant.io/voice-pe/> lists the shops that sell it in
 your country. Buy from one of those, so you get a genuine unit.
@@ -141,11 +142,47 @@ This writes a fresh copy of the official firmware. It also wipes the old key and
 4. Press **Connect**. Your browser shows a list of ports: pick the one that appeared when you plugged in the
    speaker, then **Connect** in that list, then **Install**.
    - **No port in the list?** Try another USB-C cable (many only charge), then another USB port.
+   - **Still no port, or the install won't start?** Put the speaker in install mode by hand: unplug it, hold the
+     **center button** down, plug the USB cable into the computer while still holding, wait about 3 seconds, then let
+     go. The ring may stay dark; that is normal. Press **Connect** again. When the install is done, unplug the speaker
+     and plug it back in. We worked this out from the firmware source and the chip maker's docs, and have not
+     tried it on a real Voice PE **(unconfirmed)**.
 5. Install the **latest stable** version (not a beta). Keep the page open and the speaker plugged in until it says
    it is done (about a minute). It restarts by itself.
 6. If it asks for Wi-Fi, pick your 2.4 GHz network and type its password. Then you can skip section 6.
 7. The installer page talks about adding the device to Home Assistant. **Ignore that.** You add it to Skypane Voice
    instead (section 7).
+
+#### If the official installer page is gone: install from a saved file
+
+We have not tried these steps on a real Voice PE **(unconfirmed)**. They come from the ESPHome and esptool docs.
+
+You need the file `home-assistant-voice-esp32s3.factory.bin` (from the
+[firmware's GitHub releases](https://github.com/esphome/home-assistant-voice-pe/releases), or your own saved copy).
+Don't use the `.ota.bin` file here: that one is only for updates. Don't use the files with `8mb` in the name: they are
+a separate build for boards with 8 MB of storage, and the normal installer doesn't use them.
+
+**In the browser:**
+
+1. In Chrome or Edge on a computer, open <https://web.esphome.io>.
+2. Plug in the Voice PE with a data USB-C cable, press **Connect** and pick its port.
+3. Press **Install**, choose the saved `.factory.bin` file and start the install. Keep the speaker plugged in until it
+   is done. Then go to section 6.
+4. If Voice later says the speaker still has a key from before, do the reset in A above.
+
+**Without any website (Windows):**
+
+1. Download `esptool` for Windows (a zip file) from <https://github.com/espressif/esptool/releases>, or use your saved
+   copy. Unzip it and put the `.factory.bin` file in the same folder as `esptool.exe`.
+2. Plug in the Voice PE. Open **Device Manager → Ports (COM & LPT)** and note its COM number.
+3. Open a Command Prompt in that folder and run this, with your own COM number in place of `COM4`:
+
+   ```
+   esptool.exe --chip esp32s3 --port COM4 write-flash --erase-all 0x0 home-assistant-voice-esp32s3.factory.bin
+   ```
+
+4. `--erase-all` clears everything first, including the old key and Wi-Fi. When it finishes, unplug the speaker, plug
+   it back in, and go to section 6.
 
 ---
 
@@ -324,7 +361,11 @@ again. Or skip searching and type `<SPEAKER_IP>` in **Speaker's address**.
 - Move closer, or use the USB option instead.
 
 **No port shows up in the USB installer.**
-Try another USB-C cable (many only charge), another USB port, and Chrome or Edge on a computer.
+Try another USB-C cable (many only charge), another USB port, and Chrome or Edge on a computer. Still no port, or the
+install won't start? Put the speaker in install mode by hand: unplug it, hold the **center button** down, plug the USB
+cable into the computer while still holding, wait about 3 seconds, then let go. The ring may stay dark; that is
+normal. Press **Connect** again. When the install is done, unplug the speaker and plug it back in. We have not tried
+this on a real Voice PE **(unconfirmed)**.
 
 **It joined Wi-Fi but keeps dropping.**
 Make sure it joined a 2.4 GHz network with a good signal. Some "smart" or mesh routers steer devices badly; a
@@ -356,9 +397,9 @@ new device.
 ## Credits
 
 Home Assistant Voice Preview Edition is a product of Nabu Casa / the Open Home Foundation. Its firmware is
-[home-assistant-voice-pe](https://github.com/esphome/home-assistant-voice-pe) (Apache 2.0) by the Open Home
-Foundation / ESPHome. Skypane Voice is a separate project and is not made or endorsed by them. Home Assistant is a
-trademark of its owners.
+[home-assistant-voice-pe](https://github.com/esphome/home-assistant-voice-pe) (ESPHome License: GPLv3 for the
+C++/runtime code, MIT for the rest) by the Open Home Foundation / ESPHome. Skypane Voice is a separate project and
+is not made or endorsed by them. Home Assistant is a trademark of its owners.
 
 ---
 

@@ -34,7 +34,7 @@ The Satellite1.1 was backordered and sold out in mid-December 2026. Check the st
 
 - Skypane Voice **1.0 or newer**.
 - A **30 W USB-C PD power supply**. Plug it into the HAT's **CORE/ESP** USB-C port. The **XMOS/SNDCARD** port does not power the amplifier, so the speaker will be quiet or silent if you power it from that port.
-- A **2.4 GHz** Wi-Fi network. The speaker can't use 5 GHz. Ethernet is optional: add the PoE/W5500 module and the speaker finds it on its own.
+- A **2.4 GHz** Wi-Fi network. The speaker can't use 5 GHz. Ethernet is optional and needs firmware **v0.3.0 or newer**: add the PoE/W5500 module and the speaker finds it on its own. The v0.3.0 release notes call this module upcoming, so check the store.
 - To install or reinstall firmware: a computer with **Chrome or Edge** (not a phone, Safari or Firefox) and a USB-C cable that **carries data**.
 - To set up Wi-Fi over Bluetooth instead: a phone or computer with Bluetooth and Chrome (not an iPhone).
 
@@ -44,7 +44,7 @@ A speaker that Home Assistant already set up has Home Assistant's key in it. Voi
 
 1. In Home Assistant, go to **Settings → Devices & services → ESPHome**.
 2. Find the Satellite1, open its menu (three dots), and choose **Delete**.
-3. Reset the speaker ([Step 3](#step-3-reset-to-factory-if-needed)) or reinstall its firmware ([Step 2](#step-2-install-the-firmware-only-if-needed)). Either one clears the old key.
+3. Reset the speaker ([Step 3](#step-3-reset-to-factory-if-needed)) or reinstall its firmware with **Erase** ticked ([Step 2](#step-2-install-the-firmware-only-if-needed)). Either one clears the old key.
 
 Don't run the speaker in Home Assistant's ESPHome integration and in Voice at the same time.
 
@@ -54,8 +54,8 @@ New speakers already have the firmware, so you can skip this step. Use it if the
 
 1. On the computer, open the maker's web installer in Chrome or Edge: **[FutureProofHomes docs: Flash via USB-C](https://docs.futureproofhomes.net/satellite1-flash-via-usb-c/)**.
 2. Connect a data USB-C cable to the **CORE/ESP32** port.
-3. Click **Connect** and pick the speaker's port. It shows up as a USB JTAG device.
-4. Click **Install**. Choosing **Erase** is optional. Erasing also removes the old Wi-Fi settings and any old key.
+3. The page asks which firmware to flash. Choose **Stable** (not Beta) and click **Next**, then **Install**. (The maker's written steps call this last button **Connect**.)
+4. Your browser shows a list of ports. Pick the speaker's port (it shows up as a USB JTAG device) and click **Connect**. In the window that opens, click **Install**. It asks whether to erase the device. Tick **Erase** if the speaker was used with Home Assistant or anything else: that removes the old Wi-Fi settings and any old key. Then click **Next** and **Install**.
 5. When the installer asks, set up Wi-Fi in the same window. Pick your 2.4 GHz network and type its password.
 6. **Leave it plugged in for a few minutes.** On the first start after a flash, the speaker checks its XMOS sound chip. If the chip has a different version, the speaker re-flashes it. A blue LED ring shows the progress. Don't unplug it or restart it during this.
 
@@ -63,10 +63,23 @@ New speakers already have the firmware, so you can skip this step. Use it if the
 1. Separate the Core board from the HAT.
 2. Hold the **BOOT** button on the Core while you plug in the USB-C cable.
 3. Release BOOT after about 3 seconds.
-4. Run the web installer again.
+4. Run the web installer again. When it is done, unplug the cable and put the HAT back on the Core board.
+
+**Don't want to take it apart?** Unplug the speaker. Hold the **right (Action) button** on the HAT while you plug the USB-C cable into the HAT's **CORE/ESP32** port. Let go after about 3 seconds, then run the web installer again.
 
 **Other options:**
-- Every [GitHub release](https://github.com/FutureProofHomes/Satellite1-ESPHome/releases) includes `satellite1.factory.bin` (full install) and `satellite1.ota.bin` (update).
+- **Install from a saved file (if the maker's page is gone).** Every [GitHub release](https://github.com/FutureProofHomes/Satellite1-ESPHome/releases) includes `satellite1.factory.bin` (full install) and `satellite1.ota.bin` (updates only). Use the **factory** file here. We have not tried these steps on a real Satellite1 **(unconfirmed)**; they come from the ESPHome and esptool docs.
+  - **In the browser:** in Chrome or Edge on a computer, open <https://web.esphome.io>. Plug a data USB-C cable into the **CORE/ESP32** port, click **Connect**, pick the speaker's port, click **Install** and choose the saved `satellite1.factory.bin`. When it is done, leave the speaker plugged in for a few minutes while it checks its XMOS chip (item 6 above). Then go to [Step 4](#step-4-put-it-on-wi-fi). If Voice later says the speaker still has a key, do [Step 3](#step-3-reset-to-factory-if-needed).
+  - **Without any website (Windows):**
+    1. Download `esptool` for Windows (a zip file) from <https://github.com/espressif/esptool/releases>, or use your saved copy. Unzip it and put `satellite1.factory.bin` in the same folder as `esptool.exe`.
+    2. Plug in the speaker. Open **Device Manager → Ports (COM & LPT)** and note its COM number.
+    3. Open a Command Prompt in that folder and run this, with your own COM number in place of `COM4`:
+
+       ```
+       esptool.exe --chip esp32s3 --port COM4 write-flash --erase-all 0x0 satellite1.factory.bin
+       ```
+
+    4. `--erase-all` also clears the old Wi-Fi and key. When it finishes, unplug the speaker, plug it back in, and leave it alone for a few minutes while it updates its XMOS chip (item 6 above). Then go to [Step 4](#step-4-put-it-on-wi-fi).
 - Tinkerers can adopt the speaker in their own ESPHome dashboard with `config/satellite1.dashboard.yaml`. That build has **no** update entity, **no** update feed and **no** "Beta firmware" switch, so updates through Voice won't work with it. Most people should use the web installer.
 
 ## Step 3: Reset to factory (if needed)
@@ -87,8 +100,8 @@ Choose one:
 
 - **During the USB install (Step 2).** The installer asks for Wi-Fi at the end.
 - **Over Bluetooth.** On a phone or computer with Bluetooth, open [Improv Wi-Fi](https://www.improv-wifi.com/) in Chrome and click **Connect**. If it asks, press the speaker's **right (Action) button** to allow it. Then pick your 2.4 GHz network. This doesn't work on an iPhone.
-- **Over USB later.** Open the web installer, click **Connect**, then choose Wi-Fi settings. You don't need to reinstall.
-- **Ethernet.** If you added the PoE/W5500 module, plug in the cable. The speaker finds the module on its own.
+- **Over USB later.** Open the web installer and follow [Step 2](#step-2-install-the-firmware-only-if-needed), items 1 to 3. When your browser shows the list of ports, pick the speaker's port and click **Connect**. In the window that opens, choose the Wi-Fi option, not **Install** **(unconfirmed)**. You don't need to reinstall.
+- **Ethernet (firmware v0.3.0 or newer).** If you added the PoE/W5500 module, plug in the cable. The speaker finds the module on its own.
 
 Give the speaker a fixed IP address (a DHCP reservation) in your router so Voice can always reach it.
 
@@ -110,7 +123,7 @@ You will **not** see the "Allow without encryption" box for this speaker. If you
 - **Where updates come from.** The official firmware checks FutureProofHomes' update feed (stable: `manifest.json`; beta: `manifest-beta.json`, both in the FutureProofHomes/Documentation repo). Voice doesn't download or carry any firmware. When an update is available and you click **Install** on the speaker's update control in Voice, the speaker downloads the update itself from FutureProofHomes.
 - **Beta firmware.** The speaker has a **Beta firmware** switch. Turning it on makes the speaker use the beta feed. Leave it off unless you want to test pre-releases.
 - **XMOS updates come with it.** Each ESP32 firmware release contains a matching XMOS image. On the first start after an update, the speaker re-flashes the XMOS if its version differs. You never update the XMOS separately. (Manual "XMOS Flash" and "XMOS Full Erase and Reinstall" buttons exist only in the optional debug build.)
-- **Versions when this was written.** The stable release is v0.2.2 (December 15, 2026). It was built with ESPHome 2026.10.2 and includes XMOS v1.1.0. The beta is v0.3.0-beta.1 (December 18, 2026). The development branch uses XMOS v1.2.0-beta.0. The firmware needs at least ESPHome 2026.10.2.
+- **Versions when this was written.** The stable release is v0.3.0 (December 22, 2026). It was built with ESPHome 2026.10.2 and includes XMOS v1.2.0. The stable release before it was v0.2.2 (December 15, 2026), with XMOS v1.1.0. The beta feed still offers v0.3.0-beta.1 (December 18, 2026), which is older than the stable release. The firmware needs at least ESPHome 2026.10.2.
 - **After an update,** leave the speaker powered for a few minutes, just as after a first install.
 
 ## Troubleshooting
@@ -125,8 +138,8 @@ You will **not** see the "Allow without encryption" box for this speaker. If you
 | Voice shows "Allow without encryption" | It's running a custom build with no key settings. Reinstall the official firmware with the web installer. |
 | Voice doesn't recognize the model | Make sure you're on Voice 1.0 or newer and that the speaker runs FutureProofHomes firmware. The speaker must report `FutureProofHomes.Satellite1`. |
 | No update offered in Voice | Dashboard (adopted) builds have no update feed. Reinstall from the web installer to get updates. |
-| Web installer finds no port | Use a data cable on the CORE/ESP32 port, or use the BOOT-button method in [Step 2](#step-2-install-the-firmware-only-if-needed). |
-| Reset or install fails partway | Separate the Core from the HAT, hold BOOT while plugging in, release after 3 seconds, and re-flash. |
+| Web installer finds no port | Use a data cable on the CORE/ESP32 port, or use the BOOT-button or Action-button method in [Step 2](#step-2-install-the-firmware-only-if-needed). |
+| Reset or install fails partway | Separate the Core from the HAT, hold BOOT while plugging in, release after 3 seconds, and re-flash. Then put the HAT back on. To do it without taking the speaker apart, use the Action-button method in [Step 2](#step-2-install-the-firmware-only-if-needed). |
 
 ## Known limits
 
@@ -139,7 +152,7 @@ You will **not** see the "Allow without encryption" box for this speaker. If you
 
 ## License and credits
 
-Firmware by **FutureProofHomes**: [Satellite1-ESPHome](https://github.com/FutureProofHomes/Satellite1-ESPHome) (ESPHome firmware) and [Satellite1-XMOS](https://github.com/FutureProofHomes/Satellite1-XMOS) (sound chip firmware). The repository's LICENSE file says MIT plus GPLv3 for some components **(unconfirmed: the full text was not re-read)**. Skypane Voice only recognizes this speaker and links to the maker's installer. It doesn't change, carry or redistribute the firmware.
+Firmware by **FutureProofHomes**: [Satellite1-ESPHome](https://github.com/FutureProofHomes/Satellite1-ESPHome) (ESPHome firmware) and [Satellite1-XMOS](https://github.com/FutureProofHomes/Satellite1-XMOS) (sound chip firmware). The ESPHome firmware uses the ESPHome License: GPLv3 for the C++/runtime files and MIT for the rest. The sound chip firmware uses the XMOS Public Licence v1. Skypane Voice only recognizes this speaker and links to the maker's installer. It doesn't change, carry or redistribute the firmware.
 
 ## Sources
 

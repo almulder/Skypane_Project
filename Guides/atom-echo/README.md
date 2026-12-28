@@ -110,11 +110,13 @@ You need this when the speaker is stuck on an old Wi-Fi network, or before givin
   Atom Echo firmware is set up to do.)**
 - **Full erase by USB:** ESPHome's Ready-Made Projects installer doesn't offer to erase the speaker, and
   installing over the old firmware can keep its saved Wi-Fi. To wipe it completely, plug it in, open
-  **ESPHome Web** (<https://web.esphome.io>) in Chrome or Edge, press **Connect**, pick the port, and use
-  its option to erase the device (for example **Prepare for first use**, which erases it). Then install the
-  speaker firmware again from the Ready-Made Projects page
-  ([section 5](#5-install-the-firmware-usb-one-time)). Use this if the speaker had other firmware, or the
-  button reset doesn't work. **(unconfirmed: the exact button names on ESPHome Web.)**
+  **ESPHome Web** (<https://web.esphome.io>) in Chrome or Edge, press **Connect**, pick the port, press
+  **Prepare for first use**, and turn on **Erase the device first** before you install. That wipes
+  everything, saved Wi-Fi included, and puts a blank ESPHome on it. Then install the speaker firmware
+  again ([section 5](#5-install-the-firmware-usb-one-time)). Use this if the speaker had other firmware, or
+  the button reset doesn't work. Without that page, `esptool --port COM4 erase-flash` does the same wipe
+  (use your own port; [section 5](#if-the-ready-made-projects-page-doesnt-work) says where to get `esptool`).
+  **(unconfirmed on a real device.)**
 
 After a reset the speaker needs Wi-Fi again ([section 6](#6-put-it-on-wi-fi)).
 
@@ -137,19 +139,45 @@ The easiest way to start is inside Voice:
 
 On ESPHome's page:
 
-6. Choose the **Voice Assistant** projects, then the **M5Stack Atom Echo**. **(unconfirmed: the exact
-   names on ESPHome's page change from time to time.)**
+6. Choose **Voice assistant**, then **M5Stack Atom Echo Development Kit**. (These were the names on
+   2026-12-28. They change from time to time.)
 7. Plug the Atom Echo into the computer with the data cable.
 8. Press **Connect**. Chrome shows a list of ports. Pick the one that appeared when you plugged it in.
-   If nothing new appears, try another cable or USB port. The Atom Echo uses an FTDI USB chip: on Windows,
-   install the FTDI driver from M5Stack's Atom Voice page (<https://docs.m5stack.com/en/atom/atomecho>) if no
-   port appears.
+   If nothing new appears, try another cable or USB port. The Atom Echo uses an FTDI USB chip. If no
+   port appears on Windows, install the FTDI driver:
+   - Download `FTDI_Windows_Desktop_x64_2.12.36.20.zip` from M5Stack's Atom Voice page
+     (<https://docs.m5stack.com/en/atom/atomecho>), or use a copy you saved. The page also has files for
+     Windows on ARM and for Mac.
+   - Unzip it and plug in the Atom Echo.
+   - Open **Device Manager**. Find the device that isn't recognized, usually called `M5Stack` or
+     `USB Serial`, and install the driver from the unzipped folder.
+   - If it still isn't recognized, install the driver a second time. M5Stack says some computers need that.
 9. Press **Install** and confirm. Don't unplug it while it installs. It takes a minute or two.
 10. When it's done, the installer may offer to set up Wi-Fi. If it does, pick your 2.4 GHz network and type
     its password. If it doesn't, go on to [section 6](#6-put-it-on-wi-fi).
 
 When it's idle and waiting for the wake word, the light is a soft white (the listen light). You can turn it
 off in its settings ([section 9](#9-settings-worth-knowing)).
+
+### If the Ready-Made Projects page doesn't work
+
+You can install the same firmware from a file. **(unconfirmed on a real device.)**
+
+1. Get `m5stack-atom-echo-esp32.factory.bin`, version **26.6.1**, from
+   <https://github.com/esphome/wake-word-voice-assistants/releases/tag/26.6.1>, or use a copy you saved.
+2. Plug in the Atom Echo and open **ESPHome Web** (<https://web.esphome.io>) in Chrome or Edge. Press
+   **Connect**, pick the port, press **Install**, and choose the file.
+3. If ESPHome Web isn't available either, use Espressif's `esptool` (version 5, from
+   <https://github.com/espressif/esptool/releases>). Unzip it, put the firmware file in the same folder as
+   `esptool`, open a terminal in that folder, and run this with your own port in place of `COM4`:
+
+   ```sh
+   esptool --port COM4 write-flash 0x0 m5stack-atom-echo-esp32.factory.bin
+   ```
+
+   On Linux the port looks like `/dev/ttyUSB0`. On Linux and Mac, and in Windows PowerShell, type `./esptool`
+   instead of `esptool`.
+4. Go on to [section 6](#6-put-it-on-wi-fi). The speaker's own hotspot works without any website.
 
 ---
 
@@ -285,15 +313,16 @@ What they are:
 How they would probably work with Voice:
 
 1. M5Stack publishes ESPHome configurations for both
-   (<https://github.com/m5stack/esphome-yaml>). They need **ESPHome 2026.12.0 or newer** (the
-   `min_version` in those configurations; M5Stack's docs page may name an older version).
+   (<https://github.com/m5stack/esphome-yaml>). They need **ESPHome 2026.12.0 or newer** if
+   you build them yourself.
 2. Unlike the Atom Echo, these configurations ask for **encryption without a fixed key** ("keyless"). That
    means the speaker waits for a key, and Voice would give it its own private key when you add it, as it
    does for a [reSpeaker](../respeaker-xvf3800/README.md).
 3. To install the firmware, by USB the first time, either:
    - use M5Stack's ready-built firmware: its Home Assistant guides for these models link to it (flash it with
-     M5Stack's WebBurner, then set up Wi-Fi with ESPHome Web). Whether these ready-built images also wait
-     for a key, like the configurations do, is **(unconfirmed)**. Or
+     M5Stack's WebBurner, then set up Wi-Fi with ESPHome Web). M5Stack's GitHub release 2026.12.1
+     has ready-built files made from configurations that wait for a key. The two newer guides name the exact
+     files. Or
    - build and install it yourself with the ESPHome Device Builder (ESPHome's dashboard, which also runs on
      its own in Docker, without Home Assistant).
 
@@ -313,8 +342,8 @@ If you try one, please open an issue on this repository with what worked, so it 
 - Try another USB-C cable. Many only charge.
 - Try another USB port, directly on the computer, not on a hub.
 - Use Chrome or Edge on a computer, not a phone.
-- On Windows, install the FTDI driver from M5Stack's Atom Voice page
-  (<https://docs.m5stack.com/en/atom/atomecho>) and try again.
+- On Windows, install the FTDI driver ([section 5](#5-install-the-firmware-usb-one-time), step 8) and try
+  again.
 
 **Find new speakers doesn't list it**
 - Check it's on your **2.4 GHz** Wi-Fi: your router should list it.

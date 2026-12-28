@@ -43,7 +43,7 @@ Placeholders used below: `<SHOW5_IP>` (the Show's Wi-Fi address), `<SHOW5_SERIAL
 |---|---|---|
 | Google platform-tools (adb, fastboot) | fastboot 37.0.1 | `winget install Google.PlatformTools`, or https://developer.android.com/tools/releases/platform-tools |
 | Google USB driver | r13 (`usb_driver_r13-windows`) | https://developer.android.com/studio/run/win-usb. Keep the **whole** unzipped `usb_driver` folder (`android_winusb.inf`, both `.cat` files, `source.properties`, `amd64\` and `i386\`): the INF needs the co-installer DLLs in those two subfolders, so the INF alone fails at *Have Disk...* |
-| Amazon Kindle Fire USB driver (optional) | `kindle_fire_usb_driver.zip` | Amazon's developer site. It was downloaded during the second unit's unlock, but whether it was actually needed is **(unconfirmed)**. One Windows 11 user reported needing the Fire driver, and that its installer may "fail" but work after a reboot. Try the Google driver first. |
+| Amazon Kindle Fire USB driver (optional) | `kindle_fire_usb_driver.zip` | https://amzndevresources.com/firetablets/kindle_fire_usb_driver.zip (linked from Amazon's page https://developer.amazon.com/docs/fire-tablets/connecting-adb-to-device.html). Unzip it into a new folder, double-click the *Fire_Devices ABD drivers* file and go through the installer. It was downloaded during the second unit's unlock, but whether it was actually needed is **(unconfirmed)**. One Windows 11 user reported needing the Fire driver, and that its installer may "fail" but work after a reboot. Try the Google driver first. |
 | An XDA forum account (free) | | Needed to download the amonet attachment |
 
 ### Files
@@ -67,7 +67,7 @@ We do not host the unlock tool or the ROM. Download them from their original pag
 1. **Keep the Echo off Wi-Fi** while it still runs Amazon's software. A Fire OS update can patch the exploit. If it is already on Wi-Fi, forget the network in its settings or turn off the router's 2.4/5 GHz for it.
 2. **Patched firmware:** the XDA thread's first post says the exploit was **patched in Fire OS 6575.1 (6.5.7.5.1, NS65751/8848)**: do not update the device if you plan to unlock it, and **boot directly into fastboot mode**. So don't start Fire OS to look around. Go straight to fastboot with the 3-button hold (section 5 step 5). fastbrick's own `lk_build_desc` check is the safe test: on a patched (2026 or later) bootloader it stops and leaves the Echo untouched. Reading the version in Fire OS (Settings > Device options > About, exact menu may differ) is optional, and only with Wi-Fi already off.
 3. Know the risks: this wipes the Echo, voids the warranty, and can brick it. The Echo can't use Alexa afterwards. Going back to stock needs a stock image or your own TWRP backup from step 5.11 (section 12.5).
-4. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions), not even in USBDL mode. That bricks the Echo for good. The files `bin\preloader.img`, `bin\lk.bin`, `bin\tz.img` and `bin\tee-payload.bin` in the amonet folder are exactly these: **never** `fastboot flash` or `dd` them by hand. And `amonet-checkers-v2.0.2.zip` is itself a TWRP-installable zip that rewrites preloader, lk, tz, the payload, TWRP and misc: only install it in TWRP to install or upgrade amonet as the XDA thread says, never "just to try something".
+4. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions) by hand, not even in USBDL mode. That bricks the Echo for good. Only two things may write them: the amonet kit's own tools (section 5 and section 12.4), and Amazon's own update file if you go back to stock (section 12.5; read the warning there first). The files `bin\preloader.img`, `bin\lk.bin`, `bin\tz.img` and `bin\tee-payload.bin` in the amonet folder are exactly these: **never** `fastboot flash` or `dd` them by hand. And `amonet-checkers-v2.0.2.zip` is itself a TWRP-installable zip that rewrites preloader, lk, tz, the payload, TWRP and misc: only install it in TWRP to install or upgrade amonet as the XDA thread says, never "just to try something".
 5. Never use TWRP's **Format Data**. In Advanced Wipe tick **Data, System and Cache** (Dalvik/ART Cache is optional and harmless), **nothing else**. Wiping more can brick it.
 
 ---
@@ -243,7 +243,30 @@ Use Skypane Voice 1.0 or newer. It sets up the checkers mute button and red ligh
 If Voice says Rooted debugging is off: turn it on, then the Show's settings in Voice > Firmware > **Reinstall**.
 
 **Red light left as is?** Voice only writes the red light files when `ro.boot.veritymode` is `disabled` (it never lets `adb remount` turn verity off by itself). Its messages and what to do:
-- *"This Show's system can't be changed without turning verity off, so the red light was left as is. Run setup part 4 (4-Setup-MuteButton.ps1) from a PC once."*: plug the Show into a PC by USB, run `.\4-Setup-MuteButton.ps1` once (section 9; it remounts `/vendor` itself), then Voice > the Show > Firmware > **Reinstall**. The kit is not published yet. Without it: `adb root`, then `adb remount` (it turns verity off and asks for a reboot), `adb reboot`, then Voice > the Show > Firmware > **Reinstall**, so Voice sees verity off and writes the red light files itself **(unconfirmed)**. The kit's own `skypane-echo.sh` and `skypane-echo.rc` (section 9) are not published, so they can't be pushed by hand.
+- *"This Show's system can't be changed without turning verity off, so the red light was left as is. Run setup part 4 (4-Setup-MuteButton.ps1) from a PC once."*: plug the Show into a PC by USB, run `.\4-Setup-MuteButton.ps1` once (section 9; it remounts `/vendor` itself), then Voice > the Show > Firmware > **Reinstall**. The kit is not published yet. Without it: `adb root`, then `adb remount` (it turns verity off and asks for a reboot), `adb reboot`, then Voice > the Show > Firmware > **Reinstall**, so Voice sees verity off and writes the red light files itself **(unconfirmed)**.
+  If you have the setup kit's two files, you can also put them on by hand, over USB or port 5555, with Rooted
+  debugging on. The files are `skypane-echo.sh` (3,873 bytes, sha256
+  `cd163009e77c5162b6fd246a26339c7393df22bacdd06db1fc462ff35b74e43d`) and `skypane-echo.rc` (754 bytes, sha256
+  `f3cf20b92def377919774878d4d665cb13ab5455e75bb7241f7e9c54af8aa964`). These are the setup script's own
+  commands **(typed by hand: unconfirmed)**. Check both sha256 values first. If one is different, the file's line
+  endings were probably changed; get a clean copy.
+  1. Make the system writable:
+     ```
+     adb root
+     adb remount
+     ```
+     If it asks for a restart, run `adb reboot`, wait for Android to start, then run `adb root` and `adb remount`
+     again. Don't go on until it says *remount succeeded*.
+  2. Copy the files and restart:
+     ```
+     adb push skypane-echo.sh /vendor/bin/skypane-echo.sh
+     adb push skypane-echo.rc /vendor/etc/init/skypane-echo.rc
+     adb shell "chmod 755 /vendor/bin/skypane-echo.sh && chcon u:object_r:vendor_file:s0 /vendor/bin/skypane-echo.sh"
+     adb shell "chmod 644 /vendor/etc/init/skypane-echo.rc && chcon u:object_r:vendor_configs_file:s0 /vendor/etc/init/skypane-echo.rc"
+     adb unroot
+     adb reboot
+     ```
+  3. Check section 11, steps 4 and 5.
 - *"Android couldn't make this Show's system writable without a restart ... Restart the Show, then open its settings, Firmware, Reinstall."*: unplug the Show for a moment, then press **Reinstall** in Voice.
 
 ---
@@ -338,18 +361,58 @@ Hold **Volume Down** while plugging in power (unlocked fastboot). Then, from the
    bin\fastboot.exe flash swdl bin\twrp.img
    bin\fastboot.exe reboot recovery
    ```
-   **(unconfirmed)** by hand on an already-unlocked checkers. Warning: amonet's updater targets `swdl_real` where it exists, which suggests the partitions are renamed after the unlock, so plain `swdl` may not be the partition this script expects.
+   **(unconfirmed)** by hand on an already-unlocked checkers. The repair in 12.4 runs the same commands in its step 7. Warning: amonet's updater targets `swdl_real` where it exists, which suggests the partitions are renamed after the unlock, so plain `swdl` may not be the partition this script expects.
 
 ### 12.4 Hard brick (no fastboot, no TWRP)
 Follow the **UNBRICK** section of the XDA checkers thread:
-- amonet 2.x preloader USBDL mode: hold **Mute + Volume Down** while plugging in power, USB connected; then `bootrom-step.sh` (Linux only; the PC sees `MT65xx Preloader`, USB `0E8D:2000`).
+- **amonet 2.x repair mode (Linux only)** **(steps read from the kit's own scripts; we have not run them)**:
+  1. On the Linux PC, install Python 3, pyserial and fastboot. On Ubuntu or Debian:
+     `sudo apt install python3 python3-serial fastboot`. The script refuses to run while ModemManager is running:
+     `sudo systemctl stop ModemManager`.
+  2. Unzip `amonet-checkers-v2.0.2.zip` and open a terminal in its `amonet` folder. Leave the Echo unplugged for now.
+  3. Start the script first: `sudo ./bootrom-step.sh`. It says *Waiting for device*.
+  4. Connect the USB cable, then hold **Mute + Volume Down** while you plug in the power. The PC sees
+     `MT65xx Preloader`, USB `0E8D:2000`.
+  5. Read what it detects. It must say `checkers`; it stops by itself if the Echo is another known model. If the model
+     is right, it goes on and writes without asking. If it says the device is unknown or has no `device_type_id`, stop
+     with Ctrl+C. If it says *rpmb looks broken*, press Enter only if you are repeating an earlier try; otherwise stop
+     with Ctrl+C.
+  6. Don't unplug anything while it writes. It ends with *Reboot to unlocked fastboot* and the Echo restarts into
+     fastboot.
+  7. Put TWRP back: `sudo ./fastboot-step.sh`. It writes TWRP to `recovery` and `swdl`, with the same commands as
+     12.3 item 3. Read the `swdl` warning there first, and ask in the XDA thread if you are not sure. The Echo
+     restarts into TWRP. Then do section 6 again.
+
+  If it says *Not in hacked USBDL mode*, the Echo started its normal preloader: unplug it, start the script again and
+  try the buttons again.
 - If even that fails: teardown and short test point **TP30 to GND**, with the power and USB flex still connected, Linux only.
-- Never flash LK, Preloader, TZ or TEE in this mode, and never write amonet's `bin\preloader.img`, `lk.bin`, `tz.img` or `tee-payload.bin` by hand.
+- Never flash LK, Preloader, TZ or TEE by hand in this mode, and never write amonet's `bin\preloader.img`, `lk.bin`, `tz.img` or `tee-payload.bin` by hand. `bootrom-step.sh` writes LK and TEE itself (and the preloader in the test point route); that is the only exception in this mode.
 
 A Linux live USB (for example made with Ventoy) is the reliable host for these steps.
 
 ### 12.5 Back to stock Fire OS
-If you made the stock TWRP backup (section 5 step 11): push it back to `/data/media/0/TWRP` and use TWRP > **Restore** **(unconfirmed on checkers)**. Otherwise flash Fire OS **6.5.7.0** or **6.5.3.4** (the Amazon `.bin` renamed to `.zip`) in TWRP. Where to download those `.bin` files is **(unconfirmed)**; look in the XDA unlock thread. The Echo must stay off Wi-Fi afterwards, or Fire OS may update and lock it again **(unconfirmed)**.
+> **WARNING, permanent brick.** Amazon's update file also writes the bootloader: it writes the preloader and tries to
+> write LK, TEE and the partition table. A failed or interrupted install can brick the Echo for good. Keep the power
+> and USB connected and touch nothing until TWRP says it is done.
+
+Before you start, read what the checkers unlock thread (section 13) says about going back to stock. If it differs from the steps here, follow the thread.
+
+If you made the stock TWRP backup (section 5 step 11), use that first: push it back to `/data/media/0/TWRP` and use TWRP > **Restore** **(unconfirmed on checkers)**. Otherwise install Amazon's own update file for `checkers` **(we have not done this on a checkers; the TWRP steps are the ones the 2nd gen thread gives)**:
+
+1. Download this file from Amazon's server (address and md5 from the FTVDB list,
+   https://ftvdb.com/echo/firmware/com.amazon.checkers.android.os/):
+   - Fire OS **6.5.7.0** (NS6570/6086), 1,373,368,598 bytes, md5 `eb56aa8a37a8ec68cae6eda7f471c786`:
+     https://d1s31zyz7dcc2d.cloudfront.net/2025/9/23/b8ce9e35-7207-4ba6-9e79-56ff8a2ec50d/update-kindle-checkers-NS6570_user_6086_0012383143556.bin
+
+   Never use build **8848** (Fire OS 6575.1): its bootloader is from 2026 and blocks the unlock. The file name must say
+   `checkers`.
+2. Check it: `Get-FileHash .\<file>.bin -Algorithm MD5` must show the md5 above. Then rename it from `.bin` to `.zip`.
+3. Open TWRP and copy it to the Echo: `adb push <file>.zip /sdcard/`
+4. In TWRP: **Wipe**, swipe to **Factory Reset**, then **Install**, pick the file, swipe. Leave the power and USB
+   connected and touch nothing until TWRP says it is done.
+5. **Reboot > System**. The first start takes a while.
+
+The Echo must stay off Wi-Fi afterwards, or Fire OS may update and lock it again **(unconfirmed)**.
 
 ---
 

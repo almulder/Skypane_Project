@@ -6,7 +6,7 @@ This guide covers the MiciMike Home Mini Drop-In PCB (model MM-HM1, by MiciMike 
 
 > **You need Skypane Voice 1.0 or newer.** Voice lists this board as **MiciMike Home Mini board** under **Boards you build into a speaker**, with a **Guide ↗** link back to this page.
 >
-> **The 15-minute rule.** The board's factory firmware accepts Wi-Fi setup and an encryption key only during the **first 15 minutes after it is powered on**. This is an EN 18031 security requirement, so it is not a Voice limit. If you take longer, unplug the speaker, plug it back in, and finish within 15 minutes. After Voice has given the speaker its key, the timer no longer matters, until you factory reset it.
+> **The 15-minute rule.** The board's factory firmware accepts Wi-Fi setup over Bluetooth and an encryption key only during the **first 15 minutes after it is powered on**. Wi-Fi setup over USB should keep working after that (unconfirmed on this board). This is an EN 18031 security requirement, so it is not a Voice limit. If you take longer, unplug the speaker, plug it back in, and finish within 15 minutes. After Voice has given the speaker its key, the timer no longer matters, until you factory reset it.
 
 ---
 
@@ -31,7 +31,10 @@ Hardware license: CERN-OHL-S-2.0. No separate license is stated for the firmware
 
 ## 3. What you need
 
-- The MM-HM1 board, fitted into a **gen-1 Google Home Mini** (Micro-USB model). Follow the maker's hardware instructions in the repo README.
+- The MM-HM1 board and a **new FPC cable** (the flat ribbon cable between the board and the USB board). The maker's
+  build guide says the cable is bought separately, so check that your order includes one.
+- A **gen-1 Google Home Mini** (Micro-USB model), a plastic opening tool and a screwdriver. The steps are in
+  [Fit the board](#fit-the-board) below.
 - A **Micro-USB data cable** (not a charge-only cable) and a computer, to flash the firmware.
 - A **2.4 GHz Wi-Fi** network.
 - A way to set Wi-Fi with **Improv**:
@@ -40,6 +43,28 @@ Hardware license: CERN-OHL-S-2.0. No separate license is stated for the firmware
 - **Skypane Voice 1.0 or newer**, on the same network as the speaker.
 
 **Microphones and the mute pad.** The board has a hardware mute pad/switch. The maker's README says the pad must be pulled to GND to power the microphones; otherwise the board stays muted. If the speaker never hears you, check this first.
+
+### Fit the board
+
+These steps follow the maker's build guide, which has photos: <https://github.com/iMike78/home-mini-v1-drop-in-pcb/wiki>. We have not tried them
+ourselves.
+
+1. Unplug the Home Mini. Pry off the rubber foot on the bottom with the plastic tool.
+2. Remove the four screws. Open the case slowly: a flat FPC cable joins the two halves.
+3. Lift the black locking flap on the FPC connector and slide the cable out.
+4. Remove the four screws that hold the speaker housing.
+5. Unplug the speaker cable, then remove the next four screws. They seem to hold the metal cooling block (unconfirmed).
+   Lift the block off and keep it for step 9.
+6. Lift out the old board with the plastic tool. **Keep the sticky rings around the microphones.** You need them again in step 8.
+7. Push the new FPC cable into the new board, **copper side facing down**, and close the black flap.
+8. Stick the saved rings around the microphones on the new board, in the same places as on the old one. This is our
+   reading: the maker's guide says to save the rings but not when to put them back. Then put the new board in. It fits
+   only one way round.
+9. Put the metal cooling block back and refit its screws.
+10. Plug the speaker cable back in, then refit the speaker housing and its screws.
+11. Push the other end of the FPC cable into the USB board, **copper side facing down**, and close the flap.
+12. Close the case and refit the four screws.
+13. Put the foot back on, lined up so the board's reset button sits at its marked position.
 
 ## 4. Install the firmware (USB)
 
@@ -55,10 +80,19 @@ In Voice, **Speakers > Add a speaker > MiciMike Home Mini board** shows the same
 2. Connect the board to your computer with the Micro-USB cable.
 3. Flash the file at offset `0x0` with any ESP32 flashing tool, for example:
    - <https://web.esphome.io/> (Chrome or Edge): Connect, pick the serial port, then **Install** and choose `micimike-factory.bin`.
-   - or `esptool`: `esptool.py --chip esp32s3 --port <SERIAL_PORT> write_flash 0x0 micimike-factory.bin`
+   - or `esptool`, which needs no web page. Install it with `pip install esptool` (needs Python), or download the
+     ready-made Windows, Mac or Linux package from <https://github.com/espressif/esptool/releases> and unzip it.
+     With the package, put `micimike-factory.bin` in the same folder as `esptool`. Open a terminal in the folder that
+     holds `micimike-factory.bin` and run:
+     ```
+     esptool --chip esp32s3 --port <SERIAL_PORT> write-flash 0x0 micimike-factory.bin
+     ```
+     With the package on Linux and Mac, and in Windows PowerShell, type `./esptool` instead of `esptool`.
+     (`<SERIAL_PORT>` looks like `COM8` on Windows. esptool older than version 5 uses `esptool.py` and `write_flash`
+     instead.)
 4. Unplug and plug the speaker back in when it finishes. **The 15-minute window starts now.**
 
-> Do **not** use the release's `manifest.json` with an ESP Web Tools installer. It points at `micimike-voice.bin`, which is probably an app-only image and may not boot when flashed at offset 0 (unconfirmed, but avoid it). Use `micimike-factory.bin`.
+> Do **not** use the release's `manifest.json` with an ESP Web Tools installer. It points at `micimike-voice.bin`, which is an update image, not a full USB image, so the board may not boot if you flash it at offset 0. Use `micimike-factory.bin`.
 
 ### Option B: build it yourself
 
@@ -76,7 +110,13 @@ The factory firmware has the 15-minute setup window and a network-update lock. B
 
 ## 5. Put it on Wi-Fi
 
-The board has **no fallback hotspot, no captive portal and no web page**. Wi-Fi can be set only with Improv, **within 15 minutes of power-on**.
+The board has **no fallback hotspot, no captive portal and no web page**. Wi-Fi can be set only with Improv.
+
+- **Over Bluetooth:** only **within 15 minutes of power-on**.
+- **Over USB:** this should keep working after the 15 minutes (unconfirmed on this board).
+
+Either way, Voice can give the speaker its key only within 15 minutes of power-on. If more time has passed, unplug the
+speaker and plug it back in.
 
 ### Over Bluetooth
 
@@ -88,10 +128,40 @@ The board has **no fallback hotspot, no captive portal and no web page**. Wi-Fi 
 
 ### Over USB (Improv Serial)
 
-1. Keep the speaker connected by Micro-USB, and power-cycle it if more than 15 minutes have passed.
+1. Keep the speaker connected by Micro-USB. If more than 15 minutes have passed, unplug it and plug it back in, so there
+   is time for Voice to give it its key.
 2. Open <https://www.improv-wifi.com/> (or <https://web.esphome.io/>), connect to the serial port, and enter your Wi-Fi details.
 
-Once it is on Wi-Fi, go straight to section 7. **The same 15-minute timer also covers the key Voice gives it.**
+### If the Improv website is gone
+
+The setup page is two small open-source packages, so you can run it from your own computer. It needs Python, and Chrome
+or Edge. This local copy is put together from the packages' own instructions and we have not tried it with this board.
+
+1. Make a new folder with two folders in it, `ble` and `serial`.
+2. Download [`ble-sdk-2.0.0.tgz`](https://registry.npmjs.org/@improv-wifi/ble-sdk/-/ble-sdk-2.0.0.tgz) and
+   [`serial-sdk-3.1.1.tgz`](https://registry.npmjs.org/@improv-wifi/serial-sdk/-/serial-sdk-3.1.1.tgz)
+   into the new folder. (They are the npm packages `@improv-wifi/ble-sdk` and `@improv-wifi/serial-sdk`.)
+3. Open a terminal in the new folder and unpack each file into its own folder:
+   ```
+   tar -xf ble-sdk-2.0.0.tgz -C ble
+   tar -xf serial-sdk-3.1.1.tgz -C serial
+   ```
+4. In the new folder, save this as `index.html`:
+   ```html
+   <script type="module" src="ble/package/dist/web/launch-button.js"></script>
+   <script type="module" src="serial/package/dist/web/serial-launch-button.js"></script>
+   <p>Bluetooth: <improv-wifi-launch-button></improv-wifi-launch-button></p>
+   <p>USB: <improv-wifi-serial-launch-button></improv-wifi-serial-launch-button></p>
+   ```
+5. In that folder run `python -m http.server 8000`.
+6. On the same computer open `http://localhost:8000` in Chrome or Edge. Use the word `localhost`, not the computer's
+   address, or the browser blocks Bluetooth and USB.
+7. Power-cycle the speaker if more than 15 minutes have passed. Then use the Bluetooth or USB button and follow the same
+   steps as above.
+
+### Once it is on Wi-Fi
+
+Go straight to section 7. **The same 15-minute timer also covers the key Voice gives it.**
 
 ## 6. Reset it (and remove it from Home Assistant first)
 
@@ -135,6 +205,8 @@ After the key is saved:
   `https://github.com/iMike78/home-mini-v1-drop-in-pcb/releases/latest/download/manifest.json`
 - A hidden **Beta firmware** switch changes this to `manifest-beta.json`. Leave it off unless you want test builds.
 - These updates install `micimike-factory.ota.bin`, so updated speakers **keep** the 15-minute window and the update lock.
+- **If the speaker has v0.9.8.3 or older, its own update check fails and it cannot update itself.** Flash v0.9.8.4 or
+  newer once over USB (section 4). After that, updates work.
 - Network updates from Voice or the ESPHome dashboard work only **after Voice has given the speaker its key**.
 - If an update ever fails, you can always reflash `micimike-factory.bin` over USB (section 4), then set up Wi-Fi and add it again.
 
@@ -143,7 +215,7 @@ After the key is saved:
 | What you see | What to do |
 |---|---|
 | Voice says "This speaker only accepts a new key for 15 minutes after it starts", or **Find new speakers** lists it with an **unplug, replug** tag ("setup window closed") | The 15-minute window has closed. **Unplug the speaker, plug it back in**, wait for Wi-Fi, and add it again within 15 minutes. The speaker never restarts itself while it is not set up, so waiting does not help. |
-| The Improv page connects but Wi-Fi setup fails or is refused | Same cause: more than 15 minutes since power-on. Power-cycle and try again quickly. For Bluetooth, remember to **touch the center button** to authorize. |
+| The Improv page connects but Wi-Fi setup fails or is refused | Over Bluetooth, the likely cause is the same: more than 15 minutes since power-on. Power-cycle and try again quickly, or use USB (section 5). For Bluetooth, remember to **touch the center button** to authorize. |
 | No `micimike` device in the Bluetooth list | Bluetooth is off while the speaker is on Wi-Fi. Factory reset it (section 6), or use Improv Serial over USB. |
 | Not found by **Find new speakers** | Make sure Voice and the speaker are on the same network (mDNS does not cross VLANs). Type `<SPEAKER_IP>` by hand. Check that it joined 2.4 GHz Wi-Fi. |
 | Voice says it already has a key, or the key does not work | It still has a key from Home Assistant or an older Voice setup. Delete it from Home Assistant (section 6), then factory reset it. If you know the old key, you can type it in the key field instead. |
@@ -161,7 +233,7 @@ After the key is saved:
 - **Wi-Fi only through Improv** (Bluetooth or USB). There is no hotspot or web page, and Voice cannot set Wi-Fi for you because it has no Bluetooth.
 - **No web installer.** Flash `micimike-factory.bin` over USB.
 - **Not yet tested on real hardware with Voice.** The steps follow the firmware source and how Voice handles other key-less ESPHome speakers. The full flow (connect, then give the key, then reconnect) is expected to work but is (unconfirmed) on this board.
-- Microphone count: the firmware uses two processed microphone channels; the physical number of microphones is (unconfirmed).
+- The board has two microphones, and the firmware uses two processed microphone channels.
 - A factory reset erases the key, so the speaker must be added to Voice again.
 
 ## Sources
@@ -169,6 +241,9 @@ After the key is saved:
 - Firmware: <https://github.com/iMike78/home-mini-v1-drop-in-pcb/tree/main/esphome> (`micimike-factory.yml`, `micimike-voice.yml`, `readme.md`)
 - Releases: <https://github.com/iMike78/home-mini-v1-drop-in-pcb/releases>
 - Maker README: <https://github.com/iMike78/home-mini-v1-drop-in-pcb/blob/main/README.md>
+- Maker wiki, with the step-by-step build guide: <https://github.com/iMike78/home-mini-v1-drop-in-pcb/wiki>
+- esptool: <https://github.com/espressif/esptool>
+- Improv web packages: <https://github.com/improv-wifi/sdk-ble-js> and <https://github.com/improv-wifi/sdk-serial-js>
 - ESPHome provisioning window: <https://github.com/esphome/esphome/tree/dev/esphome/components/provisioning>
 - Crowd Supply: <https://www.crowdsupply.com/micimike-rev-devices/micimike-home-mini-drop-in-pcb>
 

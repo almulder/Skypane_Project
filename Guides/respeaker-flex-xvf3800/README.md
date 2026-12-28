@@ -68,7 +68,8 @@ as sold out.
   TPA3116D2.
 - **A computer** (Windows, macOS or Linux) where you can install software:
   - **ESPHome** (the command-line version or the ESPHome Device Builder), **version 2026.10.0 or newer**.
-  - **dfu-util**, to flash the DSP image.
+  - **Python 3.12 or newer** and **git**, to install ESPHome and run the build (section 6.3).
+  - **dfu-util**, to flash the DSP image (section 5).
   - Optional: **esptool**, if you want to flash the XIAO by hand.
 - **A USB-C cable that carries data.** Some cables only charge.
 - **A USB power adapter** for everyday use.
@@ -117,17 +118,44 @@ report doesn't account for the automatic DSP update, so **don't rely on it**.
 The ESP32 firmware in this guide **doesn't** update the DSP for you, so you do it once by hand.
 
 1. Open Seeed's reSpeaker Flex repository: <https://github.com/respeaker/reSpeaker_Flex>. The DSP images are
-   in the `xmos_firmwares` folder and on the releases page (v1.0.4).
+   in the `xmos_firmwares/i2s/v1.0.4` folder and on the
+   [v1.0.4 release page](https://github.com/respeaker/reSpeaker_Flex/releases/tag/v1.0.4). A newer v1.0.5
+   exists, but its listed changes are only for the USB images, and the firmware in this guide was written for
+   v1.0.4.
 2. Download the **I2S** image, **not** the USB image. Start with the 16 kHz circular image:
    `respeaker_flex_i2s_c16k2ch_v1.0.4.bin`.
    - A 48 kHz image (`respeaker_flex_i2s_c48k2ch_v1.0.4.bin`) also exists. Start with 16 kHz anyway: see the
      note on clocks below.
 3. Install **dfu-util** on your computer.
-4. Connect the Flex to your computer and flash the image with dfu-util. Follow the steps in Seeed's
-   `xmos_firmwares/README.md` for the exact command and the USB port to use. Those steps are Seeed's, and
-   this guide doesn't repeat them **(the exact command for the XIAO version is unconfirmed)**.
+   - Windows: download `dfu-util-0.11-binaries.tar.xz` from <https://dfu-util.sourceforge.net/releases/>,
+     extract it, and open a Command Prompt in its `win64` folder.
+   - macOS: `brew install dfu-util`
+   - Linux: `sudo apt install dfu-util`. Put `sudo` in front of the `dfu-util` commands below.
+4. Start the sound chip in **Safe Mode**. The I2S firmware can't be updated over USB, so a board that already
+   has it only shows up this way:
+   1. Unplug all power from the board.
+   2. Hold the **SafeMode** button on the core board (Seeed also calls it Boot). This is not the BOOT button on
+      the small XIAO board.
+   3. While you hold it, plug the USB cable from your computer into the **core board's** USB-C port, the one
+      close to the **RST** button. Don't use the XIAO's port. Then let go.
+5. Run `dfu-util -l`. You should see **reSpeaker DFU Upgrade** in the list.
+   - Windows says `Cannot open DFU device` with `LIBUSB_ERROR_NOT_SUPPORTED`? Open
+     [Zadig](https://zadig.akeo.ie/), choose **Options > List All Devices**, pick **reSpeaker XVF3800 Flex**,
+     and install the **WinUSB** driver. Then do steps 4 and 5 again.
+6. Flash the image, using the path to the file you downloaded:
 
-**It worked if** dfu-util finishes without an error and the board starts up again.
+   ```
+   dfu-util -R -e -a 1 -D respeaker_flex_i2s_c16k2ch_v1.0.4.bin
+   ```
+
+7. Unplug the cable and plug it back in.
+
+Steps 3 to 7 come from [Seeed's wiki](https://wiki.seeedstudio.com/respeaker_flex_introduction/). We have not
+tried them on a real Flex **(unconfirmed)**.
+
+**It worked if** dfu-util finishes without an error. The board won't show up in `dfu-util -l` after a normal
+restart: that's right for the I2S image. Once the speaker firmware is on (section 6), its **DSP Status** should
+be **OK** and its **Firmware Version** **1.0.4**.
 
 **Which image is on the board from the factory?** Seeed's wiki says the XIAO version "usually" ships with an
 I2S image. Its file names there (`inthost-lr16` / `lr48`) don't match the names in the repository, so the
@@ -161,9 +189,16 @@ on formatBCE's components (the `respeaker_xvf3800` component, the satellite core
 
 Make these changes in your copy. Each one says why.
 
-1. **Pin the versions.** Where the config pulls Wkstr's packages from `main`, change the ref to commit
-   `dc522c4` (the last commit when this guide was written, 2026-11-13). Keep `respeaker_ref` and
-   `respeaker_lite_ref` at `2026.10.4`, as Wkstr set them. That way the build doesn't change under you.
+1. **Pin the versions.** Where the config pulls Wkstr's packages from `main`, set `flex_ref` (under
+   `substitutions:`) to the full commit id:
+
+   ```yaml
+   flex_ref: dc522c4138779996a77e493960d62279807f140f
+   ```
+
+   That was the last commit when this guide was written (2026-11-13), and it's also tagged `v1.0.0`. Use the
+   full id: the short form `dc522c4` makes the build fail. Keep `respeaker_ref` and `respeaker_lite_ref` at
+   `2026.10.4`, as Wkstr set them. That way the build doesn't change under you.
 2. **Remove the fixed API key.** The example has:
 
    ```yaml
@@ -204,8 +239,16 @@ Make these changes in your copy. Each one says why.
 
 ### 6.3 Build and flash
 
-1. Connect the **XIAO's** USB-C port to your computer.
-2. Build and flash in one go:
+1. Install **Python 3.12 or newer** and **git**, then install ESPHome:
+
+   ```
+   python -m pip install esphome
+   ```
+
+   Check it with `esphome version`: it must be 2026.10.0 or newer. Run the commands below in the folder with
+   your `respeaker-flex.yaml`. The computer needs internet access during the build.
+2. Connect the **XIAO's** USB-C port to your computer.
+3. Build and flash in one go:
 
    ```
    esphome run respeaker-flex.yaml
@@ -213,9 +256,12 @@ Make these changes in your copy. Each one says why.
 
    Pick the USB serial port when ESPHome asks.
    - Or build with `esphome compile respeaker-flex.yaml` and flash the factory file with esptool:
-     `esptool write-flash 0x0 firmware.factory.bin`.
+     `esptool write-flash 0x0 firmware.factory.bin`. With a current ESPHome the file is in
+     `.esphome/build/<name>/build/` **(unconfirmed)**, where `<name>` is the `name:` in your config
+     (`respeaker-flex-c16` in the example). Keep a copy of this file: you can flash it again later without a new
+     build. It holds your Wi-Fi password, so don't share it.
    - If the XIAO isn't found, hold its **BOOT** button while you plug it in, then try again.
-3. Watch the log. **It worked if** the speaker connects to Wi-Fi and the log shows an IP address. Write it
+4. Watch the log. **It worked if** the speaker connects to Wi-Fi and the log shows an IP address. Write it
    down: it's `<SPEAKER_IP>` in the rest of this guide.
 
 If the build fails with an error about a component or a version, see section 11.
@@ -266,7 +312,7 @@ built** and type the key there before you add it.
 Skypane doesn't host firmware for the Flex, so **there are no automatic updates**. To update:
 
 1. Check Wkstr's repository for new commits, and read what changed.
-2. Change the pinned commit in your config (6.2 step 1) and rebuild.
+2. Change the pinned commit (`flex_ref`, with the full commit id) in your config (6.2 step 1) and rebuild.
 3. Flash it wirelessly with `esphome run respeaker-flex.yaml` (pick the network option) or over USB.
 4. Leave the DSP image alone unless Seeed releases a new one **and** the firmware notes say it's needed.
 

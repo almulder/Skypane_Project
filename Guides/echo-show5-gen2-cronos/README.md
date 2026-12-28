@@ -43,7 +43,7 @@ Placeholders used below: `<SHOW5G2_IP>` (the Show's Wi-Fi address), `<SHOW5G2_SE
 |---|---|---|
 | Google platform-tools (adb, fastboot) | whatever winget installs (we used adb 1.0.41) | `winget install Google.PlatformTools`, or https://developer.android.com/tools/releases/platform-tools |
 | Google USB driver | r13 | https://developer.android.com/studio/run/win-usb (keep the whole unzipped `usb_driver` folder). Use it if the Kindle Fire driver doesn't work |
-| Amazon Kindle Fire USB driver | `kindle_fire_usb_driver.zip` | Amazon's developer site. The thread says to try this one first. Our PC already had both from earlier Echos. Windows used **this one** for our second Show in fastboot, and Google's for `adb` in TWRP |
+| Amazon Kindle Fire USB driver | `kindle_fire_usb_driver.zip` | https://amzndevresources.com/firetablets/kindle_fire_usb_driver.zip (linked from Amazon's page https://developer.amazon.com/docs/fire-tablets/connecting-adb-to-device.html). Unzip it into a new folder, double-click the *Fire_Devices ABD drivers* file and go through the installer. The thread says to try this one first. Our PC already had both from earlier Echos. Windows used **this one** for our second Show in fastboot, and Google's for `adb` in TWRP |
 | Python 3 + pyserial (Linux) | | Only for the kit's `boot-recovery.sh` / `boot-fastboot.sh` and repair scripts. The Windows unlock does not need it |
 | XDA account (free) | | To download the unlock kit attachment |
 
@@ -66,9 +66,9 @@ The ROM's XDA thread: https://xdaforums.com/t/rom-unofficial-11-cronos-lineageos
 
 ## 2. Before you start (do not skip)
 
-1. **Keep the Show off Wi-Fi** while it still runs Amazon's software. Amazon patched the unlock in **Fire OS 6575.1 (NS65751/8848)**, and the Show can update itself. Versions before that should work **(from the thread)**. With a new Show, don't set it up at all: go straight to fastboot (section 5). The unlock tool checks this by itself: on a bootloader from 2026 or later it stops and changes nothing.
+1. **Keep the Show off Wi-Fi** while it still runs Amazon's software. Amazon patched the unlock in **Fire OS 6575.1 (NS65751/8848)**, and the Show can update itself. Versions before that should work **(from the thread)**. The block is in build **8848** only: the later builds 8851, 8890 and 8892 went back to the older bootloader, and the firebreak project reports unlocking them with this same v2.0.2 kit (we have not tried those builds). A future update can close it again, so still keep the Show off Wi-Fi. With a new Show, don't set it up at all: go straight to fastboot (section 5). The unlock tool checks this by itself: on a bootloader from 2026 or later it stops and changes nothing.
 2. This wipes the Show and replaces Amazon's software; Alexa won't work afterwards.
-3. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions) yourself. On this model that brick is permanent. The only exception is the unlock kit's own installer (section 5, last paragraph).
+3. **Never flash LK, Preloader, TZ or TEE** (bootloader partitions) yourself. On this model that brick is permanent. There are only two exceptions: the unlock kit's own installer (section 5, last paragraph), and Amazon's own update file if you go back to stock (section 12.5; read the warning there first).
 4. In TWRP's Advanced Wipe tick only **Data, System and Cache**. Someone in the thread wiped everything and got stuck at the Amazon logo. **Format Data is part of the install on this model** (section 6); an earlier version of this guide wrongly said never to use it.
 5. Read the cronos unlock thread and ROM thread completely. **If they disagree with this guide, follow them.**
 
@@ -155,7 +155,7 @@ This is the first post of XDA thread **4772596** in our own words, as we did it 
   4. Pick **Android Bootloader Interface** > **Next** > **Yes** to the warning. If it is missing, untick *Show compatible hardware*.
 
   If the PC doesn't see the Show once TWRP is open, do the same again and pick **Android ADB Interface**.
-- **"The exploit has been patched on this firmware version":** the Show has Amazon's fix. It can't be unlocked, and nothing was changed.
+- **"The exploit has been patched on this firmware version":** the Show has Amazon's fix (section 2, item 1). It can't be unlocked while it has that bootloader, and nothing was changed.
 - **"Device mismatch detected!":** wrong kit. Check that yours says cronos.
 - **It says CHECKERS on a C76N8S:** seen after an interrupted unlock or a failed update. Don't run the checkers kit; ask in the thread.
 - **"eMMC is in permanent read-only mode!":** the Show's storage is worn out. It can't be unlocked.
@@ -249,9 +249,26 @@ Needs **Rooted debugging** on. The `mutekey` step:
 8. `adb reboot` as the very last adb call (key files are read at boot). After that you may turn Rooted debugging off again.
 
 ### 9B. By hand (USB setup kit; USB or `adb connect <SHOW5G2_IP>:5555`)
-The USB setup kit is **not published yet**, so use 9A. If you need the key file without the kit, it is the single line `key 116 F12` written to the path and with the permissions shown in 9A step 5.
+The USB setup kit is **not published yet**, so use 9A. Without the kit, do it like this over USB, with Skypane Satellite installed and Rooted debugging on. It writes the same key file as 9A step 5, but skips the checks in 9A steps 2 and 4 **(typed by hand: unconfirmed)**:
+```
+adb root
+adb shell "mkdir -p /data/system/devices/keylayout && chown system:system /data/system/devices /data/system/devices/keylayout && chmod 775 /data/system/devices /data/system/devices/keylayout && chcon u:object_r:system_data_file:s0 /data/system/devices /data/system/devices/keylayout"
+adb shell "echo 'key 116 F12' > /data/system/devices/keylayout/gpio-privacy-button.kl"
+adb shell "cd /data/system/devices/keylayout && chmod 644 gpio-privacy-button.kl && chown system:system gpio-privacy-button.kl && chcon u:object_r:system_data_file:s0 gpio-privacy-button.kl"
+adb unroot
+adb shell settings get secure enabled_accessibility_services
+```
+If the last command prints `null` or nothing, run the first line below as it is. If it prints other services, put them
+in front, separated by `:`, so they stay on.
+```
+adb shell settings put secure enabled_accessibility_services com.skypane.satellite/com.example.ava.accessibility.MuteKeyService
+adb shell settings put secure accessibility_enabled 1
+adb shell sync
+adb reboot
+```
+Then check it with section 11, step 2.
 
-We ran this once on 2026-12-08, before Voice dev.62 existed:
+With the kit, it is one script. We ran it once on 2026-12-08, before Voice dev.62 existed:
 ```
 .\4-Setup-MuteButton.ps1
 ```
@@ -341,18 +358,40 @@ Wait 10 minutes. Then open TWRP (Volume Up only, after plugging in the power) an
   bin\fastboot.exe flash recovery bin\twrp.img
   bin\fastboot.exe reboot recovery
   ```
-- The kit also has `boot-recovery.sh` (TWRP) and `boot-fastboot.sh` for an already unlocked Show (Linux, Python 3). We have not used them **(unconfirmed)**.
+- **Buttons don't work?** The kit has two scripts that ask an already unlocked Show to open TWRP or fastboot (Linux;
+  read from the scripts, we have not used them **(unconfirmed)**):
+  1. Install Python 3 and pyserial. On Ubuntu or Debian: `sudo apt install python3 python3-serial`.
+  2. Unplug the Show's power. Open a terminal in the kit's `amonet` folder and run `sudo ./boot-recovery.sh` for TWRP,
+     or `sudo ./boot-fastboot.sh` for hacked fastboot. It says *Waiting for preloader*.
+  3. Connect the USB cable, then plug in the power without holding any button. The script sends its request by itself
+     when the Show starts.
 - If recovery opens as **Lineage Recovery** instead of TWRP, flash nothing with it until you have TWRP back **(unconfirmed on cronos)**.
 
 ### 12.4 Hard brick
 This model has no test point rescue, so some bricks are permanent. If the Show was unlocked with kit 2.0.0 or newer, the USB repair mode in section 5 may still answer. Get help in the unlock thread **(4772596)** before you write anything, never write TEE1, LK or Preloader, and never use another model's files **(from the thread)**.
 
 ### 12.5 Back to stock Fire OS
+> **WARNING, permanent brick.** Amazon's update file also writes the bootloader. On this model a failed or interrupted
+> write can brick the Show for good. Keep the power and USB connected and touch nothing until TWRP says it is done.
+
+Before you start, read what the cronos unlock thread (section 13) says about going back to stock. If it differs from the steps here, follow the thread.
+
 **(From the thread; we have not done this.)** If you made a TWRP backup of Amazon's software, restore it in TWRP. Otherwise:
-1. Download the newest stock update for this model from https://ftvdb.com/ and rename it from `.bin` to `.zip`.
-2. Open TWRP and copy the file to the Show with adb or MTP.
-3. **Wipe**, swipe to **Factory Reset**, then **Install** the file.
+1. Download Amazon's update for `cronos`. The newest on 2026-12-28 is Fire OS 6575.1 (NS65751/**8892**), 1,383,608,166 bytes:
+   https://d1s31zyz7dcc2d.cloudfront.net/2026/12/7/5f31a6aa-3f46-4927-9859-92cdbe4675a2/update-kindle-cronos-NS65751_user_8892_0013759593604.bin
+   (all builds: https://ftvdb.com/echo/firmware/com.amazon.cronos.android.os/). **Never use build 8848**: its bootloader
+   is from 2026 and the Show could not be unlocked again. The file name must say `cronos`. Check it:
+   ```
+   Get-FileHash .\update-kindle-cronos-NS65751_user_8892_0013759593604.bin -Algorithm SHA256
+   ```
+   Must be `6319B535A11CBAB4D8D2A3331C894698F7DD80796FB5029547D9DCC70A621C03`. Then rename it from `.bin` to `.zip`.
+2. Open TWRP and copy the file to the Show:
+   `adb push update-kindle-cronos-NS65751_user_8892_0013759593604.zip /sdcard/`
+3. **Wipe**, swipe to **Factory Reset**, then **Install** the file. Leave the power and USB connected and touch nothing
+   until TWRP says it is done.
 4. Reboot. The first start takes a while.
+
+Keep the Show off Wi-Fi afterwards if you may want to unlock it again: it can update itself, and a future update can block the unlock (section 2, item 1).
 
 One person who did this found the Show restarting into TWRP now and then.
 

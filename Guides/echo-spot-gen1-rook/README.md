@@ -46,12 +46,14 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
    time, because the micro-USB port does not power the Spot [research/echo-spot-rook.md].
 2. A **micro-USB data cable** (many cheap cables only charge).
 3. A small plastic pry tool or fingernail to lift the adhesive panel on the back that hides the micro-USB
-   port. Follow the photos in the unlock thread or the AFTVnews article; do not pry the case itself
+   port. The panel is a small plastic cover on the back, between the power jack and the audio jack. A strip of
+   glue holds it. Lift one edge with a small flat screwdriver or a plastic pry tool, then peel the panel off.
+   The micro-USB port is behind it. Do not pry the case itself
    [research/echo-spot-rook.md, https://www.aftvnews.com/amazons-echo-spot-has-a-hidden-usb-port-concealed-behind-a-removable-panel/].
 4. A Windows 10/11 PC. You need admin rights for the driver step only.
 5. Not needed on a working Spot: test-point shorting or a teardown. The test point (TM18 near TP30, to GND)
-   is only for **unbricking** a dead Spot, and the unbrick route only works from Linux
-   [research/echo-spot-rook.md].
+   is only for **unbricking** a dead Spot. That route only works from Linux, and on most Spots it does not
+   work at all (section 13) [research/echo-spot-rook.md, firebreak docs].
 
 ### PC software
 1. **Android platform-tools** (adb + fastboot): `winget install Google.PlatformTools`, then open a new
@@ -67,7 +69,7 @@ Once in fastboot, `fastboot getvar product` must say `ROOK`.
 
 | File | Version | Size (bytes) | sha256 | Where |
 |---|---|---|---|---|
-| `amonet-rook-v2.0.0.zip` (unlock kit) | 2.0.0 | about 40.7 MB zipped, 150,504,658 unzipped | no published checksum | Only from the [XDA unlock thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/), first post (needs an XDA login). We don't host it. |
+| `amonet-rook-v2.0.0.zip` (unlock kit) | 2.0.0 | 42,696,815 zipped, 150,504,658 unzipped | `be856ba4c880fc2b8664d326d7b9cbe8e2f74d2cc82718cc4aa6a895c0e2418f` (not on the thread; the firebreak project checks for the same value) | Only from the [XDA unlock thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/), first post (needs an XDA login). We don't host it. |
 | `lineage-18.1-20251108-UNOFFICIAL-rook.zip` (maintainer build) | rook v0.3, Build 3 | 474,757,106 | `2755428c124df88ffd3bc6a9c36db16bbe3b7e639883fd1092dc839ac5ae9d13` | [amazon-oss/releases, tag `lineage-18.1-rook-v0.3`](https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-rook-v0.3) |
 | `lineage-18.1-20261214-SKYPANE-rook-signed.zip` (**our build, the one we run now**) | 20261214, release-keys | 484,292,074 | `e01e8efb52c69faaa06af08e2cb6d41ad671784c5884769d906681ed9cabb72e` | [Skypane release `echo-spot-rook-20261214`](https://github.com/almulder/Skypane_Project/releases/tag/echo-spot-rook-20261214) |
 | `usb_driver_r13-windows.zip` | r13 | 8,682,039 | `360b01d3dfb6c41621a3a64ae570dfac2c9a40cca1b5a1f136ae90d02f5e9e0b` | https://developer.android.com/studio/run/win-usb |
@@ -97,7 +99,8 @@ bootloader area). If you archive the folder, store it as `.7z` or `.tar` (and ma
 ## 3. Rules that keep the Spot alive (read first)
 
 1. **Never flash LK, Preloader, TZ or TEE1 yourself** (or anything raw to the bootloader area). Only
-   amonet's own process writes them. Doing it by hand risks a permanent brick
+   amonet's own process writes them (and firebreak's, if you go back to stock, section 13). Doing it by
+   hand risks a permanent brick
    [research/echo-spot-rook.md, Skypane setup kit guide]. This includes the amonet package: it
    contains preloader/LK/TZ/TEE images and an updater that writes them (see "About the amonet package"
    in section 2). Do not pick it in TWRP **Install** unless the unlock thread tells you to for that exact
@@ -175,8 +178,11 @@ amonet fastbrick.ps1].
 
 You are now in TWRP with no LineageOS yet. Next: section 7, path A.
 
-Getting back into TWRP later: from Android, `adb reboot recovery` (works with USB debugging on). The
-button combination for recovery from power-off is in the unlock thread (unconfirmed; not recorded in our notes).
+Getting back into TWRP later: from Android, `adb reboot recovery` (works with USB debugging on).
+
+If Android doesn't start: unplug the power, hold **Volume Up** only, and plug the power back in. That starts
+TWRP. **Volume Down** only starts the unlock's own fastboot (the screen says HACKED FASTBOOT). Holding all three
+buttons was for the locked Spot only. (Read from the unlock's bootloader source; not tried by us.)
 
 ---
 
@@ -503,7 +509,8 @@ Run over USB (`adb root` first where needed):
 | fastboot / fastbrick never sees the Spot, Device Manager error code 28 | Install Google's driver as **Android Bootloader Interface** (section 6 step 5). Check the cable is a data cable; `adb kill-server`. |
 | "Device mismatch" | Wrong payload or model. Stop. Get the newest amonet for rook from the thread. |
 | "eMMC is in permanent read-only mode" | Hardware wear; cannot be unlocked. The Spot was not modified. |
-| "Your bootloader is already unlocked!" | Skip the exploit; go to TWRP. |
+| "Your bootloader is already unlocked!" | Skip the exploit; go to TWRP (end of section 6). |
+| TWRP doesn't start, but the unlock's fastboot does (Volume Down while plugging in power) | On the PC, in the kit's `amonet` folder: `bin\fastboot.exe flash recovery bin\twrp.img`, then `bin\fastboot.exe reboot recovery`. Flash only `recovery`; never `lk`, `tee1`, `preloader` or `boot0`. (From the kit's `fastboot-step.sh`; not tried by us.) |
 | `adb` "unauthorized" | Tap **Allow** on the Spot (tick Always allow). |
 | `adb root` refused | Turn on **Rooted debugging**. |
 | `adb shell twrp sideload` says "no devices/emulators found" or "error: closed" | TWRP's adb was not up yet. Run `adb wait-for-recovery` first, then `adb wait-for-sideload` before `adb sideload`. |
@@ -519,14 +526,45 @@ Run over USB (`adb root` first where needed):
 **TWRP always survives:** neither LineageOS zip writes recovery, LK, preloader, TZ or TEE, so TWRP still
 works whatever the system does [rom-rook-install.md]. (The amonet package does write them; see section 2.)
 
-**Hard brick (no fastboot, no TWRP):** the unbrick route in the unlock thread needs **Linux**, the test point
-**TM18 near TP30 shorted to GND** (case opened), and amonet's `bootrom-step.sh` (python3, python3-serial,
-adb, fastboot, dos2unix; stop ModemManager) [research/echo-spot-rook.md, amonet folder]. Follow the thread;
-not tested by us.
+**Hard brick (no fastboot, no TWRP):** this may be permanent. The unlock kit's repair script, `bootrom-step.sh`, has
+two ways in:
 
-**Back to stock Amazon:** flash the stock firmware `.bin` (renamed `.zip`) in TWRP plus
-`dm-verity-disabler.zip`; `return-to-stock.sh` restores the GPT and Amazon recovery [research/echo-spot-rook.md].
-All of these come from the unlock thread; we have not tried this.
+- **Preloader repair mode.** A Spot that was already unlocked with amonet 2.x may still answer in this mode. It doesn't
+  need the chip's USB download mode. Which buttons start it on a Spot is **(unconfirmed)**, so ask in the unlock
+  thread.
+- **Test point.** This needs the chip's USB download mode, and the firebreak project reports that most Spots have that
+  mode switched off. You can only check this while the unlock's fastboot still starts:
+  `fastboot getvar brom-cmd-dis`. `1` means it is off, which rules out the test point only; `0` means it may work.
+
+The repair works from **Linux** only and is not tested by us [research/echo-spot-rook.md, amonet folder]:
+
+- It needs `python3`, `python3-serial`, `adb`, `fastboot` and `dos2unix`. Stop ModemManager first:
+  `sudo systemctl stop ModemManager`.
+- Only for the test point: the case must be opened. The test point is **TM18, near TP30**, and it is
+  shorted to ground (GND). We could not confirm when to hold and when to release the short on a Spot, so read that in
+  the unlock thread first.
+- `sudo ./bootrom-step.sh` in the kit's `amonet` folder waits for the Spot, writes the unlock's bootloader files
+  again and restarts the Spot in fastboot. Don't unplug anything while it writes.
+- Then run `./fastboot-step.sh` and press Enter. It writes TWRP and starts it.
+
+**Back to stock Amazon** (we have not tried this): the open-source tool
+[firebreak](https://github.com/bboe/firebreak) puts Amazon's software back on a Spot. Its author restored all
+11 Fire OS builds for the Spot on a real one. It erases everything on the Spot and removes the unlock.
+
+1. Set up firebreak on the PC as its README says for your system (adb, fastboot, `uv`, and on Windows its USB
+   drivers).
+2. Start TWRP on the Spot (`adb reboot recovery`, or hold Volume Up while plugging in the power). Keep the barrel
+   power and the USB cable connected.
+3. Linux or macOS: `uvx firebreak@latest stock`. Windows, in an administrator PowerShell:
+   `uvx --managed-python firebreak@latest stock`. It downloads Fire OS 5.5.6.9
+   (`update-kindle-rook-304.6.9.0_user_690918120.bin`, 838,422,955 bytes, sha256
+   `616db16df6b1b8a94fa756e8aa970dd4f062c61d1d0d816c34807417f85cb5aa`) and checks it first.
+4. **Don't unplug or restart anything** until it says it is done (2 to 3 minutes after the download). It writes the
+   bootloader last, and a stop at that point can brick the Spot for good.
+5. The Spot ends in fastboot. Unplug the power and plug it back in to start Fire OS.
+
+The older way in the unlock thread (stock `.bin` plus `dm-verity-disabler.zip`, and `return-to-stock.sh`) needs
+files that are not in the v2.0.0 kit.
 
 ---
 
@@ -560,6 +598,8 @@ A Spot still on v0.3 has the shared MAC; move it to our build (8B).
   ROM thread https://xdaforums.com/t/rom-unofficial-11-rook-lineageos-18-1-for-the-amazon-echo-spot-2017.4762459/ ,
   amonet source https://github.com/R0rt1z2/amonet/tree/mt8163-rook , ROM v0.3 release
   https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-rook-v0.3 , TWRP tree
-  https://github.com/R0rt1z2/twrp_device_amazon_rook , device tree https://github.com/amazon-oss/android_device_amazon_rook
+  https://github.com/R0rt1z2/twrp_device_amazon_rook , device tree https://github.com/amazon-oss/android_device_amazon_rook ,
+  the unlock's bootloader source https://github.com/R0rt1z2/kaeru/blob/main/board/amazon/board-rook.c
+- firebreak v1.14.1 (zip checksum, USB download mode, back to stock): https://github.com/bboe/firebreak
 
 Not made or supported by Amazon, LineageOS or the rook maintainer. Echo and Echo Spot are Amazon's trademarks.

@@ -33,38 +33,40 @@ Take it one step at a time. Each step says what you should see before you move o
 
 **1. Your AtomS3R's screen type.** AtomS3R boards ship with one of two screen chips, **ST7735** or
 **GC9107**. Both use the same firmware otherwise, but you must install the version that matches your
-screen. M5Stack's guide for this speaker names the version you need:
-<https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/atoms3r_voice_pyramid>.
-If you aren't sure, try **ST7735** first (it's the default in M5Stack's configuration). If the screen
-stays blank or shows garbage after the install, install the **GC9107** version instead. The rest still
-works either way **(unconfirmed)**.
+screen. M5Stack's product page says it changed the screen chip from GC9107 to ST7735 on 2026-05-14, so an
+older AtomS3R probably has **GC9107** and a newer one **ST7735**. If you aren't sure, try **ST7735** first
+(it's the default in M5Stack's configuration). If the screen stays blank or shows garbage after the install,
+install the **GC9107** version instead. The rest still works either way **(unconfirmed)**.
 
 **2. Which firmware you install decides whether it has encryption.**
 
 | Firmware | Where it comes from | Encryption | How Voice adds it |
 |---|---|---|---|
-| **M5Stack's ready-made firmware** (WebBurner, release 2026.10.0) | One click in the browser | **Most likely none** **(unconfirmed)** | You tick **Allow without encryption** |
+| **M5Stack's current ready-made firmware** (GitHub release 2026.12.1) | A file you download and install in the browser | **Keyless**: it waits for a key | Voice gives it its own private key when you add it |
+| **M5Stack's earlier ready-made firmware** (GitHub release 2026.10.0) | A file you download and install in the browser | **Most likely none** **(unconfirmed)** | You tick **Allow without encryption** |
 | **Built from M5Stack's current configuration** (2026-12-09 or later) | You build it with ESPHome 2026.12.0 or newer | **Keyless**: it waits for a key | Voice gives it its own private key when you add it |
 
-The ready-made firmware is the easy path, but it was built in early November 2026, before M5Stack added
-encryption to this configuration. M5Stack's newest release (2026.11.0) doesn't include this speaker. Until
-M5Stack publishes a newer ready-made build, the only way to get encryption is to build it yourself
-([section 5B](#5b-build-it-yourself-keyless-encryption)). Voice checks which one your speaker has when you
-add it, so you don't have to tell it.
+Use the 2026.12.1 file ([section 5A](#5a-m5stacks-2026121-file-easiest)). It is made from M5Stack's
+configuration with encryption, so you don't need to build anything. We haven't tried it on a real speaker yet
+**(unconfirmed)**. Voice checks which kind your speaker has when you add it, so you don't have to tell it.
+
+In the rest of this guide, "ready-made firmware (no encryption)" means the earlier 2026.10.0 files. The
+2026.12.1 files behave like "your own keyless build".
 
 ### What "no encryption" means
 
 Voice normally gives each speaker its own private key, so that only Voice can talk to it. With the
-ready-made firmware:
+earlier ready-made firmware (no encryption):
 
 - Anything on your home network could listen to it, or pretend to be it.
 - Voice can do for it whatever you allow on the **Safety** and **Devices** pages, unlocking and disarming
   included. Think about what you allow from this speaker.
 - Voice asks you first. Only the Voice owner account, signed in on the Voice page, can add it. Voice checks its MAC
   address (the speaker's hardware address) and refuses one that doesn't report a real one.
-- Voice can't update its firmware. You update it by USB yourself ([section 8](#8-updates)).
+- Voice can't update its firmware. You install new firmware by USB yourself ([section 8](#8-updates)).
 
-If that isn't acceptable on your network, build the keyless firmware yourself, or use a speaker with
+If that isn't acceptable on your network, install the 2026.12.1 file
+([section 5A](#5a-m5stacks-2026121-file-easiest)), or use another speaker with
 encryption ([reSpeaker XVF3800](../respeaker-xvf3800/README.md), reSpeaker Lite or
 [Home Assistant Voice PE](../voice-pe/README.md)). The XVF3800 and Voice PE have their own guides.
 
@@ -139,37 +141,43 @@ it on the Speakers page and add it again.
 
 ## 5. Install the firmware
 
-Pick **5A** (easy, most likely no encryption) or **5B** (you build it, keyless encryption).
+Use **5A**. Pick **5B** only if you want to change something in the firmware.
 
-### 5A. M5Stack's ready-made firmware (WebBurner)
+### 5A. M5Stack's 2026.12.1 file (easiest)
 
-1. Plug the AtomS3R into the computer with the data cable.
-2. In Chrome or Edge, open the WebBurner link that matches your screen:
-   - **ST7735:** <https://burner.m5stack.com/W68PDQ>
-   - **GC9107:** <https://burner.m5stack.com/7NH39D>
+1. Download the file that matches your screen, or use a copy you saved:
+   - **ST7735:** <https://github.com/m5stack/esphome-yaml/releases/download/2026.12.1/m5stack-atoms3r-voice-pyramid-voice-assistant-st7735.factory.bin>
+   - **GC9107:** <https://github.com/m5stack/esphome-yaml/releases/download/2026.12.1/m5stack-atoms3r-voice-pyramid-voice-assistant-gc9107.factory.bin>
+2. Plug the AtomS3R into the computer with the data cable.
+3. In Chrome or Edge, open **ESPHome Web** (<https://web.esphome.io/>). Press **Connect**, pick the USB serial
+   port that appears, press **Install**, and choose the file. Don't unplug it until the page says it's done.
+   - **No port, or it can't connect?** Try another cable or USB port. Then put the AtomS3R in download mode:
+     keep it plugged in, hold its **reset button** until the green light inside comes on, then let go. The
+     green light goes off. Try again.
+4. Unplug the speaker, wait 5 seconds, and plug it back in. This starts the new firmware and gives you a fresh
+   15 minutes to set up Wi-Fi and add it to Voice.
+5. Go to [section 6](#6-put-it-on-wi-fi).
 
-   These are the links on M5Stack's guide page
-   (<https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/atoms3r_voice_pyramid>). If
-   the page lists different links by the time you read this, use the ones on M5Stack's page.
-3. Press **Connect**, pick the USB serial port that appears, and start the install. Don't unplug it until
-   the page says it's done.
-   - If no port shows up, try another cable or another USB port. On some AtomS3R boards you need to hold
-     the reset button while plugging in to get it into download mode **(unconfirmed)**.
-4. When it's done, the page offers **Connect to Wi-Fi**. If it does, go straight to
-   [section 6](#6-put-it-on-wi-fi).
+**Without ESPHome Web:** use Espressif's `esptool` (version 5, from
+<https://github.com/espressif/esptool/releases>). Unzip it, put the firmware file in the same folder as
+`esptool`, open a terminal in that folder, and run this with your own port in place of `COM4` and the file for
+your screen **(unconfirmed on a real device)**:
 
-The same files are also on GitHub, if you prefer to flash them with another tool:
-<https://github.com/m5stack/esphome-yaml/releases/tag/2026.10.0> (files named
-`atoms3r-voice-pyramid-satellite-st7735.factory.bin` and `...-gc9107.factory.bin`). Use the
-`.factory.bin` file for a first install over USB.
+```sh
+esptool --port COM4 write-flash 0x0 m5stack-atoms3r-voice-pyramid-voice-assistant-st7735.factory.bin
+```
 
-We haven't checked which build the WebBurner links serve. We expect the 2026.10.0 build without encryption
-**(unconfirmed)**. Voice tells you when you add it either way.
+On Linux and Mac, and in Windows PowerShell, type `./esptool` instead of `esptool`. Then do steps 4 and 5.
+
+**M5Stack's WebBurner** also has firmware for this speaker: <https://burner.m5stack.com/W68PDQ> (ST7735) and
+<https://burner.m5stack.com/7NH39D> (GC9107). Its pages don't show us which version they install. If you use
+one, disconnect the port on that page and restart the speaker when it's done, then set up Wi-Fi
+([section 6](#6-put-it-on-wi-fi)). Voice tells you whether it has encryption when you add it.
 
 ### 5B. Build it yourself (keyless encryption)
 
-Do this if you want encryption today. It takes longer the first time, because ESPHome downloads its build
-tools.
+Do this only if you want to change something in the firmware. It takes longer the first time, because ESPHome
+downloads its build tools.
 
 1. Get M5Stack's configuration from the main branch. Either:
    - **Clone the repository** (`git clone https://github.com/m5stack/esphome-yaml`) and build
@@ -180,8 +188,10 @@ tools.
    - Or, in the ESPHome Device Builder, use M5Stack's dashboard import source
      `github://m5stack/esphome-yaml/common/atoms3r-voice-pyramid-satellite.yaml@main` as a package in a
      small configuration of your own **(unconfirmed: we haven't tried this route)**.
-2. Set the screen type: the substitution `lcd_variant` is `st7735` by default. Change it to `gc9107` if
-   your AtomS3R has that screen.
+2. Set the screen type: the substitution `lcd_variant` is `st7735` by default. If your
+   AtomS3R has the GC9107 screen, put `-s lcd_variant gc9107` right after `esphome` in the command in step 4,
+   for example `esphome -s lcd_variant gc9107 run atoms3r-voice-pyramid-satellite.factory.yaml`
+   **(unconfirmed: we haven't tried this)**.
 3. **Don't add your own `key:`** under `api: encryption:`. Leave it keyless. Voice gives the speaker its key
    when you add it. (If you do set your own key, type that key in Voice under **Advanced: a port, or a key
    for firmware I built → Encryption key** when you add it.)
@@ -194,8 +204,8 @@ Notes:
 - The configuration pulls in extra parts from GitHub (M5Stack's own ESPHome branches and an audio
   component). Those are pinned to branches, so a build that works today may break later **(unconfirmed)**.
   If a build fails, try again with the newest ESPHome, or check M5Stack's repository for changes.
-- The configuration also sets a Wi-Fi setup time limit of 15 minutes after start. If you miss it, restart
-  the speaker.
+- The configuration also stops Wi-Fi setup by Bluetooth and hotspot 15 minutes after start. If you miss it,
+  restart the speaker. Wi-Fi setup over USB keeps working.
 
 ---
 
@@ -203,8 +213,10 @@ Notes:
 
 Use whichever is easiest. All of them work with both firmware choices.
 
-- **Right after the install:** press **Connect to Wi-Fi** in the installer page, pick your 2.4 GHz network
-  and type the password. This uses Improv over USB.
+- **By USB:** close any other installer page, open **ESPHome Web** (<https://web.esphome.io/>) in Chrome or
+  Edge, press **Connect**, pick the port, then press **Configure Wi-Fi** (M5Stack's page calls it **Connect to
+  Wi-Fi**). Pick your 2.4 GHz network and type the password. This keeps working after the 15 minutes; Bluetooth
+  and the hotspot stop until you restart the speaker.
 - **By Bluetooth:** on a computer or Android phone with Chrome, open <https://www.improv-wifi.com/>, press
   **Connect**, and pick the speaker. No button press is needed. (Not on iPhone.) Bluetooth turns itself off
   once the speaker is on Wi-Fi, and comes back if it loses Wi-Fi.
@@ -229,7 +241,7 @@ characters are from its MAC address).
    Assistant**):
    - With the **ready-made firmware** (no encryption), it shows a warning and an **Add without encryption**
      button. Press it.
-   - With **your own keyless build**, it shows an **Add** button. Press it.
+   - With the **2026.12.1 file** or **your own keyless build**, it shows an **Add** button. Press it.
    - Not in the list? Type its IP address as **Speaker's address** in the form (for example
      `<SPEAKER_IP>`, the IP address, not a name like `speaker.local`), then press **Test (optional)**.
 3. Voice fills in the form and opens **Is this your speaker?**. Check what it shows:
@@ -239,9 +251,9 @@ characters are from its MAC address).
 
    If it's not your speaker, press **No, that's not it**.
 4. Check the **Name** (for example `Office`) and the **Room**.
-5. Only for the ready-made firmware: read the yellow warning. **Allow without encryption for this speaker**
-   must be ticked. It's already ticked when you came from the list. If you typed the address, tick it
-   yourself. **Yes, add it** stays greyed out until it's ticked.
+5. Only for the ready-made firmware (no encryption): read the yellow warning. **Allow without encryption for
+   this speaker** must be ticked. It's already ticked when you came from the list. If you typed the address,
+   tick it yourself. **Yes, add it** stays greyed out until it's ticked.
 6. Press **Yes, add it** (or **Add speaker**).
    - With the keyless build, Voice now gives the speaker its own private key. Add it right after setting it
      up: until it has its key, any device on your network could pretend to be it.
@@ -266,22 +278,21 @@ yet)**.
 
 Voice has no update feed for this speaker, so it won't offer firmware updates for it.
 
-- **Ready-made firmware (no encryption):** Voice can't update it. Plug it into a computer and run the
-  WebBurner install again ([section 5A](#5a-m5stacks-ready-made-firmware-webburner)). It should keep its
-  Wi-Fi **(unconfirmed)**. Voice finds it again by itself as long as its IP address hasn't changed. If it
-  has, remove it on the Speakers page and add it again.
+- **Ready-made firmware (no encryption):** Voice can't update it. Move to the 2026.12.1 file instead (below).
+- **The 2026.12.1 file:** when M5Stack publishes a newer one, install it by USB
+  ([section 5A](#5a-m5stacks-2026121-file-easiest)). If the speaker loses its key, press **Set up
+  again** within 15 minutes of it starting ([Factory reset](#factory-reset)), or remove it in Voice and add it
+  again.
 - **Your own build:** pull the newest M5Stack configuration (`git pull` in your clone), check the ESPHome
   version it needs, and build and install again. A USB install is the safe route. An over-the-air update
   from the ESPHome Device Builder needs the speaker's key, which Voice holds, so it may not work
   **(unconfirmed)**. If you reinstall over USB and it loses its key, press **Set up again** within 15 minutes
   of it starting ([Factory reset](#factory-reset)), or remove it in Voice and add it again.
-- **Moving from the ready-made firmware to a keyless build:** remove the speaker on the Speakers page,
-  install your build by USB ([section 5B](#5b-build-it-yourself-keyless-encryption)), then add it again.
-  Voice will give it a key this time.
+- **Moving from the 2026.10.0 file to the 2026.12.1 file:** remove the speaker on the Speakers page, install
+  the 2026.12.1 file by USB ([section 5A](#5a-m5stacks-2026121-file-easiest)), then add it again
+  within 15 minutes of plugging it in. Voice gives it a key this time.
 
-When M5Stack publishes a newer ready-made build for this speaker, it will probably include keyless
-encryption (their newest configuration has it) **(unconfirmed)**. Check
-<https://github.com/m5stack/esphome-yaml/releases>.
+Newer files appear at <https://github.com/m5stack/esphome-yaml/releases>.
 
 Update only when something isn't working or a new release fixes something you need.
 
@@ -304,7 +315,7 @@ You probably picked the wrong screen type. Install the other version (ST7735 or 
 
 **Yes, add it stays greyed out.**
 Your firmware has no encryption. Tick **Allow without encryption for this speaker**. If you don't want
-that, build the keyless firmware ([section 5B](#5b-build-it-yourself-keyless-encryption)).
+that, install the 2026.12.1 file ([section 5A](#5a-m5stacks-2026121-file-easiest)).
 
 **Voice says it doesn't report a real MAC address.**
 Reinstall the firmware by USB and try again. Voice won't add a speaker without encryption unless it can
@@ -342,8 +353,8 @@ IP address changed, remove it in Voice and add it again.
 
 - **Not tested with Voice on a real device yet.** Wake word, replies, timers and announcements are all
   **(unconfirmed)** without Home Assistant.
-- **The ready-made firmware most likely has no encryption**, so Voice can't give it a key or update it.
-  Encryption needs your own build until M5Stack publishes a newer one.
+- **The 2026.10.0 files most likely have no encryption** **(unconfirmed)**. Use the 2026.12.1 files, which
+  wait for a key from Voice.
 - **No update feed:** Voice never updates this speaker's firmware for you.
 - **One microphone** with software echo cancelling: fine for a desk or small room, not for a large or
   noisy one.

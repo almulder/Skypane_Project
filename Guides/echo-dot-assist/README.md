@@ -52,7 +52,7 @@ This guide covers Amazon Echo devices converted with [echo-dot-assist](https://g
 | Echo Show 5 2nd gen | cronos | `hassmic.echo-show-5-2nd-gen` | Works |
 | Echo Show 8 2nd gen | athena | `hassmic.echo-show-8-2nd-gen` | Works |
 | Echo Input | cupcake | `hassmic.echo-input` | Works. It has no speaker, so replies play through its audio jack or a Bluetooth speaker. |
-| Echo Dot 5th gen | cannoli | `hassmic.echo-dot-5` | Manual install only |
+| Echo Dot 5th gen | cannoli | `hassmic.echo-dot-5` | Manual install. The project also has a guided setup, not yet run on a real Dot 5 when we checked. |
 | Echo Dot 4th gen | brownie | `hassmic.echo-dot-4` | Manual install only. Voice not tried. |
 | Echo 4th gen | laser | `hassmic.echo-4` | Manual install only |
 | Echo Spot 1st gen | rook | none | Not usable yet. In progress (project issue #69). For the LineageOS route, see [Echo Spot (rook)](../echo-spot-gen1-rook/README.md). |
@@ -69,12 +69,30 @@ Satellite route also gives you the screen as a panel.
 
 You can't buy this ready-made. It is DIY firmware for an Echo you already own or
 buy used. Check the exact model number before you buy. For example, a Dot 3 must
-be D9N29T, not C78MP8. On a Dot 3 (donut), Fire OS must also be version 6574.1.
+be D9N29T, not C78MP8. You don't need to look for one Fire OS version: for most
+models the setup writes the version it needs.
 
 ## What you need
 
-- A supported Echo on the exact Fire OS version that its model page in the
-  project names.
+- A supported Echo that you have never updated. Don't set it up with the Alexa app, and keep it off Wi-Fi: the
+  older its Fire OS, the likelier the unlock works.
+- Amazon's Fire OS file for your model, saved in `~/Downloads` on the Linux PC. The setup asks for exactly this
+  file, checks it, and puts it on the Echo when needed. Don't rename another version. The Dot 4, Dot 5 and
+  Echo 4 are not in this table, because their tool downloads the file itself.
+
+  | Model | File | Page to download it from |
+  |---|---|---|
+  | donut | `update-kindle-donut_puffin-NS65741_user_8138_0013222529668.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.donut.android.os/f7cd5f3b6d6bfa59e5ba6a6779285c34-13222529668-fire-os-6574-1-ns65741-8138-2026-08-31/) |
+  | biscuit | `update-kindle-biscuit_puffin-NS65741_user_8146_0013222531716.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.biscuit.android.os/8ca06ee4ef2806c974d2944b7fadd543-13222531716-fire-os-6574-1-ns65741-8146-2026-09-17/) |
+  | radar | `update-kindle-radar_puffin-NS6572_user_6436_0012718777476.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.radar.android.os/17af64ecc5b8f0303daf4e2a37c75b1a-12718777476-fire-os-6-5-7-2-ns6572-6436-2026-03-21/) |
+  | checkers | `update-kindle-checkers-NS65741_user_8149_0013222532484.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.checkers.android.os/2a4c5a8f3af7da963955229bd1431411-13222532484-fire-os-6574-1-ns65741-8149-2026-09-28/) |
+  | crown | `update-kindle-crown-NS6570_user_6074_0012383140484.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.crown.android.os/90ad1be88b4e7ed9ddb0ef58c8d6200a-12383140484-fire-os-6-5-7-0-ns6570-6074-2025-08-23/) |
+  | cronos | `update-kindle-cronos-NS65741_user_8149_0013222532484.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.cronos.android.os/c204364d8a65c6da5d60024c6334fe1e-13222532484-fire-os-6574-1-ns65741-8149-2026-09-28/) |
+  | athena | `update-kindle-athena-PS75741_user_7080_0036274153604.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.athena.android.os/84ffb126664e1a3569404ba61d580e05-36274153604-fire-os-7574-1-ps75741-7080-2026-09-29/) |
+  | cupcake | `update-kindle-cupcake-NS6575_user_8338_0013323244164.bin` | [FTVDB](https://ftvdb.com/echo/firmware/com.amazon.cupcake.android.os/675ff746519090e1cbd2366a92132d55-13323244164-fire-os-6-5-7-5-ns6575-8338-2026-10-14/) |
+
+  On the Show 8 2nd gen (athena) the setup does not change the Fire OS version. Builds 7077, 7080 and 7082 are
+  fine; on others it warns and asks first.
 - A **Linux PC**, either installed or booted from a live USB. A virtual machine
   or WSL will not work. Windows with Git Bash only works for an Echo that is
   already unlocked (see the project's `docs/WINDOWS.md`).
@@ -84,6 +102,21 @@ be D9N29T, not C78MP8. On a Dot 3 (donut), Fire OS must also be version 6574.1.
   - **USB soldered to the amplifier board:** Echo 2.
   - **Unlock over a serial port:** Echo Show 8 2nd gen.
   - **Soldering to test pads:** Dot 4, Dot 5, and Echo 4.
+
+  Wires for the models that need opening. Never connect the cable's red wire (5 V); insulate its end. The Echo
+  runs on its own power adapter. Use a cable with a USB-A plug on the PC side.
+
+  | Echo | Ground (black) | D- (white) | D+ (green) |
+  |---|---|---|---|
+  | Dot 3 (donut) | TM3, or any metal shield | TM4 | TM5 |
+  | Echo 2 (radar), amplifier board | TP13, or any metal shield | TP14 | TP15 |
+  | Dot 4 (brownie) | TM92, or a metal shield | TM49 | TM48 |
+  | Dot 5 (cannoli), 3x3 pad block, FLEX SIDE at the top | center pad, or the metal shield | the pad straight below the center | the corner pad to the left of D- |
+  | Echo 4 (laser) | TM6, or a metal shield | TM2 | TM1 |
+
+  **Dot 4: the pad TM91 next to these carries 12 V. Put tape over it before you solder.** On the Dot 4, Dot 5 and
+  Echo 4, leave the wires on after the install: they are the only way back in if the Echo stops starting.
+
 - A 2.4/5 GHz Wi-Fi network that is WPA2 or open. Enterprise Wi-Fi and captive
   portal networks do not work.
 - Skypane Voice 1.0 or newer.
@@ -97,21 +130,79 @@ only links to the project. Skypane does not host the unlock tools or link to the
 come from R0rt1z2, who asks that they never be run from an installer or a
 script, so do that part by hand.
 
-1. On the Linux PC, clone `https://github.com/Gamer92000/echo-dot-assist`.
-2. Run `scripts/setup.sh`. It guides you through the install.
+These steps are for every model except the Dot 4, Dot 5 and Echo 4, which have their own steps below.
+
+1. On the Linux PC, install the tools (Ubuntu or Debian):
+   `sudo apt install git curl adb fastboot python3 make unzip e2fsprogs`. Keep about 7 GB of disk free for an Echo
+   Show, or 1 GB for the others. Then:
+   ```sh
+   git clone https://github.com/Gamer92000/echo-dot-assist
+   cd echo-dot-assist
+   ```
+2. Run `scripts/setup.sh <codename>`, for example `scripts/setup.sh donut` (codenames are in the table above). It
+   says what it will do and asks you to type `yes`, because it wipes the Echo. You can stop it with Ctrl+C; run
+   the same command again to go on where it stopped. When it offers GitHub's ready-made build, take it: then
+   nothing has to be compiled.
 3. When it asks, unlock the bootloader and root the Echo by hand. Use
    R0rt1z2's XDA thread for your model (amonet, kamakiri, or kaeru, plus TWRP).
-   The threads we know of (thread pages only, not files):
+   The threads (thread pages only, not files):
    [Echo Show 5 1st gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/),
    [Echo Show 5 2nd gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/),
-   [Echo Show 8 1st gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/).
-   For other models, search XDA for the model's codename from the table above.
+   [Echo Show 8 1st gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/),
+   [Echo Show 8 2nd gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-2nd-gen-2021-athena.4804958/),
+   [Echo Dot 3rd gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/),
+   [Echo Dot 2nd gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/),
+   [Echo 2nd gen](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-2nd-gen-2017-radar.4801290/),
+   [Echo Input](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-input-2018-cupcake.4797603/).
+
+   Do it in this order:
+   - **Unlock, then stop as soon as TWRP is running** (on the Dots and the Echo 2 the ring turns white; the Shows
+     show it on screen, where you tap **Keep Read Only** if it asks). Don't install the thread's firmware. Press
+     Enter in the setup.
+   - On the Dot 2, Dot 3, Echo 2 and Echo Input, the setup now writes the Fire OS file to both halves of the
+     storage. Don't switch the active half yourself.
+   - When the setup asks for root, install the thread's `boot-root.zip` from TWRP by hand and press Enter. The Echo
+     Input uses the `boot-root.zip` from the Dot 3 thread. On the Show 5 (both) and the Show 8 1st gen, skip
+     `boot-root.zip`: the setup makes its own.
+   - **Never write `lk`, `preloader`, `tee1` or `tee2` yourself.** That can brick the Echo for good.
 4. The script then installs the signed hassmic build from the project's GitHub
    releases and joins Wi-Fi.
 
-The Dot 4, Dot 5, and Echo 4 have no guided setup. They use
-`firebreak unlock --device <codename> --overlay` from gamer-firebreak, plus
-soldering. Follow the project's notes for those models.
+### Dot 4, Dot 5 and Echo 4
+
+The Dot 4 (brownie), Dot 5 (cannoli) and Echo 4 (laser) go a different way. There is no XDA step. Each was tried on
+very few Echos, so expect trouble; we have not tried this. (The Dot 5 also has `scripts/setup.sh cannoli`, which
+had not been run on a real Dot when we checked.)
+
+1. Open the Echo with its power unplugged and solder the three wires (see the wire table under
+   [What you need](#what-you-need)).
+2. Install `adb`, `fastboot`, `git`, Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) on the Linux PC. Keep
+   about 4 GB free for an Echo 4.
+3. Get the tool. Put your codename in the rules line:
+   ```sh
+   git clone https://github.com/Gamer92000/gamer-firebreak
+   cd gamer-firebreak
+   uv sync
+   sudo install -m 644 contrib/73-<codename>.rules /etc/udev/rules.d/
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   sudo usermod -aG plugdev,dialout "$USER"
+   ```
+   Log out and back in.
+4. From the newest entry on the project's [releases page](https://github.com/Gamer92000/echo-dot-assist/releases) (a
+   beta is fine), download `hassmic-<codename>-overlay.zip`. Don't unzip it.
+5. Plug the wired USB cable into the PC, leave the Echo's power unplugged, and unplug any phone. Then run, in the
+   `gamer-firebreak` folder:
+   ```sh
+   uv run firebreak unlock --device <codename> --overlay ~/Downloads/hassmic-<codename>-overlay.zip
+   ```
+6. Type `yes` when it asks. Several times it asks you to disconnect the power: unplug it, wait 5 seconds, press
+   Enter, and plug it back in only when it says so. If it says the Echo did not answer, do that again.
+   On a Dot 5 with Fire OS older than build 8349 it also asks about a one-way upgrade. That step can't be undone.
+7. It downloads Amazon's Fire OS, makes a backup on the PC, and writes the new system. If it stops, run the same
+   command again. It is done when it says the Echo is rooted.
+8. Never use TWRP's own wipe, format or zip-install menus on these three.
+
+To go back to Amazon's software: `uv run firebreak stock --device <codename>`.
 
 ## Wi-Fi
 
@@ -151,6 +242,36 @@ on the Speakers page and add it again.
 
 Don't add the Echo to both Home Assistant and Voice. Only one of them can hold
 the key.
+
+## Going back to Amazon's software
+
+We have not tried any of this ourselves.
+
+- **Take hassmic off:** in the `echo-dot-assist` folder, with the Echo on USB, run
+  `scripts/install-system.sh --uninstall`. On the Shows this also wipes the Echo; tap **Keep Read Only** if TWRP
+  asks.
+- **Dot 2, Dot 3, Echo 2 and Echo Input, all of Fire OS again:** this wipes the Echo. Start TWRP
+  (`adb reboot recovery`) and write the Fire OS file from [What you need](#what-you-need) twice, once for each half
+  of the storage. After each `adb reboot recovery`, wait until TWRP is running before the next line:
+  ```sh
+  adb shell twrp wipe cache; adb shell twrp wipe data
+  adb push <Fire OS file>.bin /sdcard/update.zip
+  adb shell twrp install /sdcard/update.zip
+  adb reboot recovery
+  adb shell twrp install /sdcard/update.zip
+  adb reboot
+  ```
+  The second install must name the other slot (A or B) than the first.
+- **Shows:** read what the unlock thread for your model says about going back to stock first, and follow it. On all
+  four Shows (Show 5 and Show 8, both generations) Amazon's file also writes the bootloader, and a failed or interrupted
+  install can brick the Show for good. If you install it in TWRP, keep the power and USB connected until TWRP says it is
+  done. For the Show 5 models, the warnings and steps are in our guides for the
+  [Show 5 1st gen](../echo-show5-gen1-checkers/README.md#125-back-to-stock-fire-os) and the
+  [Show 5 2nd gen](../echo-show5-gen2-cronos/README.md#125-back-to-stock-fire-os).
+- **Dot 4, Dot 5 and Echo 4:** use the `firebreak stock` command
+  [above](#dot-4-dot-5-and-echo-4).
+
+Once Amazon's software is back and online, it updates itself, and the unlock may not work again.
 
 ## Adding it in Voice
 
@@ -218,8 +339,9 @@ only Voice can connect to it.
 - The port is 26053, not 6053. Use a fixed IP address to be safe.
 - The install is manual. You need a Linux PC, and some models need the case
   opened and soldering. It can brick the device.
-- Echo Spot 1st gen is not usable yet. Echo Dot 4, Dot 5, and Echo 4 are
-  manual-install only. Voice was never tried on the Dot 4.
+- Echo Spot 1st gen is not usable yet. Echo Dot 4, Dot 5, and Echo 4 need
+  soldering and a separate install (the Dot 5's guided setup had not been run on
+  a real Dot when we checked). Voice was never tried on the Dot 4.
 - On Echo Show 5/8, hassmic replaces the screen experience. Use the
   LineageOS + Skypane Satellite route if you want the panel (see the guides
   linked in the model table above).
